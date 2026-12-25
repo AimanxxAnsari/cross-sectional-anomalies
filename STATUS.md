@@ -16,7 +16,9 @@ return file has been downloaded.
 * `docs/feasibility.md`, `docs/literature.md`: data release, costs, novelty, licence.
 * `PREREGISTRATION.md`: draft with open decisions marked [DECISION].
 * `results/power_prereg.csv`, `results/size_prereg.csv`: synthetic only.
-* Reviewed once; all seven important findings fixed.
+* Reviewed twice by an independent reviewer; every finding fixed.
+* `csa.registered` pins the test settings; ADRs 0002 and 0003 record the key decisions.
+* `paper/claims.csv` holds six Part 1 claims and one cross-part connection (pending Part 2).
 
 ## Next
 
