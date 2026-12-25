@@ -56,7 +56,7 @@ class HoldoutConfig:
 HOLDOUT = HoldoutConfig()
 
 
-def _read_table(
+def _read_table_raw(
     path: Path, schema: TableSchema, columns: tuple[str, ...] | None = None
 ) -> pd.DataFrame:
     """Read a CSV or parquet file, optionally only some columns. Private: no lock applied.
@@ -70,13 +70,30 @@ def _read_table(
             usecols = None if columns is None else list(columns)
             return pd.read_csv(path, usecols=usecols, parse_dates=[schema.date_col])
         if suffix == ".parquet":
+            # OSAP stores dates as date32; date_as_object=False gives datetime64 instead of
+            # python date objects, which the schema checks would reject.
             frame: pd.DataFrame = pq.read_table(
                 path, columns=None if columns is None else list(columns)
-            ).to_pandas()
+            ).to_pandas(date_as_object=False)
             return frame
     except (OSError, ValueError, KeyError, pa.ArrowException) as exc:
         raise DataError(f"cannot read {path}: {exc}") from exc
     raise DataError(f"unsupported file type {suffix!r}, use .csv or .parquet")
+
+
+def _read_table(
+    path: Path, schema: TableSchema, columns: tuple[str, ...] | None = None
+) -> pd.DataFrame:
+    """Read a table (see _read_table_raw) and snap dates to calendar month ends if configured."""
+    df = _read_table_raw(path, schema, columns)
+    col = schema.date_col
+    if (
+        schema.snap_to_month_end
+        and col in df.columns
+        and pd.api.types.is_datetime64_any_dtype(df[col])
+    ):
+        df[col] = df[col].dt.normalize() + pd.offsets.MonthEnd(0)
+    return df
 
 
 def _prepare(path: Path, schema: TableSchema) -> pd.DataFrame:
@@ -151,6 +168,40 @@ def read_ports_meta(
     df = _read_table(path, sch, cols)
     check_date_column(df[sch.date_col], sch.date_col)
     return df.loc[_months(df, sch) < HOLDOUT.first_month].reset_index(drop=True)
+
+
+def read_signal_extent(path: Path, *, schema: TableSchema | None = None) -> pd.DataFrame:
+    """Per-signal month counts for one portfolio, including how many months sit in the holdout.
+
+    Reads only the signal, port and date columns (parquet projection), so no return value is
+    loaded and no holdout row is returned. Output columns: signal, ``first_month``,
+    ``last_month_pre_holdout`` (both month-end Timestamps, pre-holdout months only), ``n_months``
+    (pre-holdout months), ``n_holdout_months`` (months in 2024-01 to 2025-12, a count only) and
+    ``has_holdout_months``. A signal with only holdout months has NaT for the first two.
+    """
+    sch = schema or TableSchema()
+    cols = (sch.signal_col, *((sch.port_col,) if sch.port_col else ()), sch.date_col)
+    df = _read_table(path, sch, cols)
+    check_date_column(df[sch.date_col], sch.date_col)
+    df = select_port(df, sch)
+    months = _months(df, sch)
+    pre = df.loc[months < HOLDOUT.first_month]
+    held = df.loc[(months >= HOLDOUT.first_month) & (months <= HOLDOUT.last_month)]
+    grouped = pre.groupby(sch.signal_col)[sch.date_col]
+    out = pd.DataFrame(
+        {
+            "first_month": grouped.min(),
+            "last_month_pre_holdout": grouped.max(),
+            "n_months": grouped.nunique(),
+        }
+    )
+    counts = held.groupby(sch.signal_col)[sch.date_col].nunique()
+    out = out.join(counts.rename("n_holdout_months"), how="outer")
+    out["n_months"] = out["n_months"].fillna(0).astype(int)
+    out["n_holdout_months"] = out["n_holdout_months"].fillna(0).astype(int)
+    out["has_holdout_months"] = out["n_holdout_months"] > 0
+    out.index.name = "signal"
+    return out.reset_index()
 
 
 def load_holdout_returns(

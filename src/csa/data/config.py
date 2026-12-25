@@ -31,6 +31,9 @@ class TableSchema:
     (0.01 is one percent). The locked loaders convert to decimal before returning.
     ``port_col`` and ``port`` pick one portfolio, by default the long-short "LS". Set
     ``port_col=None`` for tables that have no portfolio column.
+    ``snap_to_month_end`` moves each date to its calendar month end when a file is read. OSAP
+    stamps rows with the last trading day (for example 1951-09-28), so without this the month-end
+    check rejects the real files. Two dates in one month then collide and fail the duplicate check.
     """
 
     signal_col: str = "signalname"
@@ -40,3 +43,4 @@ class TableSchema:
     port: str = "LS"
     ret_unit: Literal["percent", "decimal"] = "percent"
     allow_nan_ret: bool = False
+    snap_to_month_end: bool = True
