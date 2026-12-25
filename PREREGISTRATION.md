@@ -111,6 +111,9 @@ account is available.
 Primary specification for every test: OSAP original-paper long-short portfolios, monthly
 returns, Newey-West standard errors with lags floor(4 (T/100)^(2/9)), `periods_per_year = 12`.
 Every test is one-sided in the direction stated (`alternative="greater"` or `"less"` in the code).
+All settings in this document that the code needs (direction, `distribution="t"`, q, the minimum
+window, bootstrap replications, block length, seed and holdout months) are pinned in
+`csa.registered.REGISTERED`, and every pipeline step reads them from there.
 The reference distribution for Newey-West t-statistics is fixed in section 8 from the size
 simulation, before any real data is used.
 
@@ -169,7 +172,10 @@ how often this test rejects a true null at a nominal 5%:
 | 240 | 4 | 5.3% | 5.2% |
 
 The t reference is used because it is closer to nominal. The test is still somewhat liberal below
-about 120 months, which is stated next to every result for an anomaly with a short window.
+about 120 months, which is stated next to every result for an anomaly with a short window. The
+pooled block bootstrap used for H5 (block length 3) rejects a true null 6.9% of the time at 24
+months and 6.7% at 60 months (same file, 1,000 simulations each, standard error about 0.8
+points), so a holdout p-value just under 0.05 is weak evidence and is reported as such.
 
 **Power and false discoveries** (`results/power_prereg.csv`: family of 212 with 21 real effects,
 correlation 0.3, 200 simulations, the registered one-sided t test). Chance of detecting one real

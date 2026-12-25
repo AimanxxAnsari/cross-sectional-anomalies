@@ -8,9 +8,10 @@ until the inclusion rules fix the real count; power for a smaller family is slig
 import itertools
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
-from csa.stats import simulate_power
+from csa.stats import pooled_mean_bootstrap, simulate_power
 from csa.stats.size import nw_size_study
 
 RESULTS = Path(__file__).resolve().parent.parent / "results"
@@ -20,6 +21,28 @@ FAMILY = 212
 N_TRUE = 21  # about 10% of the family carries a real effect in the alternative
 SEED = 20261225
 N_SIMS = 200
+
+
+def bootstrap_size(n: int, n_sims: int = 1000, n_boot: int = 999) -> dict[str, object]:
+    """Null rejection rate of the pooled one-sided block bootstrap used for H5, on iid noise."""
+    rng = np.random.default_rng(SEED)
+    rejections = 0
+    for _ in range(n_sims):
+        res = pooled_mean_bootstrap(
+            rng.standard_normal(n), block_length=3, n_boot=n_boot, rng=rng, alternative="greater"
+        )
+        rejections += res.p_value < 0.05
+    size = rejections / n_sims
+    return {
+        "n": n,
+        "lags": None,
+        "distribution": "block bootstrap (block 3)",
+        "alternative": "greater",
+        "level": 0.05,
+        "n_sims": n_sims,
+        "size": size,
+        "size_se": float(np.sqrt(size * (1 - size) / n_sims)),
+    }
 
 
 def main() -> None:
@@ -56,7 +79,8 @@ def main() -> None:
     sizes = nw_size_study(
         sample_sizes=(24, 60, 120, 240), n_sims=20_000, alternative="greater", seed=SEED
     )
-    pd.DataFrame([vars(r) for r in sizes]).to_csv(SIZE_OUT, index=False)
+    rows = [vars(r) for r in sizes] + [bootstrap_size(24), bootstrap_size(60)]
+    pd.DataFrame(rows).to_csv(SIZE_OUT, index=False)
     print(f"wrote {SIZE_OUT}")
 
 
