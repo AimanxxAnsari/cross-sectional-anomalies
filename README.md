@@ -4,9 +4,8 @@
 multiple-testing corrections, out of sample?**
 
 Academic finance has published hundreds of variables that appear to predict the cross-section of stock
-returns. This project tests the 212 predictors in the October 2026 release of the Open Source Asset Pricing data
-under one common,
-pre-registered set of tests, using only public data so that anyone can reproduce every number.
+returns. This project tests the 212 predictors in the October 2026 release of the Open Source Asset Pricing
+data under one common, pre-registered set of tests, using only public data so that anyone can reproduce every number.
 
 ## Status
 
