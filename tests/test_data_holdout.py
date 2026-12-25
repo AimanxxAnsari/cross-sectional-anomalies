@@ -19,7 +19,7 @@ from csa.data import (
     read_ports_meta,
     sha256_file,
 )
-from csa.errors import HoldoutLockedError, SchemaError
+from csa.errors import DataError, HoldoutLockedError, SchemaError
 
 
 def make_table(rng: np.random.Generator) -> pd.DataFrame:
@@ -264,3 +264,27 @@ def test_tz_aware_dates_are_rejected(tmp_path: Path, rng: np.random.Generator) -
     df.to_parquet(path, index=False)
     with pytest.raises(SchemaError, match="timezone"):
         load_returns(path)
+
+
+def test_corrupt_parquet_raises_data_error(tmp_path: Path, cfg: DataConfig) -> None:
+    path = tmp_path / "corrupt.parquet"
+    path.write_bytes(b"this is not a parquet file")
+    with pytest.raises(DataError, match="cannot read"):
+        load_returns(path)
+    with pytest.raises(DataError, match="cannot read"):
+        load_holdout_returns(path, reason="r", data_config=cfg)
+    with pytest.raises(DataError, match="cannot read"):
+        read_ports_meta(path)
+    assert not cfg.holdout_log_path.exists()
+
+
+def test_parquet_missing_columns(tmp_path: Path, cfg: DataConfig, rng: np.random.Generator) -> None:
+    path = tmp_path / "nocols.parquet"
+    make_table(rng).drop(columns=["Nlong", "ret"]).to_parquet(path, index=False)
+    with pytest.raises(SchemaError):
+        load_returns(path)
+    with pytest.raises(SchemaError):
+        load_holdout_returns(path, reason="r", data_config=cfg)
+    with pytest.raises(DataError, match="cannot read"):
+        read_ports_meta(path)  # asks for Nlong, which is not in the file
+    assert not cfg.holdout_log_path.exists()

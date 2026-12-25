@@ -29,6 +29,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
+import pyarrow as pa
 import pyarrow.parquet as pq
 
 from csa.data.config import DataConfig, TableSchema
@@ -73,7 +74,7 @@ def _read_table(
                 path, columns=None if columns is None else list(columns)
             ).to_pandas()
             return frame
-    except (OSError, ValueError, KeyError, pq.lib.ArrowException) as exc:
+    except (OSError, ValueError, KeyError, pa.ArrowException) as exc:
         raise DataError(f"cannot read {path}: {exc}") from exc
     raise DataError(f"unsupported file type {suffix!r}, use .csv or .parquet")
 
