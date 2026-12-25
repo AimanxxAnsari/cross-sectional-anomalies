@@ -82,3 +82,24 @@ def test_bad_inputs(rng: np.random.Generator) -> None:
         newey_west_mean(ok, 12, lags=50)
     with pytest.raises(StatsInputError):
         newey_west_mean(np.full(50, 0.01), 12)
+
+
+def test_p_value_alternatives_and_distributions(rng: np.random.Generator) -> None:
+    from scipy import stats
+
+    x = rng.normal(0.004, 0.03, 120)
+    two = newey_west_mean(x, 12)
+    assert two.alternative == "two-sided" and two.distribution == "normal"
+    assert two.p_value == pytest.approx(2 * stats.norm.sf(abs(two.t)), abs=1e-12)
+    greater = newey_west_mean(x, 12, alternative="greater")
+    less = newey_west_mean(x, 12, alternative="less")
+    assert greater.p_value == pytest.approx(stats.norm.sf(two.t), abs=1e-12)
+    assert greater.p_value + less.p_value == pytest.approx(1.0, abs=1e-12)
+    t_ref = newey_west_mean(x, 12, alternative="greater", distribution="t")
+    assert t_ref.distribution == "t"
+    assert t_ref.p_value == pytest.approx(stats.t.sf(two.t, df=119), abs=1e-12)
+    assert t_ref.p_value > greater.p_value
+    with pytest.raises(StatsInputError):
+        newey_west_mean(x, 12, alternative="bigger")  # type: ignore[arg-type]
+    with pytest.raises(StatsInputError):
+        newey_west_mean(x, 12, distribution="chi2")  # type: ignore[arg-type]

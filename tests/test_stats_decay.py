@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from csa.errors import StatsInputError
-from csa.stats import estimate_decay, label_windows
+from csa.stats import estimate_decay, label_windows, windows_frame, windows_from_years
 
 IN_MEAN, POST_MEAN = 0.006, 0.003
 
@@ -79,3 +79,68 @@ def test_decay_errors(rng: np.random.Generator) -> None:
     short = panel[panel["date"] < "1984-01-01"]
     with pytest.raises(StatsInputError, match="need at least"):
         estimate_decay(short, windows)
+
+
+def test_one_sided_p_values_and_records(rng: np.random.Generator) -> None:
+    from scipy import stats
+
+    panel, windows = _simulate(rng, 5)
+    res = estimate_decay(panel, windows, alternative="less", distribution="t")
+    pooled = res.pooled
+    assert (pooled.alternative, pooled.distribution, pooled.clustering) == ("less", "t", "month")
+    assert pooled.post_publication_p == pytest.approx(
+        stats.t.cdf(pooled.post_publication_t, df=pooled.df), abs=1e-12
+    )
+    assert pooled.post_publication_p < 0.05  # the planted decay is negative
+    two = estimate_decay(panel, windows).pooled
+    assert two.post_publication_p == pytest.approx(
+        2 * stats.norm.sf(abs(two.post_publication_t)), abs=1e-12
+    )
+    assert 0.0 <= two.post_sample_p <= 1.0
+
+
+def test_two_way_clustering_option(rng: np.random.Generator) -> None:
+    panel, windows = _simulate(rng, 12)
+    one = estimate_decay(panel, windows).pooled
+    two = estimate_decay(panel, windows, pooled_clustering="two-way").pooled
+    assert two.clustering == "month and anomaly"
+    assert two.post_publication == pytest.approx(one.post_publication, abs=1e-14)
+    assert two.post_publication_se > 0 and two.post_publication_se != one.post_publication_se
+    with pytest.raises(StatsInputError):
+        estimate_decay(panel, windows, pooled_clustering="three-way")  # type: ignore[arg-type]
+
+
+def test_windows_from_years_and_january_is_first_post_publication_month() -> None:
+    end, pub = windows_from_years(1990, 1993)
+    assert end == pd.Timestamp("1990-12-31") and pub == pd.Timestamp("1993-12-31")
+    dates = pd.to_datetime(["1990-12-31", "1991-01-31", "1993-12-31", "1994-01-31"])
+    panel = pd.DataFrame({"anomaly": "x", "date": dates, "ret": 0.01})
+    out = label_windows(panel, windows_frame(["x"], [1990], [1993]))
+    assert out["post_sample"].tolist() == [False, True, True, False]
+    assert out["post_publication"].tolist() == [False, False, False, True]
+    with pytest.raises(StatsInputError):
+        windows_from_years(1995, 1993)
+    with pytest.raises(StatsInputError):
+        windows_from_years(1990.5, 1993)  # type: ignore[arg-type]
+
+
+def test_anomaly_with_no_post_sample_months(rng: np.random.Generator) -> None:
+    dates = pd.date_range("1980-01-31", periods=240, freq="ME")
+    rows = []
+    for name, pub_year in (("same", 1989), ("later", 1991)):
+        mean = np.where(dates.year <= pub_year, 0.006, 0.003)
+        rows.append(
+            pd.DataFrame({"anomaly": name, "date": dates, "ret": mean + rng.normal(0, 0.03, 240)})
+        )
+    panel = pd.concat(rows, ignore_index=True)
+    windows = windows_frame(["same", "later"], [1989, 1989], [1989, 1991])
+    res = estimate_decay(panel, windows)
+    same, later = res.per_anomaly
+    assert same.n_post_sample == 0 and np.isnan(same.post_sample) and np.isnan(same.post_sample_p)
+    assert same.n_in_sample == 120 and same.n_post_publication == 120
+    assert abs(same.post_publication - (-0.003)) < 4 * same.post_publication_se
+    assert later.n_post_sample == 24 and not np.isnan(later.post_sample)
+    assert res.pooled.n_post_sample == 24
+    # Post-sample months are not subject to min_obs, but in-sample and post-publication still are.
+    with pytest.raises(StatsInputError, match="need at least"):
+        estimate_decay(panel, windows, min_obs=121)

@@ -6,12 +6,21 @@ csa.errors.StatsInputError or FrequencyError.
 
 from csa.stats.alphas import FactorAlpha, factor_alpha
 from csa.stats.bootstrap import (
+    PooledMeanBootstrap,
     RomanoWolfResult,
     block_bootstrap_indices,
     default_block_length,
+    pooled_mean_bootstrap,
     romano_wolf,
 )
-from csa.stats.decay import DecayEstimate, DecayResult, estimate_decay, label_windows
+from csa.stats.decay import (
+    DecayEstimate,
+    DecayResult,
+    estimate_decay,
+    label_windows,
+    windows_frame,
+    windows_from_years,
+)
 from csa.stats.fdr import (
     Adjustment,
     adjust_pvalues,
@@ -36,6 +45,7 @@ from csa.stats.sharpe import (
     probabilistic_sharpe_ratio,
     sharpe_ratio,
 )
+from csa.stats.size import SizeResult, nw_size_study
 
 __all__ = [
     "Adjustment",
@@ -44,9 +54,11 @@ __all__ = [
     "DeflatedSharpe",
     "FactorAlpha",
     "NeweyWestMean",
+    "PooledMeanBootstrap",
     "PowerResult",
     "RomanoWolfResult",
     "SharpeRatio",
+    "SizeResult",
     "adjust_pvalues",
     "annualise_sharpe",
     "benjamini_hochberg",
@@ -63,8 +75,12 @@ __all__ = [
     "label_windows",
     "newey_west_matrix",
     "newey_west_mean",
+    "nw_size_study",
+    "pooled_mean_bootstrap",
     "probabilistic_sharpe_ratio",
     "romano_wolf",
     "sharpe_ratio",
     "simulate_power",
+    "windows_frame",
+    "windows_from_years",
 ]

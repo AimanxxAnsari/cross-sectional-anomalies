@@ -9,6 +9,10 @@ Standard error: Bartlett kernel with L lags,
     se  = sqrt(long-run variance / T).
 With L = 0 this is the plain standard error with a divide-by-T variance (no small-sample
 correction), so se = std(ddof=0) / sqrt(T).
+
+P-values: from t = mean / se against a normal (default) or Student-t with T - 1 degrees of
+freedom, with an explicit alternative ('two-sided', 'greater' for mean > 0, 'less'). The result
+records the alternative and distribution that were used.
 """
 
 from __future__ import annotations
@@ -21,10 +25,13 @@ from numpy.typing import ArrayLike
 
 from csa.errors import StatsInputError
 from csa.stats._checks import (
+    Alternative,
+    Distribution,
     FloatArray,
     as_matrix,
     as_vector,
     check_periods_per_year,
+    p_value_from_t,
 )
 
 MIN_OBS = 8
@@ -33,7 +40,7 @@ MIN_OBS = 8
 def default_lags(n: int) -> int:
     """Default Newey-West lag: floor(4 * (n / 100) ** (2 / 9)), the Newey and West (1994) rule.
 
-    This is the plug-in rule used by many statistics packages. For n = 600 months it gives 6.
+    This is the plug-in rule used by many statistics packages. For n = 600 months it gives 5.
     """
     if n < 1:
         raise StatsInputError(f"n must be positive, got {n}")
@@ -55,6 +62,9 @@ class NeweyWestMean:
     n: int
     periods_per_year: float
     annualised_mean: float
+    p_value: float
+    alternative: str
+    distribution: str
 
 
 def _resolve_lags(lags: int | None, n: int) -> int:
@@ -87,13 +97,18 @@ def newey_west_matrix(x: ArrayLike, lags: int | None = None) -> tuple[FloatArray
 
 
 def newey_west_mean(
-    returns: ArrayLike, periods_per_year: float, lags: int | None = None
+    returns: ArrayLike,
+    periods_per_year: float,
+    lags: int | None = None,
+    alternative: Alternative = "two-sided",
+    distribution: Distribution = "normal",
 ) -> NeweyWestMean:
     """Mean return with Newey-West standard error and t-statistic.
 
     Inputs: returns, a 1-D sequence of simple periodic returns (decimals, at least 8, no NaNs);
     periods_per_year, e.g. 12 for monthly; lags, the Bartlett lag count or None for
-    floor(4 (T/100)^(2/9)). Outputs: a NeweyWestMean. Assumes weak stationarity of the series.
+    floor(4 (T/100)^(2/9)); alternative and distribution select the p-value (normal, or t with
+    T - 1 df). Outputs: a NeweyWestMean. Assumes weak stationarity of the series.
     """
     ppy = check_periods_per_year(periods_per_year)
     x = as_vector(returns, "returns", MIN_OBS)
@@ -107,4 +122,7 @@ def newey_west_mean(
         n=int(x.size),
         periods_per_year=ppy,
         annualised_mean=mean * ppy,
+        p_value=p_value_from_t(mean / se, alternative, distribution, x.size - 1),
+        alternative=alternative,
+        distribution=distribution,
     )

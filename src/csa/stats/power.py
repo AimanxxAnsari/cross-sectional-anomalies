@@ -4,8 +4,10 @@ Each simulation draws T months of returns for K anomalies. The first n_true anom
 real mean (set through an annualised Sharpe ratio); the rest have mean zero. Returns share one
 common factor so every pair of anomalies has correlation rho (equicorrelated, 0 <= rho < 1).
 For the p-value procedures (bh, by, holm, bonferroni) each anomaly gets a Newey-West t-statistic
-for its mean and a two-sided Student-t p-value with T - 1 degrees of freedom. The romano_wolf
-procedure runs the block bootstrap test on the whole panel. Then the procedure decides which
+for its mean and a p-value for the chosen alternative ('two-sided', 'greater' for mean > 0, or
+'less') against a normal (default) or Student-t reference with T - 1 degrees of freedom, so the
+run can use exactly the registered test. The romano_wolf procedure runs the block bootstrap
+test on the whole panel with the same alternative. Then the procedure decides which
 anomalies to reject, and the result is scored against the truth.
 
 Units: monthly returns in decimals, Sharpe annualised with periods_per_year. A true anomaly
@@ -20,14 +22,17 @@ from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np
-from scipy import stats
 
 from csa.errors import StatsInputError
 from csa.stats._checks import (
+    Alternative,
+    Distribution,
     check_periods_per_year,
     check_positive_int,
+    check_test_options,
     check_unit_interval,
     make_rng,
+    p_values_from_t,
 )
 from csa.stats.bootstrap import romano_wolf
 from csa.stats.fdr import adjust_pvalues
@@ -43,9 +48,11 @@ PROCEDURES = ("bh", "by", "holm", "bonferroni", "romano_wolf")
 class PowerResult:
     """Simulation summary.
 
-    detection_rate: mean share of true anomalies rejected (NaN if n_true is 0).
-    realised_fdr: mean false discovery proportion (0 when nothing is rejected).
-    fwer: share of simulations with at least one false rejection.
+    detection_rate: mean over simulations of (true anomalies rejected / n_true), NaN if n_true is 0.
+    realised_fdr: mean over simulations of the false discovery proportion
+      FDP = false rejections / total rejections, with FDP defined as 0 when nothing is rejected.
+    fwer: share of simulations with at least one false rejection (separate from the FDR).
+    alternative and distribution record the test that produced the p-values.
     *_se are Monte Carlo standard errors of the means over n_sims simulations.
     """
 
@@ -62,6 +69,8 @@ class PowerResult:
     realised_fdr: float
     realised_fdr_se: float
     fwer: float
+    alternative: str
+    distribution: str
 
 
 def _simulate_panel(
@@ -85,12 +94,20 @@ def _reject(
     lags: int | None,
     n_boot: int,
     rng: np.random.Generator,
+    alternative: str,
+    distribution: str,
 ) -> np.ndarray:
     if procedure == "romano_wolf":
-        return romano_wolf(panel, alpha=q, n_boot=n_boot, rng=rng).reject
+        return romano_wolf(
+            panel,
+            alpha=q,
+            n_boot=n_boot,
+            rng=rng,
+            alternative=alternative,  # type: ignore[arg-type]
+        ).reject
     means, ses, _ = newey_west_matrix(panel, lags)
     t = means / ses
-    p = 2.0 * stats.t.sf(np.abs(t), df=panel.shape[0] - 1)
+    p = p_values_from_t(t, alternative, distribution, panel.shape[0] - 1)
     return adjust_pvalues(p, q, procedure).reject  # type: ignore[arg-type]
 
 
@@ -108,6 +125,8 @@ def simulate_power(
     monthly_vol: float = 0.05,
     lags: int | None = None,
     n_boot: int = 300,
+    alternative: Alternative = "two-sided",
+    distribution: Distribution = "normal",
 ) -> PowerResult:
     """Run the multiple-testing procedure on simulated anomaly panels and score it.
 
@@ -115,9 +134,12 @@ def simulate_power(
     annual_sharpe, cross-anomaly correlation in [0, 1), procedure and level q, n_sims
     simulations, an integer seed (the whole run is deterministic), periods_per_year,
     monthly_vol (monthly return volatility, decimal), Newey-West lags (None for the default
-    rule) and n_boot (only used by romano_wolf). Output: a PowerResult.
+    rule) n_boot (only used by romano_wolf), and alternative and distribution for the test (defaults
+    two-sided, normal; pass 'greater' to match a one-sided registration; romano_wolf ignores
+    distribution). Output: a PowerResult.
     """
     check_periods_per_year(periods_per_year)
+    check_test_options(alternative, distribution)
     n_months = check_positive_int(n_months, "n_months", 24)
     n_anomalies = check_positive_int(n_anomalies, "n_anomalies")
     n_sims = check_positive_int(n_sims, "n_sims")
@@ -134,7 +156,7 @@ def simulate_power(
     detect, fdp, any_false = np.full(n_sims, np.nan), np.zeros(n_sims), np.zeros(n_sims)
     for i in range(n_sims):
         panel = _simulate_panel(rng, n_months, n_anomalies, means, correlation, monthly_vol)
-        rej = _reject(panel, procedure, level, lags, n_boot, rng)
+        rej = _reject(panel, procedure, level, lags, n_boot, rng, alternative, distribution)
         false_pos = int(rej[n_true:].sum())
         if n_true:
             detect[i] = rej[:n_true].mean()
@@ -160,4 +182,6 @@ def simulate_power(
         float(fdp.mean()),
         fdp_se,
         float(any_false.mean()),
+        alternative,
+        distribution,
     )

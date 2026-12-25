@@ -67,3 +67,18 @@ def test_nan_and_duplicates_and_shape_errors(rng: np.random.Generator) -> None:
         factor_alpha(y, f, 12, lags=1000)
     with pytest.raises(FrequencyError):
         factor_alpha(y, f, 0)
+
+
+def test_one_sided_p_values_and_records(rng: np.random.Generator) -> None:
+    from scipy import stats
+
+    y, f = _data(rng)
+    two = factor_alpha(y, f, 12)
+    gt = factor_alpha(y, f, 12, alternative="greater", distribution="t")
+    assert two.alternative == "two-sided" and two.distribution == "normal"
+    assert two.alpha_p_value == pytest.approx(2 * stats.norm.sf(abs(two.alpha_t)), abs=1e-12)
+    assert gt.alternative == "greater" and gt.distribution == "t"
+    assert gt.alpha_p_value == pytest.approx(stats.t.sf(gt.alpha_t, df=600 - 3 - 1), abs=1e-12)
+    assert len(gt.beta_p_values) == 3
+    with pytest.raises(StatsInputError):
+        factor_alpha(y, f, 12, alternative="up")  # type: ignore[arg-type]

@@ -56,3 +56,24 @@ def test_power_errors() -> None:
         simulate_power(240, 20, 2, 1.0, 0.3, procedure="nope")  # type: ignore[arg-type]
     with pytest.raises(FrequencyError):
         simulate_power(240, 20, 2, 1.0, 0.3, periods_per_year=0)
+
+
+def test_one_sided_test_passes_through_and_is_recorded() -> None:
+    two = simulate_power(240, 30, 5, 0.5, 0.2, "bh", n_sims=40, seed=2)
+    one = simulate_power(240, 30, 5, 0.5, 0.2, "bh", n_sims=40, seed=2, alternative="greater")
+    t_ref = simulate_power(
+        240, 30, 5, 0.5, 0.2, "bh", n_sims=40, seed=2, alternative="greater", distribution="t"
+    )
+    assert (two.alternative, two.distribution) == ("two-sided", "normal")
+    assert (one.alternative, one.distribution) == ("greater", "normal")
+    assert t_ref.distribution == "t"
+    assert one.detection_rate >= two.detection_rate
+    assert t_ref.detection_rate <= one.detection_rate
+    with pytest.raises(StatsInputError):
+        simulate_power(240, 20, 2, 1.0, 0.3, alternative="up")  # type: ignore[arg-type]
+
+
+def test_fdp_is_zero_when_nothing_is_rejected() -> None:
+    res = simulate_power(60, 20, 0, 0.0, 0.0, "bonferroni", q=0.05, n_sims=50, seed=9)
+    # FDP is 0 when there are no rejections, so the mean FDP equals the FWER here (all nulls true).
+    assert res.realised_fdr == pytest.approx(res.fwer, abs=1e-12)

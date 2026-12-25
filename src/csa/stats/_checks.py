@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
+from typing import Any, Literal
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from scipy import stats
 
 from csa.errors import FrequencyError, StatsInputError
 
@@ -96,3 +98,46 @@ def make_rng(rng: np.random.Generator | int) -> np.random.Generator:
     if isinstance(rng, bool) or not isinstance(rng, int | np.integer):
         raise StatsInputError(f"rng must be a numpy Generator or an integer seed, got {rng!r}")
     return np.random.default_rng(int(rng))
+
+
+Alternative = Literal["two-sided", "greater", "less"]
+Distribution = Literal["normal", "t"]
+
+
+def check_test_options(alternative: str, distribution: str) -> None:
+    """Raise StatsInputError unless alternative and distribution are among the allowed values."""
+    if alternative not in ("two-sided", "greater", "less"):
+        raise StatsInputError(
+            f"alternative must be 'two-sided', 'greater' or 'less', got {alternative!r}"
+        )
+    if distribution not in ("normal", "t"):
+        raise StatsInputError(f"distribution must be 'normal' or 't', got {distribution!r}")
+
+
+def p_values_from_t(
+    t: ArrayLike, alternative: str, distribution: str, df: float | None = None
+) -> FloatArray:
+    """P-values for t-statistics. 'greater' tests mean > 0, 'less' mean < 0.
+
+    distribution 'normal' ignores df; 't' needs df > 0 (typically T - 1 for a mean).
+    """
+    check_test_options(alternative, distribution)
+    arr = np.asarray(t, dtype=np.float64)
+    if distribution == "normal":
+        dist: Any = stats.norm
+    else:
+        if df is None or not math.isfinite(df) or df <= 0:
+            raise StatsInputError(f"the t distribution needs positive df, got {df!r}")
+        dist = stats.t(df)
+    if alternative == "greater":
+        out = dist.sf(arr)
+    elif alternative == "less":
+        out = dist.cdf(arr)
+    else:
+        out = 2.0 * dist.sf(np.abs(arr))
+    return np.asarray(out, dtype=np.float64)
+
+
+def p_value_from_t(t: float, alternative: str, distribution: str, df: float | None = None) -> float:
+    """Scalar version of p_values_from_t."""
+    return float(p_values_from_t(t, alternative, distribution, df))

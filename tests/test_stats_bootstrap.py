@@ -4,7 +4,12 @@ import numpy as np
 import pytest
 
 from csa.errors import StatsInputError
-from csa.stats import block_bootstrap_indices, default_block_length, romano_wolf
+from csa.stats import (
+    block_bootstrap_indices,
+    default_block_length,
+    pooled_mean_bootstrap,
+    romano_wolf,
+)
 
 
 def _panel(
@@ -110,3 +115,86 @@ def test_bootstrap_errors() -> None:
         block_bootstrap_indices(50, 10, 5, method="nope")  # type: ignore[arg-type]
     with pytest.raises(StatsInputError):
         block_bootstrap_indices(50, 10, 5, rng=1.5)  # type: ignore[arg-type]
+
+
+def test_romano_wolf_one_sided_direction(rng: np.random.Generator) -> None:
+    x = _panel(rng, 600, 40, rho=0.3, n_true=5, sharpe=1.0)
+    x[:, 5:10] -= 1.0 * 0.05 / np.sqrt(12)  # five clearly negative means
+    greater = romano_wolf(x, n_boot=400, rng=2, alternative="greater")
+    less = romano_wolf(x, n_boot=400, rng=2, alternative="less")
+    two = romano_wolf(x, n_boot=400, rng=2)
+    assert greater.alternative == "greater" and two.alternative == "two-sided"
+    assert greater.reject[:5].all() and not greater.reject[5:10].any()
+    assert less.reject[5:10].all() and not less.reject[:5].any()
+    assert two.reject[:10].all()
+    # One-sided is more powerful in the right direction.
+    assert np.all(greater.pvalues_adjusted[:5] <= two.pvalues_adjusted[:5] + 1e-12)
+
+
+def test_romano_wolf_hac_studentisation_recorded(rng: np.random.Generator) -> None:
+    x = _panel(rng, 300, 10, rho=0.3, n_true=2, sharpe=1.5)
+    res = romano_wolf(x, n_boot=200, rng=4, alternative="greater", studentisation="hac")
+    assert res.studentisation == "hac" and res.hac_lags == 5
+    assert res.reject[:2].all()
+    iid = romano_wolf(x, n_boot=200, rng=4, alternative="greater")
+    assert iid.studentisation == "iid" and iid.hac_lags is None
+    with pytest.raises(StatsInputError):
+        romano_wolf(x, studentisation="robust")  # type: ignore[arg-type]
+    with pytest.raises(StatsInputError):
+        romano_wolf(x, alternative="up")  # type: ignore[arg-type]
+
+
+@pytest.mark.slow
+def test_romano_wolf_hac_familywise_error_under_ar1_null() -> None:
+    gen = np.random.default_rng(21)
+    n, k, sims, phi = 240, 20, 150, 0.3
+    hits = 0
+    for _ in range(sims):
+        e = gen.standard_normal((n + 50, k)) + np.sqrt(0.5 / (1 - 0.5)) * gen.standard_normal(
+            (n + 50, 1)
+        )
+        x = np.zeros_like(e)
+        for t in range(1, n + 50):
+            x[t] = phi * x[t - 1] + e[t]
+        res = romano_wolf(x[50:], n_boot=199, rng=gen, alternative="greater", studentisation="hac")
+        hits += int(res.reject.any())
+    rate = hits / sims
+    # Block bootstrap with 240 months is a little liberal; allow Monte Carlo error plus 0.03.
+    assert rate <= 0.05 + 3 * np.sqrt(0.05 * 0.95 / sims) + 0.03, rate
+
+
+def test_pooled_mean_bootstrap_planted_mean_detected(rng: np.random.Generator) -> None:
+    x = rng.normal(0.05 / np.sqrt(12), 0.05, 600)  # annualised Sharpe 1.0
+    res = pooled_mean_bootstrap(x, n_boot=1000, rng=rng)
+    assert res.p_value < 0.01 and res.alternative == "greater"
+    assert res.ci_low < res.mean < res.ci_high and res.ci_low > 0
+    assert res.mean == pytest.approx(x.mean(), abs=1e-15)
+    wrong_way = pooled_mean_bootstrap(x, n_boot=1000, rng=rng, alternative="less")
+    assert wrong_way.p_value > 0.95
+    two = pooled_mean_bootstrap(x, n_boot=1000, rng=rng, alternative="two-sided")
+    assert two.p_value < 0.01
+
+
+def test_pooled_mean_bootstrap_noise_rejects_at_about_nominal_rate() -> None:
+    gen = np.random.default_rng(8)
+    sims = 600
+    p = np.array(
+        [
+            pooled_mean_bootstrap(gen.standard_normal(120), n_boot=299, rng=gen).p_value
+            for _ in range(sims)
+        ]
+    )
+    rate = float((p <= 0.05).mean())
+    # Block bootstrap is slightly liberal at T = 120 (about 0.055 in larger runs).
+    assert 0.02 <= rate <= 0.05 + 3 * np.sqrt(0.05 * 0.95 / sims) + 0.01, rate
+
+
+def test_pooled_mean_bootstrap_errors() -> None:
+    with pytest.raises(StatsInputError):
+        pooled_mean_bootstrap(np.ones(50))
+    with pytest.raises(StatsInputError):
+        pooled_mean_bootstrap(np.zeros((10, 2)))
+    with pytest.raises(StatsInputError):
+        pooled_mean_bootstrap([0.1] * 5)
+    with pytest.raises(StatsInputError):
+        pooled_mean_bootstrap(np.random.default_rng(0).normal(size=50), ci_level=1.0)
