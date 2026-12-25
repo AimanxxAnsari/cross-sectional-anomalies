@@ -22,7 +22,8 @@ return file has been downloaded.
 
 ## Next
 
-1. Owner decisions on the [DECISION] items in `PREREGISTRATION.md`.
+1. Owner decisions recorded in `PREREGISTRATION.md` on 2026-12-25 (all as recommended; unlock log
+   public).
 2. Owner pushes the approved pre-registration (public timestamp).
 3. Only then: download the pinned files, build the turnover rebuild, run H1 to H4.
 4. Holdout (H5) needs a separate approval.

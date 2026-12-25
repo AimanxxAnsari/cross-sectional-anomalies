@@ -1,12 +1,11 @@
-# Pre-registration (DRAFT, not yet approved or timestamped)
+# Pre-registration (approved design, awaiting the public timestamp)
 
-**Status: draft for review.** Nothing in this file is final until it is approved and pushed. The
-public commit that adds the approved version is the timestamp. Until then, no anomaly's mean
-return, Sharpe ratio or t-statistic has been computed on real data, and the data loader refuses to
-return the holdout months.
+**Status: design decisions made, not yet public.** The public commit that adds this version is the
+timestamp. Until then, no anomaly's mean return, Sharpe ratio or t-statistic has been computed on
+real data, and the data loader refuses to return the holdout months.
 
-Items marked **[DECISION]** are open choices for the project owner. Each one states the
-recommended option first.
+The owner's decisions on the design choices were recorded on 2026-12-25 and are marked
+**Decided** below.
 
 ## 1. Question and scope
 
@@ -26,8 +25,8 @@ with three parts that are not in those papers:
    cheaper to trade.
 3. A **pooled test on a sealed 2024-2025 holdout**, with rules fixed and timestamped here first.
 
-**[DECISION] Scope.** Recommended: the three parts above (feasibility memo options B, C and A
-combined). Alternative: a straight replication on the 2026.10 data, labelled as such.
+**Decided (2026-12-25): scope.** The three parts above. A straight replication was rejected because
+it is already published.
 
 ## 2. Data
 
@@ -101,10 +100,8 @@ built before this document is approved. `Nlong` and `Nshort` sit in the same fil
 so they are read with a column projection (`csa.data.read_ports_meta`) that never loads the return
 column.
 
-**[DECISION] Costs.** Recommended: the method above. Alternatives: (a) break-even cost only, with
-no net test; (b) ask Andrew Chen whether his public low-frequency spread file is still available
-(this means contacting a person, so only the owner can approve it); (c) TAQ spreads, if a WRDS
-account is available.
+**Decided (2026-12-25): costs.** The method above. Rejected: break-even cost only (no net test),
+contacting the author for his spread file, and TAQ spreads through WRDS.
 
 ## 6. Hypotheses and the primary specification
 
@@ -148,9 +145,8 @@ an equal-weighted portfolio of every included predictor (the average anomaly) an
 * **Sharpe-ratio screens:** the deflated Sharpe ratio is reported for the best anomaly by
   post-publication Sharpe, with the number of trials set to the family size.
 
-**[DECISION] Primary correction.** Recommended: Benjamini-Yekutieli, since it holds under any
-dependence. Alternative: Benjamini-Hochberg, which has more power but is only guaranteed under
-positive dependence.
+**Decided (2026-12-25): primary correction.** Benjamini-Yekutieli, since it holds under any
+dependence. Benjamini-Hochberg stays a secondary result.
 
 ## 8. Power analysis (from simulation, before any real data)
 
@@ -199,9 +195,9 @@ What this means:
 * These simulations use normal, equally correlated returns, so real power is lower and real size
   distortion is larger.
 
-**[DECISION] Minimum window.** Recommended: keep the 60-month minimum for H2 and H3, and flag
-results for windows under 120 months as approximate. Alternative: raise the minimum to 120 months,
-which removes the size problem but drops most anomalies published after about 2013.
+**Decided (2026-12-25): minimum window.** 60 months for H2 and H3, with results for windows under
+120 months flagged as approximate. A 120-month minimum was rejected because it drops most
+anomalies published after about 2013.
 
 ## 9. Holdout
 
@@ -215,12 +211,13 @@ which removes the size problem but drops most anomalies published after about 20
   document, then the in-sample results, then a separately approved unlock.
 * The holdout is used once, for H5, after the H1-H4 results are committed.
 
-**[DECISION] Unlock log.** Recommended: commit `logs/holdout_unlocks.jsonl` in the same commit as
-the H5 results, so the unlock is public. Alternative: keep it local and publish only its hash.
+**Decided (2026-12-25): unlock log.** `logs/holdout_unlocks.jsonl` is committed in the same commit
+as the H5 results, so the unlock is public. It holds only the time, the reason, the git commit and
+clean-tree flag, the sha256 of the public data file and the list of months: no data values and no
+personal details. The reason text must not contain personal details either.
 
-**[DECISION] Holdout.** Recommended: keep January 2024 to December 2025 as above. Alternative from
-the feasibility memo: also register a truly blind forward test on calendar 2026, to be scored
-when the next OSAP release appears (expected around October 2027, not promised).
+**Decided (2026-12-25): holdout.** January 2024 to December 2025 only. A blind 2026 forward test
+was not registered.
 
 ## 10. What is reported whatever the outcome
 
