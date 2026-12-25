@@ -14,5 +14,6 @@ Standards: type hints, docstrings with units, specific exceptions from csa.error
 ## Rules for every task
 - Only the lead commits. Never run git commit, push, tag, merge, rebase or reset.
 - Never spawn subagents. Edit only the files you own.
+- Do not use Firecrawl or any paid service. Do not buy data.
 - No em dashes. Every number you report must come from a file written by code.
 - Report back: files changed, commands and pass counts, open issues.
