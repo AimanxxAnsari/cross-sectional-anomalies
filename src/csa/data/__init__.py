@@ -1,7 +1,7 @@
 """Data layer: pinned downloads, table validation, and the sealed holdout loaders."""
 
 from csa.data.config import DataConfig, TableSchema
-from csa.data.holdout import HoldoutConfig, load_holdout_returns, load_returns
+from csa.data.holdout import HoldoutConfig, load_holdout_returns, load_returns, read_ports_meta
 from csa.data.manifest import (
     Manifest,
     ManifestEntry,
@@ -24,6 +24,7 @@ __all__ = [
     "load_holdout_returns",
     "load_manifest",
     "load_returns",
+    "read_ports_meta",
     "save_manifest",
     "sha256_file",
     "validate_returns_table",

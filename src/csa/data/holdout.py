@@ -8,6 +8,8 @@ Design notes (see docs/conventions.md for the project conventions):
   written trail of every deliberate look. It cannot stop a determined person.
 * 24 months has very little power for any single anomaly, so holdout tests must be pooled
   across signals. Do not read holdout results one signal at a time.
+* The lock is fixed in code: the loaders take no holdout parameter, so a caller cannot move
+  the boundary. To change the holdout, change HOLDOUT in this file and the conventions doc.
 * Months after December 2025 are treated as part of the locked region (anything from
   2024-01 onward is locked). They are never returned by either loader. They are post-holdout
   and are dropped, with a log message, so they cannot be used as extra tuning data either.
@@ -27,43 +29,62 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
+import pyarrow.parquet as pq
 
 from csa.data.config import DataConfig, TableSchema
-from csa.data.schema import validate_returns_table
-from csa.errors import DataError, HoldoutLockedError
+from csa.data.manifest import sha256_file
+from csa.data.schema import check_date_column, select_port, validate_returns_table
+from csa.errors import DataError, HoldoutLockedError, SchemaError
 
 logger = logging.getLogger(__name__)
 
 GIT_TIMEOUT_SECONDS = 5
-
-
-HOLDOUT_FIRST = pd.Period("2024-01", "M")
-HOLDOUT_LAST = pd.Period("2025-12", "M")
+META_EXTRA_COLUMNS = ("Nlong", "Nshort")
+PERCENT_PER_UNIT = 100.0
 
 
 @dataclass(frozen=True)
 class HoldoutConfig:
     """First and last sealed months, inclusive, as monthly periods."""
 
-    first_month: pd.Period = HOLDOUT_FIRST
-    last_month: pd.Period = HOLDOUT_LAST
+    first_month: pd.Period = pd.Period("2024-01", "M")  # noqa: RUF009
+    last_month: pd.Period = pd.Period("2025-12", "M")  # noqa: RUF009
 
 
-def read_table(path: Path, schema: TableSchema) -> pd.DataFrame:
-    """Read a CSV or parquet file into a validated long table. Raises DataError/SchemaError."""
+# One fixed constant. Loaders deliberately do not accept another HoldoutConfig.
+HOLDOUT = HoldoutConfig()
+
+
+def _read_table(
+    path: Path, schema: TableSchema, columns: tuple[str, ...] | None = None
+) -> pd.DataFrame:
+    """Read a CSV or parquet file, optionally only some columns. Private: no lock applied.
+
+    Parquet uses column projection and CSV uses ``usecols``, so unrequested columns are never
+    loaded. Raises DataError.
+    """
     suffix = path.suffix.lower()
     try:
         if suffix == ".csv":
-            df = pd.read_csv(path, parse_dates=[schema.date_col])
-        elif suffix == ".parquet":
-            df = pd.read_parquet(path)
-        else:
-            raise DataError(f"unsupported file type {suffix!r}, use .csv or .parquet")
-    except (OSError, ValueError) as exc:
-        if isinstance(exc, DataError):
-            raise
+            usecols = None if columns is None else list(columns)
+            return pd.read_csv(path, usecols=usecols, parse_dates=[schema.date_col])
+        if suffix == ".parquet":
+            frame: pd.DataFrame = pq.read_table(
+                path, columns=None if columns is None else list(columns)
+            ).to_pandas()
+            return frame
+    except (OSError, ValueError, KeyError, pq.lib.ArrowException) as exc:
         raise DataError(f"cannot read {path}: {exc}") from exc
+    raise DataError(f"unsupported file type {suffix!r}, use .csv or .parquet")
+
+
+def _prepare(path: Path, schema: TableSchema) -> pd.DataFrame:
+    """Read, filter to one port, validate, and convert returns to decimals."""
+    raw = _read_table(path, schema)
+    df = select_port(raw, schema).copy()
     validate_returns_table(df, schema)
+    if schema.ret_unit == "percent":
+        df[schema.ret_col] = df[schema.ret_col] / PERCENT_PER_UNIT
     return df
 
 
@@ -76,31 +97,30 @@ def load_returns(
     path: Path,
     *,
     schema: TableSchema | None = None,
-    holdout: HoldoutConfig | None = None,
     start: str | None = None,
     end: str | None = None,
 ) -> pd.DataFrame:
-    """Load monthly returns strictly before the holdout.
+    """Load monthly returns strictly before the holdout, as decimals for one portfolio.
 
     ``start`` and ``end`` are optional months like "2010-01" (inclusive). With no ``end`` the
     result is silently cut at the month before the holdout and the number of dropped rows is
     logged. An explicit ``start`` or ``end`` inside or after the holdout raises
-    HoldoutLockedError. Returns are simple monthly decimals.
+    HoldoutLockedError. The schema's port filter (default "LS") and percent-to-decimal
+    conversion are applied here; uniqueness is checked after the port filter.
     """
     sch = schema or TableSchema()
-    hold = holdout or HoldoutConfig()
     for label, value in (("start", start), ("end", end)):
-        if value is not None and pd.Period(value, "M") >= hold.first_month:
+        if value is not None and pd.Period(value, "M") >= HOLDOUT.first_month:
             raise HoldoutLockedError(
-                f"{label}={value} reaches the sealed holdout ({hold.first_month} onward); "
+                f"{label}={value} reaches the sealed holdout ({HOLDOUT.first_month} onward); "
                 "use load_holdout_returns(reason=...) for a logged unlock"
             )
-    df = read_table(path, sch)
+    df = _prepare(path, sch)
     months = _months(df, sch)
-    dropped = int((months >= hold.first_month).sum())
+    dropped = int((months >= HOLDOUT.first_month).sum())
     if dropped:
-        logger.info("dropped %d rows from %s onward (holdout lock)", dropped, hold.first_month)
-    keep = months < hold.first_month
+        logger.info("dropped %d rows from %s onward (holdout lock)", dropped, HOLDOUT.first_month)
+    keep = months < HOLDOUT.first_month
     if start is not None:
         keep &= months >= pd.Period(start, "M")
     if end is not None:
@@ -108,38 +128,63 @@ def load_returns(
     return df.loc[keep].reset_index(drop=True)
 
 
+def read_ports_meta(
+    path: Path,
+    *,
+    schema: TableSchema | None = None,
+    columns: tuple[str, ...] | None = None,
+) -> pd.DataFrame:
+    """Read portfolio metadata (default signalname, port, date, Nlong, Nshort), never returns.
+
+    Only the requested columns are read from disk (parquet projection, CSV usecols), so the
+    return column is never loaded; asking for it raises SchemaError. Rows from the holdout
+    start onward are dropped. No port filter is applied: all ports are returned.
+    """
+    sch = schema or TableSchema()
+    base = (sch.signal_col, *((sch.port_col,) if sch.port_col else ()), sch.date_col)
+    cols = columns if columns is not None else (*base, *META_EXTRA_COLUMNS)
+    if sch.ret_col in cols:
+        raise SchemaError(f"read_ports_meta cannot return the '{sch.ret_col}' column")
+    if sch.date_col not in cols:
+        raise SchemaError(f"columns must include the date column '{sch.date_col}'")
+    df = _read_table(path, sch, cols)
+    check_date_column(df[sch.date_col], sch.date_col)
+    return df.loc[_months(df, sch) < HOLDOUT.first_month].reset_index(drop=True)
+
+
 def load_holdout_returns(
     path: Path,
     *,
     reason: str,
     schema: TableSchema | None = None,
-    holdout: HoldoutConfig | None = None,
     data_config: DataConfig | None = None,
 ) -> pd.DataFrame:
-    """Unlock and return ONLY the holdout months (2024-01 to 2025-12).
+    """Unlock and return ONLY the holdout months (2024-01 to 2025-12), as decimals.
 
-    ``reason`` must be a non-empty string. One JSON line is appended to the unlock log before
-    any data is returned; if the log write fails this raises and returns nothing. Rows after the
-    holdout end are dropped and never returned. Raises HoldoutLockedError.
+    ``reason`` must be a non-empty string. One JSON line (reason, months, git commit, dirty
+    flag, sha256 of the file) is appended to the unlock log before any data is returned; if the
+    log write fails this raises and returns nothing. A file with no holdout months is refused.
+    Rows after the holdout end are dropped and never returned. Raises HoldoutLockedError.
     """
     if not isinstance(reason, str) or not reason.strip():
         raise HoldoutLockedError("unlocking the holdout needs a non-empty reason string")
     sch = schema or TableSchema()
-    hold = holdout or HoldoutConfig()
     cfg = data_config or DataConfig()
-    df = read_table(path, sch)
+    df = _prepare(path, sch)
     months = _months(df, sch)
-    out = df.loc[(months >= hold.first_month) & (months <= hold.last_month)]
+    out = df.loc[(months >= HOLDOUT.first_month) & (months <= HOLDOUT.last_month)]
     out = out.reset_index(drop=True)
+    if out.empty:
+        raise HoldoutLockedError(f"{path} has no months in the holdout; nothing to unlock")
     returned = sorted({str(m) for m in _months(out, sch)})
-    _append_unlock_log(cfg, reason.strip(), returned)
+    _append_unlock_log(cfg, reason.strip(), returned, sha256_file(path))
     return out
 
 
-def _git_commit(repo_root: Path) -> str | None:
+def _git(repo_root: Path, *args: str) -> str | None:
     try:
         result = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
+            ["git", *args],
             cwd=repo_root,
             capture_output=True,
             text=True,
@@ -148,15 +193,28 @@ def _git_commit(repo_root: Path) -> str | None:
         )
     except (OSError, subprocess.SubprocessError):
         return None
-    return result.stdout.strip() or None
+    return result.stdout
 
 
-def _append_unlock_log(cfg: DataConfig, reason: str, months: list[str]) -> None:
+def _git_commit(repo_root: Path) -> str | None:
+    out = _git(repo_root, "rev-parse", "HEAD")
+    return (out.strip() or None) if out is not None else None
+
+
+def _git_dirty(repo_root: Path) -> bool | None:
+    """True if the working tree has uncommitted changes, None if git cannot say."""
+    out = _git(repo_root, "status", "--porcelain")
+    return None if out is None else bool(out.strip())
+
+
+def _append_unlock_log(cfg: DataConfig, reason: str, months: list[str], file_sha256: str) -> None:
     """Append one JSON line (fsynced). Any failure becomes HoldoutLockedError."""
     record = {
         "timestamp_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "reason": reason,
         "git_commit": _git_commit(cfg.repo_root),
+        "git_dirty": _git_dirty(cfg.repo_root),
+        "file_sha256": file_sha256,
         "months": months,
     }
     line = json.dumps(record, sort_keys=True) + "\n"

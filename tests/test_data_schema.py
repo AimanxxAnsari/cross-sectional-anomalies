@@ -12,8 +12,8 @@ def make_table(
     rng: np.random.Generator, start: str = "2020-01", end: str = "2020-12"
 ) -> pd.DataFrame:
     dates = pd.period_range(start, end, freq="M").to_timestamp(how="end").normalize()
-    rows = [(s, d) for s in ("A", "B") for d in dates]
-    df = pd.DataFrame(rows, columns=["signalname", "date"])
+    rows = [(s, "LS", d) for s in ("A", "B") for d in dates]
+    df = pd.DataFrame(rows, columns=["signalname", "port", "date"])
     df["ret"] = rng.normal(0.0, 0.02, len(df))
     return df
 
@@ -60,7 +60,7 @@ def test_inf_nan_and_dtypes(rng: np.random.Generator) -> None:
 
 def test_custom_column_names(rng: np.random.Generator) -> None:
     df = make_table(rng).rename(columns={"signalname": "sig", "date": "d", "ret": "r"})
-    validate_returns_table(df, TableSchema("sig", "d", "r"))
+    validate_returns_table(df.drop(columns="port"), TableSchema("sig", "d", "r", port_col=None))
 
 
 def test_coverage_is_metadata_only(rng: np.random.Generator) -> None:
@@ -85,3 +85,20 @@ def test_coverage_ignores_return_values(rng: np.random.Generator) -> None:
     df = make_table(rng)
     other = df.assign(ret=0.0)
     pd.testing.assert_frame_equal(describe_coverage(df), describe_coverage(other))
+
+
+def test_validation_uses_only_chosen_port(rng: np.random.Generator) -> None:
+    df = make_table(rng)
+    other = df.assign(port="01")
+    both = pd.concat([df, other])
+    validate_returns_table(both)  # (signal, date) repeats across ports, unique within LS
+    with pytest.raises(SchemaError, match="no rows for port"):
+        validate_returns_table(both, TableSchema(port="05"))
+    with pytest.raises(SchemaError, match="missing required"):
+        validate_returns_table(df.drop(columns="port"))
+
+
+def test_coverage_counts_one_port_only(rng: np.random.Generator) -> None:
+    df = make_table(rng)
+    both = pd.concat([df, df.assign(port="01")])
+    assert describe_coverage(both)["n_months"].tolist() == [12, 12]

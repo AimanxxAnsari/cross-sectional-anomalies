@@ -10,9 +10,11 @@ import hashlib
 import json
 import logging
 import os
+import tempfile
 from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from urllib.parse import urlparse
 
 import requests
 
@@ -31,14 +33,17 @@ Transport = Callable[[str], Iterable[bytes]]
 
 @dataclass(frozen=True)
 class ManifestEntry:
-    """One pinned file. ``size_bytes`` is bytes; ``retrieved_at`` is an ISO 8601 UTC string."""
+    """One pinned file. ``size_bytes`` is bytes.
+
+    ``retrieved_at`` is an ISO 8601 UTC string, or None until the file has been downloaded.
+    """
 
     name: str
     url: str
     sha256: str
     size_bytes: int
     release: str
-    retrieved_at: str
+    retrieved_at: str | None
     licence: str
 
 
@@ -79,7 +84,13 @@ def save_manifest(manifest: Manifest, path: Path) -> None:
         "schema_version": manifest.schema_version,
         "files": [asdict(e) for e in manifest.files],
     }
-    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    # Write beside the target then rename, so a crash never leaves a half-written manifest.
+    with tempfile.NamedTemporaryFile(
+        "w", encoding="utf-8", dir=path.parent, prefix=path.name, suffix=".tmp", delete=False
+    ) as tmp:
+        tmp.write(json.dumps(payload, indent=2) + "\n")
+        tmp_name = tmp.name
+    os.replace(tmp_name, path)
 
 
 def sha256_file(path: Path) -> str:
@@ -136,6 +147,8 @@ def fetch(
     entry = man.entry(name)
     if Path(entry.name).name != entry.name or entry.name in {"", ".", ".."}:
         raise DataError(f"unsafe file name in manifest: {entry.name!r}")
+    if urlparse(entry.url).scheme != "https":
+        raise DataError(f"{entry.name}: only https urls are allowed, got {entry.url!r}")
     target = cfg.raw_dir / entry.name
     if target.exists():
         logger.info("using cached file %s", target)

@@ -1,7 +1,9 @@
 """Manifest, checksum and fetch tests. The transport is injected, so nothing touches the network."""
 
 import hashlib
+import re
 from pathlib import Path
+from urllib.parse import urlparse
 
 import pytest
 
@@ -9,6 +11,7 @@ from csa.data import DataConfig, Manifest, ManifestEntry, fetch, sha256_file, ve
 from csa.data.manifest import load_manifest, save_manifest
 from csa.errors import ChecksumMismatchError, DataError
 
+PINNED_COMMIT = "dd1054254c4501776432caa6d7ce5ecd9586f6a9"
 PAYLOAD = b"signalname,date,ret\nA,2020-01-31,0.01\n" * 50
 
 
@@ -122,7 +125,6 @@ def test_manifest_round_trip_and_repo_manifest_loads(tmp_path: Path) -> None:
     assert load_manifest(path).entry("x.csv") == _entry()
     repo_manifest = load_manifest(DataConfig().manifest_path)
     assert repo_manifest.schema_version == 1
-    assert repo_manifest.files == ()
 
 
 def test_malformed_manifest_raises(tmp_path: Path) -> None:
@@ -130,3 +132,35 @@ def test_malformed_manifest_raises(tmp_path: Path) -> None:
     path.write_text('{"schema_version": 1}', encoding="utf-8")
     with pytest.raises(DataError):
         load_manifest(path)
+
+
+def test_committed_manifest_is_well_formed() -> None:
+    man = load_manifest(DataConfig().manifest_path)
+    assert {e.name for e in man.files} >= {"PredictorPortsFull.parquet", "SignalDoc.csv"}
+    for e in man.files:
+        assert re.fullmatch(r"[0-9a-f]{64}", e.sha256), e.name
+        assert e.size_bytes > 0
+        parsed = urlparse(e.url)
+        assert parsed.scheme == "https" and parsed.netloc == "huggingface.co"
+        assert PINNED_COMMIT in parsed.path
+        assert " " not in e.url
+        assert e.release == "2026.10"
+
+
+def test_fetch_rejects_non_https(tmp_path: Path) -> None:
+    bad = ManifestEntry(**{**_entry().__dict__, "url": "http://example.invalid/x.csv"})
+    with pytest.raises(DataError, match="https"):
+        fetch(
+            "x.csv",
+            manifest=Manifest(files=(bad,)),
+            config=_cfg(tmp_path),
+            transport=FakeTransport(b""),
+        )
+
+
+def test_save_manifest_leaves_no_temp_files(tmp_path: Path) -> None:
+    path = tmp_path / "m.json"
+    save_manifest(Manifest(files=(_entry(),)), path)
+    save_manifest(Manifest(), path)
+    assert [p.name for p in tmp_path.iterdir()] == ["m.json"]
+    assert load_manifest(path).files == ()
