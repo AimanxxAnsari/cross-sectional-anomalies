@@ -26,6 +26,8 @@ class RegisteredSpec:
     holdout_n_boot: int = 10_000
     holdout_block_length: int = 3
     seed: int = 20261225
+    decay_min_obs: int = 12
+    h4_cov_type: Literal["HC3"] = "HC3"
     first_holdout_month: pd.Period = pd.Period("2024-01", freq="M")  # noqa: RUF009
     last_holdout_month: pd.Period = pd.Period("2025-12", freq="M")  # noqa: RUF009
 

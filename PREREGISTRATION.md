@@ -232,3 +232,5 @@ change, the reason, and whether it was made before or after seeing any related r
 
 | Date | Section | Change | Reason | Before or after results |
 |---|---|---|---|---|
+| 2026-12-25 | 6 (H4) | The heteroskedasticity-robust standard errors are HC3 | The document did not name a variant; HC3 is the usual choice for small cross-sections | Before any results |
+| 2026-12-25 | 6 (H1) | The pooled decay regression requires at least 12 in-sample and 12 post-publication months per anomaly (`decay_min_obs`) | The family rule (60 post-publication months) already applies; this only guards the estimator | Before any results |
