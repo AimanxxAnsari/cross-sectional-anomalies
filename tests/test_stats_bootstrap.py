@@ -198,3 +198,97 @@ def test_pooled_mean_bootstrap_errors() -> None:
         pooled_mean_bootstrap([0.1] * 5)
     with pytest.raises(StatsInputError):
         pooled_mean_bootstrap(np.random.default_rng(0).normal(size=50), ci_level=1.0)
+
+
+def _unbalance(gen: np.random.Generator, x: np.ndarray, min_len: int = 60) -> np.ndarray:
+    """Blank out a random head and tail of each column, keeping at least min_len months."""
+    out = x.copy()
+    n, k = x.shape
+    for j in range(k):
+        length = int(gen.integers(min_len, n + 1))
+        start = int(gen.integers(0, n - length + 1))
+        out[:start, j] = np.nan
+        out[start + length :, j] = np.nan
+    return out
+
+
+def test_romano_wolf_no_nan_matches_per_series_newey_west(rng: np.random.Generator) -> None:
+    from csa.stats import newey_west_mean
+
+    x = _panel(rng, 200, 4, rho=0.3, n_true=1)
+    x[:30, 1] = np.nan
+    x[150:, 2] = np.nan
+    x[:10, 3] = np.nan
+    x[190:, 3] = np.nan
+    res = romano_wolf(x, n_boot=50, rng=1, alternative="greater", studentisation="hac")
+    for j in range(4):
+        col = x[~np.isnan(x[:, j]), j]
+        nw = newey_west_mean(col, 12.0)
+        assert res.n_obs[j] == col.size
+        assert res.means[j] == pytest.approx(nw.mean, abs=1e-15)
+        assert res.t_stats[j] == pytest.approx(nw.t, rel=1e-10)
+        assert res.hac_lags_by_anomaly is not None and res.hac_lags_by_anomaly[j] == nw.lags
+    assert res.n == 200
+
+
+def test_romano_wolf_unadjusted_p_does_not_depend_on_other_columns(
+    rng: np.random.Generator,
+) -> None:
+    # The resampled calendar is shared, so a column's own p-value cannot change when other
+    # columns are added to or removed from the panel.
+    x = _unbalance(rng, _panel(rng, 150, 5, rho=0.4), 60)
+    for stud in ("iid", "hac"):
+        full = romano_wolf(x, n_boot=120, rng=5, studentisation=stud)  # type: ignore[arg-type]
+        alone = romano_wolf(x[:, 2:3], n_boot=120, rng=5, studentisation=stud)  # type: ignore[arg-type]
+        assert full.pvalues_unadjusted[2] == pytest.approx(alone.pvalues_unadjusted[0], abs=1e-15)
+
+
+def test_romano_wolf_nan_input_errors() -> None:
+    gen = np.random.default_rng(0)
+    x = gen.normal(size=(60, 3))
+    short = x.copy()
+    short[10:, 1] = np.nan  # only 10 observed months
+    with pytest.raises(StatsInputError):
+        romano_wolf(short)
+    inf = x.copy()
+    inf[3, 0] = np.inf
+    with pytest.raises(StatsInputError):
+        romano_wolf(inf)
+    flat = x.copy()
+    flat[:, 2] = 0.01
+    with pytest.raises(StatsInputError):
+        romano_wolf(flat)
+    with pytest.raises(StatsInputError):
+        romano_wolf(x, studentisation="hac", hac_lags=-1)
+
+
+def test_romano_wolf_unbalanced_planted_effects_recovered() -> None:
+    gen = np.random.default_rng(31)
+    x = _panel(gen, 480, 30, rho=0.3, n_true=5, sharpe=1.5)
+    x = _unbalance(gen, x, 240)
+    res = romano_wolf(x, n_boot=999, rng=2, alternative="greater", studentisation="hac")
+    assert res.reject[:5].sum() >= 4
+    assert res.reject[5:].sum() <= 1
+    assert np.all(res.n_obs >= 240)
+    assert np.all(res.pvalues_adjusted >= res.pvalues_unadjusted - 1e-12)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("studentisation", ["iid", "hac"])
+def test_romano_wolf_unbalanced_familywise_error_near_nominal(studentisation: str) -> None:
+    gen = np.random.default_rng(41)
+    sims = 150
+    hits = 0
+    for _ in range(sims):
+        x = _unbalance(gen, _panel(gen, 300, 25, rho=0.4), 60)
+        res = romano_wolf(
+            x,
+            n_boot=199,
+            rng=gen,
+            alternative="greater",
+            studentisation=studentisation,  # type: ignore[arg-type]
+        )
+        hits += int(res.reject.any())
+    rate = hits / sims
+    # Short staggered samples run a little liberal, as in the balanced case.
+    assert rate <= 0.05 + 3 * np.sqrt(0.05 * 0.95 / sims) + 0.03, rate
