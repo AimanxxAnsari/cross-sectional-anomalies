@@ -14,18 +14,25 @@ import logging
 from pathlib import Path
 
 import pandas as pd
+import pyarrow.parquet as pq
 
 from csa.costs import (
     CostInputError,
+    UnsupportedRuleError,
     build_membership,
     mean_turnover,
     published_counts,
     read_signal_panel,
     rules_from_signal_doc,
+    two_sided_turnover,
     validate_counts,
 )
 from csa.costs.membership import Ties
+from csa.costs.spreads import HALF, monthly_leg_spreads
+from csa.costs.validate import read_published_meta
 from csa.data.config import REPO_ROOT
+from csa.data.holdout import HOLDOUT
+from csa.stats import windows_from_years
 
 log = logging.getLogger("build_costs")
 
@@ -43,6 +50,8 @@ PILOT_SIGNALS = (
 )
 DEFAULT_LAG = 1
 DEFAULT_TIES: Ties = "inclusive"
+LAST_YYYYMM_EXCLUSIVE = 202401
+HOLDOUT_FIRST_RUNNING = HOLDOUT.first_month.year * 12 + HOLDOUT.first_month.month - 1
 LAGS = (1, 0)
 TIES: tuple[Ties, ...] = ("inclusive", "strict")
 
@@ -52,6 +61,7 @@ def run_pilot(raw: Path, out: Path) -> None:
     rows = []
     for name in PILOT_SIGNALS:
         panel = read_signal_panel(raw / "Predictors.parquet", name)
+        panel = panel.loc[panel["yyyymm"] < LAST_YYYYMM_EXCLUSIVE]  # keep 2024-2025 out
         pub = published_counts(raw / "PredictorPortsFull.parquet", name)
         for lag, ties in itertools.product(LAGS, TIES):
             row = doc.loc[name].copy()
@@ -98,12 +108,187 @@ def run_pilot(raw: Path, out: Path) -> None:
     ).to_csv(out / "pilot_turnover.csv", index=False)
 
 
+def _periods(month: pd.Series) -> pd.PeriodIndex:
+    """Running month numbers to monthly periods."""
+    m = month.astype("int64")
+    return pd.PeriodIndex.from_fields(
+        year=(m // 12).to_numpy(), month=(m % 12 + 1).to_numpy(), freq="M"
+    )
+
+
+def _window_masks(month: pd.Series, sample_end_year: int, pub_year: int) -> dict[str, pd.Series]:
+    """Boolean masks for all pre-holdout, in-sample and post-publication months."""
+    sample_end, pub_date = windows_from_years(sample_end_year, pub_year)
+    per = pd.Series(_periods(month), index=month.index)
+    pre = per < HOLDOUT.first_month
+    return {
+        "all": pre,
+        "in_sample": pre & (per <= sample_end.to_period("M")),
+        "post_pub": pre & (per > pub_date.to_period("M")),
+    }
+
+
+def _mean(x: pd.Series) -> float:
+    return float(x.mean()) if len(x) else float("nan")
+
+
+def _one_signal(name, doc_row, fam_row, ctx):  # type: ignore[no-untyped-def]
+    """Rebuild, validate, and measure turnover and spreads for one signal."""
+    rules = rules_from_signal_doc(doc_row, signal_lag=DEFAULT_LAG, ties=DEFAULT_TIES)
+    panel = read_signal_panel(ctx["raw"] / "Predictors.parquet", name)
+    panel = panel.loc[panel["yyyymm"] < LAST_YYYYMM_EXCLUSIVE]
+    members = build_membership(panel, rules)
+    members = members.loc[members["month"] < HOLDOUT_FIRST_RUNNING]
+    pub = published_counts(ctx["raw"] / "PredictorPortsFull.parquet", name, meta=ctx["meta"])
+    res = validate_counts(members, pub)
+    sy, py = int(fam_row["sample_end_year"]), int(fam_row["year"])
+    result = {"rules": rules, "res": res, "turnover": None, "spreads": None, "note": ""}
+    try:
+        t = two_sided_turnover(members)
+        w = _window_masks(t["month"], sy, py)
+        result["turnover"] = {k: _mean(t.loc[v, "turnover"]) for k, v in w.items()} | {
+            f"n_{k}": int(v.sum()) for k, v in w.items()
+        }
+    except CostInputError as exc:
+        result["note"] = f"turnover failed: {exc}"
+    sp = monthly_leg_spreads(members, ctx["spread"])
+    w = _window_masks(sp["month"], sy, py)
+    result["spreads"] = {}
+    for k in ("in_sample", "post_pub"):
+        s = sp.loc[w[k]]
+        n = s["n_long"].sum() + s["n_short"].sum()
+        valid = s["valid_long"].sum() + s["valid_short"].sum()
+        both = pd.concat([s["long_mean"], s["short_mean"]], axis=1).mean(axis=1)
+        result["spreads"][k] = {
+            "long": HALF * _mean(s["long_mean"]),
+            "short": HALF * _mean(s["short_mean"]),
+            "both": HALF * _mean(both),
+            "coverage": float(valid / n) if n else float("nan"),
+        }
+    return result
+
+
+def run_all(raw: Path, out: Path) -> None:
+    """Registered rule on every net candidate. Never touches returns or 2024-2025."""
+    fam = pd.read_csv(out / "family.csv")
+    fam = fam.loc[fam["included_net_candidate"]].set_index("signalname")
+    doc = pd.read_csv(raw / "SignalDoc.csv").set_index("Acronym")
+    ym = pq.read_table(raw / "Predictors.parquet", columns=["permno", "yyyymm", "BidAskSpread"])
+    sp = ym.to_pandas()
+    sp = sp.loc[sp["yyyymm"] < LAST_YYYYMM_EXCLUSIVE]
+    e = sp["yyyymm"].astype("int64")
+    spread = pd.DataFrame(
+        {
+            "permno": sp["permno"].astype("int64"),
+            "month": (e // 100) * 12 + e % 100 - 1,
+            "value": sp["BidAskSpread"],
+        }
+    )
+    ctx = {
+        "raw": raw,
+        "meta": read_published_meta(raw / "PredictorPortsFull.parquet"),
+        "spread": spread,
+    }
+    val_rows, turn_rows, spr_rows = [], [], []
+    for name, frow in fam.iterrows():
+        drow = doc.loc[name].copy()
+        drow["Acronym"] = name
+        base = {
+            "signalname": name,
+            "cat_data": drow["Cat.Data"],
+            "cat_form": frow["cat_form"],
+            "portfolio_period": frow["portfolio_period"],
+        }
+        try:
+            r = _one_signal(name, drow, frow, ctx)
+        except (UnsupportedRuleError, CostInputError) as exc:
+            log.info("%s unsupported: %s", name, exc)
+            val_rows.append(base | {"status": "unsupported", "reason": str(exc)})
+            continue
+        res = r["res"]
+        status = "pass" if res.passed else "fail"
+        log.info("%s %s share=%.3f", name, status, res.share_within)
+        val_rows.append(
+            base
+            | {
+                "status": status,
+                "reason": r["note"],
+                "months_compared": res.months_compared,
+                "share_within_5pct": res.share_within,
+                "median_abs_rel_error": res.median_abs_rel_error,
+                "median_signed_rel_error": res.median_signed_rel_error,
+            }
+        )
+        t = r["turnover"] or {}
+        turn_rows.append(
+            {
+                "signalname": name,
+                "status": status,
+                "mean_turnover_all": t.get("all", float("nan")),
+                "mean_turnover_in_sample": t.get("in_sample", float("nan")),
+                "mean_turnover_post_pub": t.get("post_pub", float("nan")),
+                "n_months_all": t.get("n_all", 0),
+                "n_months_post_pub": t.get("n_post_pub", 0),
+            }
+        )
+        a, b = r["spreads"]["in_sample"], r["spreads"]["post_pub"]
+        spr_rows.append(
+            {
+                "signalname": name,
+                "status": status,
+                "half_spread_in_sample": a["both"],
+                "half_spread_long_in_sample": a["long"],
+                "half_spread_short_in_sample": a["short"],
+                "coverage_in_sample": a["coverage"],
+                "half_spread_post_pub": b["both"],
+                "half_spread_long_post_pub": b["long"],
+                "half_spread_short_post_pub": b["short"],
+                "coverage_post_pub": b["coverage"],
+            }
+        )
+    v = pd.DataFrame(val_rows)
+    v.to_csv(out / "turnover_validation.csv", index=False)
+    pd.DataFrame(turn_rows).to_csv(out / "turnover.csv", index=False)
+    pd.DataFrame(spr_rows).to_csv(out / "leg_spreads.csv", index=False)
+    summarise(v).to_csv(out / "turnover_validation_summary.csv", index=False)
+
+
+def summarise(v: pd.DataFrame) -> pd.DataFrame:
+    """Counts by status, then pass rates by Cat.Data and Portfolio Period."""
+    rows = []
+    for s in ("pass", "fail", "unsupported"):
+        rows.append({"dimension": "status", "level": s, "n_total": int((v["status"] == s).sum())})
+    for dim, col in (("cat_data", "cat_data"), ("portfolio_period", "portfolio_period")):
+        for lvl, g in v.groupby(col):
+            n = {s: int((g["status"] == s).sum()) for s in ("pass", "fail", "unsupported")}
+            rebuilt = n["pass"] + n["fail"]
+            rows.append(
+                {
+                    "dimension": dim,
+                    "level": lvl,
+                    "n_total": len(g),
+                    "n_pass": n["pass"],
+                    "n_fail": n["fail"],
+                    "n_unsupported": n["unsupported"],
+                    "pass_rate_of_rebuilt": n["pass"] / rebuilt if rebuilt else float("nan"),
+                    "pass_rate_of_all": n["pass"] / len(g),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--pilot", action="store_true", required=True)
-    ap.parse_args()
+    grp = ap.add_mutually_exclusive_group(required=True)
+    grp.add_argument("--pilot", action="store_true", help="8 pilot signals, all variants")
+    grp.add_argument("--all", action="store_true", help="every net candidate, registered rule")
+    args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    run_pilot(REPO_ROOT / "data" / "raw", REPO_ROOT / "results")
+    raw, out = REPO_ROOT / "data" / "raw", REPO_ROOT / "results"
+    if args.pilot:
+        run_pilot(raw, out)
+    else:
+        run_all(raw, out)
 
 
 if __name__ == "__main__":

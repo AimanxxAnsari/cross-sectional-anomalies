@@ -34,12 +34,23 @@ class ValidationResult:
     passed: bool
 
 
-def published_counts(ports_path: Path, signal: str) -> pd.DataFrame:
+PORTS_META_COLUMNS = ("signalname", "port", "date", "Nlong", "Nshort")
+
+
+def read_published_meta(ports_path: Path) -> pd.DataFrame:
+    """Read signalname, port, date, Nlong, Nshort once (pre-holdout, no returns)."""
+    return read_ports_meta(ports_path, columns=PORTS_META_COLUMNS)
+
+
+def published_counts(
+    ports_path: Path, signal: str, *, meta: pd.DataFrame | None = None
+) -> pd.DataFrame:
     """Published Nlong, Nshort for the LS port of one signal.
 
-    Columns: month (running month number), nlong, nshort.
+    Columns: month (running month number), nlong, nshort. Pass ``meta`` from
+    ``read_published_meta`` to avoid re-reading the file for every signal.
     """
-    df = read_ports_meta(ports_path, columns=("signalname", "port", "date", "Nlong", "Nshort"))
+    df = meta if meta is not None else read_published_meta(ports_path)
     df = df.loc[(df["signalname"] == signal) & (df["port"] == "LS")]
     if df.empty:
         raise CostInputError(f"no LS rows for {signal!r} in {ports_path}")
@@ -90,6 +101,7 @@ __all__ = [
     "ValidationResult",
     "month_to_yyyymm",
     "published_counts",
+    "read_published_meta",
     "restrict_to_listed",
     "validate_counts",
 ]

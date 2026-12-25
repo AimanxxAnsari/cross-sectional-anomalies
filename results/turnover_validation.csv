@@ -1,0 +1,182 @@
+signalname,cat_data,cat_form,portfolio_period,status,reason,months_compared,share_within_5pct,median_abs_rel_error,median_signed_rel_error
+AbnormalAccruals,Accounting,continuous,12.0,fail,,618.0,0.07928802588996764,0.2802543429150113,0.18407850730505193
+Accruals,Accounting,continuous,12.0,unsupported,Accruals: Filter='abs(prc)>5' needs fields not in the panel,,,,
+AccrualsBM,Accounting,discrete,12.0,fail,,713.0,0.09396914446002805,0.31125827814569534,0.23722355448974153
+AM,Accounting,continuous,12.0,unsupported,AM: LS Quantile is missing in SignalDoc,,,,
+AnalystRevision,Analyst,continuous,1.0,pass,,574.0,0.9721254355400697,0.0016474509293034566,-0.001440922190201729
+AnnouncementReturn,Price,continuous,1.0,unsupported,AnnouncementReturn: LS Quantile is missing in SignalDoc,,,,
+AssetGrowth,Accounting,continuous,12.0,fail,,858.0,0.2668997668997669,0.14523677688129516,0.06368675639947122
+BetaTailRisk,Price,continuous,12.0,unsupported,BetaTailRisk: Filter='abs(prc)>5' needs fields not in the panel,,,,
+BM,Accounting,continuous,12.0,unsupported,"BM: Filter='exchcd%in%c(1,2)' needs fields not in the panel",,,,
+BMdec,Accounting,continuous,12.0,unsupported,BMdec: LS Quantile is missing in SignalDoc,,,,
+BookLeverage,Accounting,continuous,12.0,unsupported,BookLeverage: LS Quantile is missing in SignalDoc,,,,
+BPEBM,Accounting,continuous,12.0,unsupported,BPEBM: Filter='abs(prc)>5' needs fields not in the panel,,,,
+Cash,Accounting,continuous,1.0,pass,,627.0,1.0,0.005681818181818182,0.003561890624900882
+CashProd,Accounting,continuous,1.0,unsupported,CashProd: LS Quantile is missing in SignalDoc,,,,
+CF,Accounting,continuous,12.0,unsupported,"CF: Filter='exchcd%in%c(1,2)' needs fields not in the panel",,,,
+cfp,Accounting,continuous,12.0,fail,,714.0,0.484593837535014,0.05210363524567255,0.03837547504019177
+ChangeInRecommendation,Analyst,continuous,1.0,pass,,361.0,1.0,0.0,0.0
+ChAssetTurnover,Accounting,continuous,12.0,unsupported,ChAssetTurnover: Filter='abs(prc)>5' needs fields not in the panel,,,,
+ChEQ,Accounting,continuous,12.0,fail,,738.0,0.21951219512195122,0.10725799817673912,0.06478230969741378
+ChForecastAccrual,Analyst,discrete,12.0,unsupported,ChForecastAccrual: LS Quantile is missing in SignalDoc,,,,
+ChInv,Accounting,continuous,12.0,fail,,858.0,0.2773892773892774,0.10669975186104218,0.06626506024096386
+ChInvIA,Accounting,continuous,12.0,unsupported,ChInvIA: LS Quantile is missing in SignalDoc,,,,
+ChNNCOA,Accounting,continuous,12.0,unsupported,ChNNCOA: LS Quantile is missing in SignalDoc,,,,
+ChNWC,Accounting,continuous,12.0,unsupported,ChNWC: Filter='abs(prc)>5' needs fields not in the panel,,,,
+ChTax,Accounting,continuous,3.0,fail,,735.0,0.8653061224489796,0.027522935779816515,0.019496357301235348
+CompEquIss,Accounting,continuous,1.0,unsupported,CompEquIss: Filter='abs(prc)>5' needs fields not in the panel,,,,
+CompositeDebtIssuance,Accounting,continuous,12.0,fail,,810.0,0.3493827160493827,0.07103064066852367,0.06026773514783844
+ConvDebt,Accounting,discrete,1.0,unsupported,ConvDebt: LS Quantile is missing in SignalDoc,,,,
+CoskewACX,Price,continuous,1.0,unsupported,"CoskewACX: Filter='shrcd<=11, exchcd==1' needs fields not in the panel",,,,
+dVolCall,Options,continuous,1.0,pass,,323.0,1.0,0.0,0.0
+dVolPut,Options,continuous,1.0,pass,,323.0,1.0,0.0,0.0
+dCPVolSpread,Options,continuous,1.0,pass,,323.0,1.0,0.0,0.0
+CredRatDG,Analyst,discrete,1.0,unsupported,CredRatDG: LS Quantile is missing in SignalDoc,,,,
+DelBreadth,13F,continuous,3.0,fail,,522.0,0.814176245210728,0.021680376028202115,0.00769333195247888
+DelCOA,Accounting,continuous,12.0,unsupported,DelCOA: LS Quantile is missing in SignalDoc,,,,
+DelCOL,Accounting,continuous,12.0,unsupported,DelCOL: LS Quantile is missing in SignalDoc,,,,
+DelEqu,Accounting,continuous,12.0,unsupported,DelEqu: LS Quantile is missing in SignalDoc,,,,
+DelFINL,Accounting,continuous,12.0,unsupported,DelFINL: LS Quantile is missing in SignalDoc,,,,
+DelLTI,Accounting,continuous,12.0,unsupported,DelLTI: LS Quantile is missing in SignalDoc,,,,
+DelNetFin,Accounting,continuous,12.0,unsupported,DelNetFin: LS Quantile is missing in SignalDoc,,,,
+DivInit,Event,discrete,1.0,unsupported,DivInit: Filter='shrcd <= 11' needs fields not in the panel,,,,
+DivOmit,Event,discrete,1.0,unsupported,DivOmit: Filter='shrcd <= 11' needs fields not in the panel,,,,
+DivSeason,Event,discrete,1.0,unsupported,DivSeason: Filter='abs(prc)>5' needs fields not in the panel,,,,
+DivYieldST,Accounting,discrete,,unsupported,DivYieldST: LS Quantile is missing in SignalDoc,,,,
+dNoa,Accounting,continuous,1.0,unsupported,dNoa: LS Quantile is missing in SignalDoc,,,,
+DolVol,Trading,continuous,1.0,unsupported,DolVol: LS Quantile is missing in SignalDoc,,,,
+EarningsConsistency,Accounting,continuous,12.0,unsupported,EarningsConsistency: Filter='abs(prc)>1' needs fields not in the panel,,,,
+EarningsForecastDisparity,Analyst,continuous,1.0,pass,,504.0,1.0,0.0,0.0
+EarningsStreak,Accounting,continuous,1.0,unsupported,EarningsStreak: Filter='abs(prc)>5' needs fields not in the panel,,,,
+EarningsSurprise,Accounting,continuous,1.0,unsupported,EarningsSurprise: Filter='abs(prc)>5' needs fields not in the panel,,,,
+EarnSupBig,Accounting,continuous,1.0,unsupported,EarnSupBig: LS Quantile is missing in SignalDoc,,,,
+EBM,Accounting,continuous,12.0,unsupported,EBM: Filter='abs(prc)>5' needs fields not in the panel,,,,
+EntMult,Accounting,continuous,12.0,fail,,870.0,0.6425287356321839,0.030303030303030304,0.0231023102310231
+EP,Accounting,continuous,1.0,unsupported,EP: Filter='exchcd==1' needs fields not in the panel,,,,
+ExchSwitch,Event,discrete,1.0,unsupported,ExchSwitch: LS Quantile is missing in SignalDoc,,,,
+ExclExp,Analyst,continuous,12.0,unsupported,ExclExp: LS Quantile is missing in SignalDoc,,,,
+FEPS,Analyst,continuous,1.0,unsupported,FEPS: Filter='abs(prc)>5' needs fields not in the panel,,,,
+fgr5yrLag,Analyst,continuous,3.0,unsupported,fgr5yrLag: LS Quantile is missing in SignalDoc,,,,
+FirmAgeMom,Price,continuous,1.0,pass,turnover failed: membership has gaps in holding months,1152.0,0.9479166666666666,0.007575757575757576,0.0
+ForecastDispersion,Analyst,continuous,1.0,pass,,575.0,1.0,0.0021413276231263384,-0.0014015423841345796
+Frontier,Accounting,continuous,12.0,unsupported,"Frontier: Filter='exchcd%in%c(1,2,3),shrcd<=11' needs fields not in the panel",,,,
+GrAdExp,Accounting,continuous,1.0,unsupported,GrAdExp: Filter='abs(prc)>5' needs fields not in the panel,,,,
+grcapx,Accounting,continuous,12.0,fail,,846.0,0.6347517730496454,0.030272735245110934,0.020440251572327043
+grcapx3y,Accounting,continuous,12.0,fail,,834.0,0.6031175059952039,0.03557312252964427,0.024959700551083607
+Herf,Other,continuous,1.0,pass,,875.0,0.92,0.015895953757225433,0.012783430036951163
+HerfBE,Other,continuous,1.0,pass,,865.0,0.9965317919075144,0.013404825737265416,0.009916184768103388
+hire,Other,continuous,12.0,fail,,702.0,0.18233618233618235,0.1143803226888574,0.07208569987143393
+Illiquidity,Trading,continuous,12.0,unsupported,"Illiquidity: Filter='abs(prc)>5, exchcd==1' needs fields not in the panel",,,,
+IndIPO,Event,discrete,1.0,unsupported,IndIPO: LS Quantile is missing in SignalDoc,,,,
+IndMom,Price,continuous,6.0,fail,,1170.0,0.8982905982905983,0.018491225639672752,0.014611381576311255
+IndRetBig,Price,continuous,1.0,unsupported,IndRetBig: LS Quantile is missing in SignalDoc,,,,
+IntanBM,Accounting,continuous,1.0,unsupported,IntanBM: Filter='abs(prc)>5' needs fields not in the panel,,,,
+IntanCFP,Accounting,continuous,1.0,unsupported,IntanCFP: Filter='abs(prc)>5' needs fields not in the panel,,,,
+IntanEP,Accounting,continuous,12.0,unsupported,IntanEP: Filter='abs(prc)>5' needs fields not in the panel,,,,
+IntanSP,Accounting,continuous,12.0,unsupported,IntanSP: LS Quantile is missing in SignalDoc,,,,
+InvestPPEInv,Accounting,continuous,1.0,fail,,864.0,0.36342592592592593,0.07756129812849658,0.045528478937012035
+InvGrowth,Accounting,continuous,12.0,fail,,858.0,0.3041958041958042,0.10949458012276349,0.059602649006622516
+iomom_cust,Other,continuous,1.0,unsupported,iomom_cust: LS Quantile is missing in SignalDoc,,,,
+iomom_supp,Other,continuous,1.0,unsupported,iomom_supp: LS Quantile is missing in SignalDoc,,,,
+Leverage,Accounting,continuous,12.0,unsupported,Leverage: LS Quantile is missing in SignalDoc,,,,
+LRreversal,Price,continuous,1.0,unsupported,LRreversal: LS Quantile is missing in SignalDoc,,,,
+MeanRankRevGrowth,Accounting,continuous,12.0,unsupported,"MeanRankRevGrowth: Filter='exchcd%in%c(1,2)' needs fields not in the panel",,,,
+Mom12m,Price,continuous,3.0,fail,,1164.0,0.8006872852233677,0.023291981626821945,0.014925373134328358
+Mom12mOffSeason,Price,continuous,1.0,unsupported,"Mom12mOffSeason: Filter='exchcd%in%c(1,2)' needs fields not in the panel",,,,
+Mom6m,Price,continuous,3.0,fail,,1170.0,0.8188034188034188,0.022670025188916875,0.014925373134328358
+Mom6mJunk,Price,continuous,1.0,unsupported,"Mom6mJunk: Filter='abs(prc)>5, me>me_nyse20' needs fields not in the panel",,,,
+MomOffSeason,Price,continuous,1.0,unsupported,"MomOffSeason: Filter='exchcd%in%c(1,2)' needs fields not in the panel",,,,
+MomOffSeason06YrPlus,Price,continuous,1.0,unsupported,"MomOffSeason06YrPlus: Filter='exchcd%in%c(1,2)' needs fields not in the panel",,,,
+MomOffSeason16YrPlus,Price,continuous,1.0,unsupported,"MomOffSeason16YrPlus: Filter='exchcd%in%c(1,2)' needs fields not in the panel",,,,
+MomRev,Price,discrete,3.0,unsupported,MomRev: LS Quantile is missing in SignalDoc,,,,
+MomSeason,Price,continuous,1.0,unsupported,"MomSeason: Filter='exchcd%in%c(1,2)' needs fields not in the panel",,,,
+MomSeason06YrPlus,Price,continuous,1.0,unsupported,"MomSeason06YrPlus: Filter='exchcd%in%c(1,2)' needs fields not in the panel",,,,
+MomSeason11YrPlus,Price,continuous,1.0,unsupported,"MomSeason11YrPlus: Filter='exchcd%in%c(1,2)' needs fields not in the panel",,,,
+MomSeason16YrPlus,Price,continuous,1.0,unsupported,"MomSeason16YrPlus: Filter='exchcd%in%c(1,2)' needs fields not in the panel",,,,
+MomSeasonShort,Price,continuous,1.0,unsupported,"MomSeasonShort: Filter='exchcd%in%c(1,2)' needs fields not in the panel",,,,
+MomVol,Price,discrete,3.0,unsupported,"MomVol: Filter='abs(prc)>1, exchcd %in% c(1,2)' needs fields not in the panel",,,,
+MS,Accounting,discrete,1.0,unsupported,MS: LS Quantile is missing in SignalDoc,,,,
+NetDebtFinance,Accounting,continuous,12.0,fail,,618.0,0.10032362459546926,0.11203678097345132,0.09677856649906338
+NetDebtPrice,Accounting,continuous,12.0,fail,,726.0,0.2975206611570248,0.08335153569188926,0.06102215602308694
+NetEquityFinance,Accounting,continuous,12.0,fail,,618.0,0.2313915857605178,0.08096280087527352,0.05724658331255418
+NetPayoutYield,Accounting,continuous,12.0,unsupported,NetPayoutYield: Quantile Filter='NYSE' needs fields not in the panel,,,,
+NOA,Accounting,continuous,1.0,fail,,732.0,0.18989071038251365,0.12083507210089489,0.05444908168668655
+OPLeverage,Accounting,continuous,12.0,fail,,870.0,0.35172413793103446,0.08575514095056516,0.05838749344408692
+OptionVolume1,Options,continuous,1.0,unsupported,"OptionVolume1: Filter='abs(prc)>1, shrcd<=11' needs fields not in the panel",,,,
+OrderBacklog,Accounting,continuous,12.0,unsupported,OrderBacklog: LS Quantile is missing in SignalDoc,,,,
+OrderBacklogChg,Accounting,continuous,12.0,fail,,618.0,0.1553398058252427,0.09793265132139813,0.07575757575757576
+OScore,Accounting,discrete,1.0,unsupported,OScore: Filter='abs(prc)>5' needs fields not in the panel,,,,
+PayoutYield,Accounting,continuous,12.0,unsupported,PayoutYield: Quantile Filter='NYSE' needs fields not in the panel,,,,
+PctAcc,Accounting,continuous,12.0,unsupported,PctAcc: Filter='abs(prc)>5' needs fields not in the panel,,,,
+PctTotAcc,Accounting,continuous,12.0,fail,,426.0,0.11267605633802817,0.08713843432109686,0.0718449679091722
+PriceDelayRsq,Price,continuous,12.0,fail,,1157.0,0.111495246326707,0.1332312404287902,0.04723127035830619
+RD,Accounting,continuous,12.0,fail,,870.0,0.5287356321839081,0.04371715241280459,0.0311284046692607
+RDAbility,Accounting,continuous,1.0,unsupported,RDAbility: Filter='abs(prc)>5' needs fields not in the panel,,,,
+RDIPO,Event,discrete,1.0,unsupported,RDIPO: LS Quantile is missing in SignalDoc,,,,
+RDS,Accounting,continuous,12.0,fail,,606.0,0.17986798679867988,0.09530960866175563,0.06497023352028922
+Recomm_ShortInterest,Analyst,discrete,1.0,unsupported,Recomm_ShortInterest: LS Quantile is missing in SignalDoc,,,,
+ResidualMomentum,Price,continuous,1.0,unsupported,ResidualMomentum: Filter='abs(prc)>1' needs fields not in the panel,,,,
+retConglomerate,Price,continuous,1.0,unsupported,retConglomerate: Filter='abs(prc)>5' needs fields not in the panel,,,,
+ReturnSkew,Price,continuous,1.0,pass,,1175.0,1.0,0.003181336161187699,0.002068252326783868
+ReturnSkew3F,Price,continuous,1.0,pass,,1169.0,1.0,0.00273224043715847,0.0015015015015015015
+REV6,Analyst,continuous,1.0,unsupported,REV6: LS Quantile is missing in SignalDoc,,,,
+RevenueSurprise,Accounting,continuous,1.0,pass,,727.0,1.0,0.006329113924050633,0.004301075268817204
+RIO_Disp,13F,discrete,1.0,unsupported,RIO_Disp: LS Quantile is missing in SignalDoc,,,,
+RIO_MB,13F,discrete,1.0,unsupported,RIO_MB: LS Quantile is missing in SignalDoc,,,,
+RIO_Turnover,13F,discrete,1.0,unsupported,RIO_Turnover: LS Quantile is missing in SignalDoc,,,,
+RIO_Volatility,13F,discrete,1.0,unsupported,RIO_Volatility: LS Quantile is missing in SignalDoc,,,,
+roaq,Accounting,continuous,1.0,unsupported,roaq: Filter='abs(prc)>1' needs fields not in the panel,,,,
+sfe,Analyst,continuous,12.0,unsupported,sfe: Filter='abs(prc)>1' needs fields not in the panel,,,,
+ShareIss1Y,Accounting,continuous,12.0,unsupported,ShareIss1Y: LS Quantile is missing in SignalDoc,,,,
+ShareIss5Y,Accounting,continuous,12.0,unsupported,ShareIss5Y: LS Quantile is missing in SignalDoc,,,,
+ShareVol,Trading,discrete,12.0,unsupported,ShareVol: Filter='exchcd==1' needs fields not in the panel,,,,
+SmileSlope,Options,continuous,1.0,pass,,324.0,1.0,0.0017528497250130582,0.0
+std_turn,Trading,continuous,1.0,unsupported,std_turn: Filter='exchcd==1' needs fields not in the panel,,,,
+SurpriseRD,Accounting,discrete,1.0,unsupported,SurpriseRD: LS Quantile is missing in SignalDoc,,,,
+tang,Accounting,continuous,1.0,unsupported,tang: LS Quantile is missing in SignalDoc,,,,
+Tax,Accounting,continuous,12.0,unsupported,Tax: Filter='abs(prc)>5' needs fields not in the panel,,,,
+TotalAccruals,Accounting,continuous,12.0,unsupported,TotalAccruals: LS Quantile is missing in SignalDoc,,,,
+TrendFactor,Price,continuous,1.0,pass,,1174.0,1.0,0.004434611602753196,0.0
+VolSD,Trading,continuous,1.0,unsupported,VolSD: Filter='exchcd==1' needs fields not in the panel,,,,
+XFIN,Accounting,continuous,12.0,fail,,618.0,0.127831715210356,0.10532765737874097,0.0898876404494382
+zerotrade6M,Trading,continuous,1.0,unsupported,zerotrade6M: Filter='exchcd==1' needs fields not in the panel,,,,
+zerotrade1M,Trading,continuous,12.0,unsupported,zerotrade1M: Filter='exchcd==1' needs fields not in the panel,,,,
+zerotrade12M,Trading,continuous,1.0,unsupported,zerotrade12M: Filter='exchcd==1' needs fields not in the panel,,,,
+AdExp,Accounting,continuous,12.0,fail,turnover failed: membership has gaps in holding months,716.0,0.4092178770949721,0.06606606606606606,0.04566220624212321
+AgeIPO,Event,continuous,1.0,pass,turnover failed: membership has gaps in holding months,516.0,0.9864341085271318,0.008620689655172414,0.0028266858306384
+AnalystValue,Analyst,continuous,12.0,unsupported,AnalystValue: Filter='abs(prc) > 1' needs fields not in the panel,,,,
+AOP,Analyst,continuous,12.0,unsupported,AOP: Filter='abs(prc) > 1' needs fields not in the panel,,,,
+Beta,Price,continuous,1.0,unsupported,Beta: LS Quantile is missing in SignalDoc,,,,
+BetaFP,Price,continuous,1.0,pass,,1149.0,0.9930374238468234,0.012779552715654952,0.008595988538681949
+BidAskSpread,Trading,continuous,1.0,pass,,1175.0,1.0,0.005797101449275362,0.002881844380403458
+BrandInvest,Accounting,continuous,12.0,fail,,702.0,0.21367521367521367,0.1018028716398575,0.05421686746987952
+DebtIssuance,Accounting,discrete,1.0,unsupported,DebtIssuance: LS Quantile is missing in SignalDoc,,,,
+DelDRC,Accounting,continuous,1.0,unsupported,DelDRC: LS Quantile is missing in SignalDoc,,,,
+DownRecomm,Analyst,discrete,1.0,unsupported,DownRecomm: LS Quantile is missing in SignalDoc,,,,
+FirmAge,Other,continuous,1.0,unsupported,FirmAge: Filter='exchcd==1' needs fields not in the panel,,,,
+FR,Accounting,continuous,12.0,unsupported,FR: Quantile Filter='NYSE' needs fields not in the panel,,,,
+GrLTNOA,Accounting,continuous,12.0,unsupported,GrLTNOA: Filter='abs(prc)>5' needs fields not in the panel,,,,
+GrSaleToGrInv,Accounting,continuous,12.0,unsupported,GrSaleToGrInv: LS Quantile is missing in SignalDoc,,,,
+GrSaleToGrOverhead,Accounting,continuous,12.0,unsupported,GrSaleToGrOverhead: LS Quantile is missing in SignalDoc,,,,
+HerfAsset,Other,continuous,1.0,pass,,865.0,1.0,0.012706480304955527,0.009569377990430622
+High52,Price,continuous,6.0,fail,,1170.0,0.8606837606837607,0.02082275803722504,0.014753572592771744
+IO_ShortInterest,13F,continuous,1.0,unsupported,IO_ShortInterest: Filter='exchcd==1' needs fields not in the panel,,,,
+MomOffSeason11YrPlus,Price,continuous,1.0,unsupported,"MomOffSeason11YrPlus: Filter='exchcd%in%c(1,2)' needs fields not in the panel",,,,
+MRreversal,Price,continuous,12.0,fail,,1158.0,0.6295336787564767,0.036791169994448494,0.026941067360229037
+NumEarnIncrease,Accounting,continuous,1.0,unsupported,NumEarnIncrease: Filter='abs(prc)>5' needs fields not in the panel,,,,
+OperProf,Accounting,continuous,12.0,unsupported,OperProf: LS Quantile is missing in SignalDoc,,,,
+OptionVolume2,Options,continuous,1.0,unsupported,"OptionVolume2: Filter='abs(prc)>1, shrcd<=11' needs fields not in the panel",,,,
+PredictedFE,Accounting,continuous,12.0,unsupported,PredictedFE: Filter='abs(prc) > 1' needs fields not in the panel,,,,
+PriceDelaySlope,Price,continuous,12.0,fail,,1157.0,0.18496110630942092,0.11686390532544379,0.09338957405504168
+PriceDelayTstat,Price,continuous,12.0,fail,,1157.0,0.17718236819360414,0.11764705882352941,0.09325396825396826
+ProbInformedTrading,Trading,continuous,1.0,fail,,240.0,0.8791666666666667,0.0,0.0
+RoE,Accounting,continuous,12.0,unsupported,RoE: Filter='abs(prc)>5' needs fields not in the panel,,,,
+ShareRepurchase,Accounting,discrete,12.0,unsupported,ShareRepurchase: LS Quantile is missing in SignalDoc,,,,
+ShortInterest,Trading,continuous,1.0,pass,,611.0,1.0,0.006657789613848202,0.0036231884057971015
+sinAlgo,Other,discrete,1.0,unsupported,sinAlgo: LS Quantile is missing in SignalDoc,,,,
+skew1,Options,continuous,1.0,pass,,324.0,1.0,0.0,0.0
+SP,Accounting,continuous,12.0,unsupported,SP: LS Quantile is missing in SignalDoc,,,,
+UpRecomm,Analyst,discrete,1.0,unsupported,UpRecomm: LS Quantile is missing in SignalDoc,,,,
+VarCF,Accounting,continuous,12.0,fail,,846.0,0.4444444444444444,0.06139686971856859,0.02477633658076324
+VolMkt,Trading,continuous,12.0,unsupported,VolMkt: Filter='abs(prc)>5' needs fields not in the panel,,,,
+VolumeTrend,Trading,continuous,12.0,fail,,1146.0,0.5863874345549738,0.039602299253034545,0.02953847272462872
