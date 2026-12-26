@@ -117,7 +117,7 @@ def cmd_revision(args: argparse.Namespace) -> int:
     """Compare a new release with the old one on months up to 2025-12 (logged)."""
     family = pd.read_csv(args.family)
     years = dict(zip(family["signalname"].tolist(), family["year"].tolist(), strict=True))
-    names = pool_members(args.pool, [])
+    names = pool_members(args.pool, split(args.drop))
     first = {n: f"{int(years[n]) + 1}-01" for n in names}
     cfg = DataConfig(repo_root=args.repo_root)
     new = load_revision_window(args.new, signals=names, reason=args.reason, data_config=cfg)
@@ -227,6 +227,7 @@ def build_parser() -> argparse.ArgumentParser:
     rev.add_argument("--family", type=Path, default=RESULTS / "family.csv")
     rev.add_argument("--pool", type=Path, default=RESULTS / "v2_pool_narrow.csv")
     rev.add_argument("--out", type=Path, default=RESULTS / "v2_revision_check.csv")
+    rev.add_argument("--drop", default="", help="comma list of signals that already left")
     return ap
 
 
