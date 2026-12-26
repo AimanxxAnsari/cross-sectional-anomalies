@@ -1,0 +1,5 @@
+signal,window_start,window_end,n_months,mean_bps,nw_t,p,lags,p_holm,holm_significant,reject,source
+STreversal,1991-01,2025-12,420,14.411407434571826,1.3399330075200278,0.09049666609390632,5,0.18099333218781263,False,False,"derived from JKP Global Factor Data, CC BY-NC 4.0, Jensen, Kelly and Pedersen (2023)"
+EarningsSurprise,2000-05,2025-12,306,36.39868913623382,3.5812918249180328,0.00019886743831550976,5,0.0005966023149465293,True,True,"derived from JKP Global Factor Data, CC BY-NC 4.0, Jensen, Kelly and Pedersen (2023)"
+Tax,2005-01,2025-12,252,-2.5617065582888072,-0.5593133676952556,0.7117767035924948,4,0.7117767035924948,False,False,"derived from JKP Global Factor Data, CC BY-NC 4.0, Jensen, Kelly and Pedersen (2023)"
+DivYieldST,1986-12,2025-12,469,44.287957738275985,3.692469671579334,0.00012413426212624394,5,0.0004965370485049758,True,True,"derived from JKP Global Factor Data, CC BY-NC 4.0, Jensen, Kelly and Pedersen (2023)"

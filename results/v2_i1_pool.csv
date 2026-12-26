@@ -1,0 +1,2 @@
+n_months,mean_bps,nw_t,p,lags,gate_reject,n_reject,n_positive,alpha,source
+252,13.303727901789156,3.2125076063205236,0.0007439162914892886,4,True,2,3,0.05,"derived from JKP Global Factor Data, CC BY-NC 4.0, Jensen, Kelly and Pedersen (2023)"

@@ -1,0 +1,5 @@
+signal,n_pre,n_post,exus_pre_bps,exus_post_bps,exus_diff_bps,exus_reason,us_pre_bps,us_post_bps,us_diff_bps,source
+STreversal,36,420,59.058874518569546,14.411407434571826,44.64746708399772,,303.63807885544963,167.48193089912425,136.15614795632538,"derived from JKP Global Factor Data, CC BY-NC 4.0, Jensen, Kelly and Pedersen (2023)"
+EarningsSurprise,0,306,,36.39868913623382,,ex-US pre-publication window has 0 months (< 24),75.8817815458874,38.633207843171355,37.24857370271605,"derived from JKP Global Factor Data, CC BY-NC 4.0, Jensen, Kelly and Pedersen (2023)"
+Tax,48,252,2.8786917072910416,-2.5617065582888072,5.440398265579849,,59.157560568274,38.4285921331712,20.7289684351028,"derived from JKP Global Factor Data, CC BY-NC 4.0, Jensen, Kelly and Pedersen (2023)"
+DivYieldST,0,469,,44.287957738275985,,ex-US pre-publication window has 0 months (< 24),23.723744839025418,65.34923554289261,-41.6254907038672,"derived from JKP Global Factor Data, CC BY-NC 4.0, Jensen, Kelly and Pedersen (2023)"
