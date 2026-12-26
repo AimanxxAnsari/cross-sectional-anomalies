@@ -9,7 +9,7 @@ v1 ([PREREGISTRATION.md](PREREGISTRATION.md), results at tag `v1.0.0`) stays fro
 is recomputed, and no v1 result file has changed since `v1.0.0`; later commits only add files.
 Background for every choice is in [docs/v2_feasibility.md](docs/v2_feasibility.md).
 
-**Frozen inputs.** The analysis code is at commit `efcf093` on branch `part2-polish`, and the tag
+**Frozen inputs.** The analysis code is at commit `acee1ac` on branch `part2-polish`, and the tag
 covers it. These files are frozen with it (sha256):
 
 | File | sha256 |
@@ -40,14 +40,16 @@ Re-analysing the same data cannot make these stronger. v2 collects data nobody h
 
 * **H4 is not tested.** The international data has no turnover or cost information, and the forward
   pool is too small for a cross-anomaly regression.
-* **H3 is not tested.** The net results for ShortInterest and VolumeTrend are reported descriptively,
-  because a test would need a net return of roughly 160 to 370 bps a month to pass, against 66 to 85
-  observed (section 8). H3 and H4 therefore stay "weak", as v1 reported them.
+* **H3 is not tested.** The net results for ShortInterest and VolumeTrend are reported descriptively.
+  Even after 36 months, the expected 95% interval around each net mean is wider than the v1 net mean
+  itself (section 8), so a test would almost never reject. H3 and H4 therefore stay "weak", as v1
+  reported them.
 * **A forward non-rejection does not show that the anomalies have gone.** Power is modest
   (section 8).
 
 **What the owner had seen before this design.** The v1 results at `v1.0.0`, including H5: for
-ShortInterest in 2024-2025, a net mean of 85.19 bps a month and p 0.212. The holdout was unlocked
+ShortInterest in 2024-2025, a gross mean of 146.3 bps a month, a cost of 61.1 bps, a net mean of
+85.19 bps and p 0.212 (`results/h5_holdout.csv`). The holdout was unlocked
 once, at 2026-12-26T03:01:44Z. The v1 holdout loader returned the 2024-2025 returns of every
 predictor to `scripts/run_holdout.py`, which aggregated and reported only ShortInterest. No other
 signal's 2024-2025 returns were printed, summarised or inspected. The forward pool and the
@@ -86,15 +88,18 @@ factor returns in USD, location `world_ex_us`, weighting `vw_cap`.
 * JKP files are never committed. The code stays MIT.
 
 **Order of access and logs.** Nothing is downloaded until this document is public. Every read of new
-data goes through a loader that writes a log line before returning anything. Each line records the
+returns goes through a loader that writes a log line before returning anything. The one exception is
+`read_forward_extent`, which reads only the dates each signal covers, never a return, and does not
+log. Each line records the
 time, reason, git commit, clean-tree flag, file sha256, signals and months. The log files are
 committed with the results they lead to.
 * `logs/v2_revision_checks.jsonl`: pre-2026 months of a new release (section 4.4).
 * `logs/forward_unlocks.jsonl`: forward months (section 4.4).
 * `logs/jkp_access.jsonl`: JKP returns (section 5).
 
-**Running the analysis.** The lead runs the analysis. The owner approves each forward unlock before
-it happens. An independent reviewer agent checks each unlock and result before it is reported.
+**Running the analysis.** "The lead" is the AI coding agent (Claude Code) that runs the analysis for
+the owner. The owner approves each forward unlock before it happens. A separate, read-only AI
+reviewer agent checks each unlock and result before it is reported.
 
 ## 3. Signals
 
@@ -175,20 +180,32 @@ At a look with n months:
   * AR(1) with t(4) innovations.
 
   The t(4) null was the binding one at every look. The calibration is
-  `csa.v2.calibration.calibrate_robust_cutoffs`.
+  `csa.v2.calibration.calibrate_robust_cutoffs`. These max counts are the "cutoffs"; the dates by
+  which looks must happen are called "deadlines".
 * **When a look happens.** Each new release is checked once.
-  * It triggers the highest look whose month count it holds, among the looks not yet run.
+  * First the pool exits of section 4.4 step 3 are applied. They depend only on the release, never
+    on which look is being tried.
+  * The trigger is counted on the narrow pool's remaining members: the release triggers the highest
+    look n (12, 24 or 36) such that those members have at least n balanced months from 2026-01
+    (`csa.v2.forward.trigger_look` with `balanced_month_count`, which reads dates only).
+  * Looks run in increasing order. Once look k has run, every look below k is lost, and a release
+    can only trigger a look above k.
   * Example: if the first release holds 2026-01 to 2027-12, it triggers look 2 on the first 24
-    balanced months, and look 1 never runs.
-  * A release with fewer balanced months than the next look triggers nothing. The loader refuses
+    balanced months, and look 1 is lost.
+  * A release with too few balanced months for the next look triggers nothing. The loader refuses
     before writing any log, so nothing is used up. Example: a release ending in 2026-09.
   * A release with more months than a look needs uses only the first n.
+  * F1w runs at the same look n if the wide pool's remaining members have n balanced months.
+    Otherwise F1w is "not run" at that look.
+  * Each look reads its months fresh from the release that triggered it. If a later release revises
+    2026 months already used, earlier looks are not redone.
 * **Lost looks.** A look that never runs loses its target rate. It is not carried forward.
-* **Cutoffs.** Look 1 must run by 2028-06-30, look 2 by 2029-06-30 and look 3 by 2030-06-30. A look
-  that has not run by its cutoff is "not run". Once, for the whole study, all remaining cutoffs may
-  be moved 12 months later. That is done by a deviation committed before the release that would
-  use it appears on Hugging Face; the commit time and the Hugging Face release time show the order.
-* **End of the study.** The study ends after look 3 or the last cutoff, whichever comes first.
+* **Deadlines.** The release that triggers look 1 must appear on Hugging Face by 2028-06-30, for
+  look 2 by 2029-06-30, and for look 3 by 2030-06-30. A look whose release has not appeared by its
+  deadline is "not run". Once, for the whole study, all remaining deadlines may be moved 12 months
+  later. That is done by a deviation committed before any release on Hugging Face holds the months
+  the next look needs; the commit time and the Hugging Face release time show the order.
+* **End of the study.** The study ends after look 3 or the last deadline, whichever comes first.
 * **Looks continue after a rejection.** They run even after F1 rejects, so that every look is
   reported. A later non-rejection does not undo an earlier rejection.
 
@@ -197,27 +214,35 @@ At a look with n months:
 When a new release appears:
 
 1. Download it and commit its checksums.
-2. **Revision check.** Load the months up to 2025-12 for the signals of both pools with
+2. **Revision check.** Load the months up to 2025-12 for the signals of each pool with
    `csa.v2.forward_data.load_revision_window`. It cuts 2026-on rows before returning, and logs.
+   `scripts/v2_run_look.py revision` is run once per pool, each with its own `--out` file.
    * Some of these 2024-2025 months were returned in v1 but never inspected, so this is partly new
      reading of pre-2026 data. It cannot affect any forward result.
    * For each signal, over its post-publication months up to 2025-12 that appear in both the new
      release and 2026.10, compute R2 = 1 - SSE/SST, with SST taken around the 2026.10 mean
      (`csa.v2.revision.revision_r2`). This statistic penalises a change of scale. The squared
      correlation is reported too.
-   * A signal is "definition changed" if R2 < 0.95, or if any month in that window is present in one
-     release but not the other.
-3. **Fix the pool.** A signal leaves its pool for this look and every later look if any of these
-   holds:
+   * A signal is "definition changed" if R2 < 0.95, if any month in that window is present in one
+     release but not the other, or if R2 cannot be computed (fewer than 12 common months, or a
+     constant old series).
+3. **Fix the pool.** At every release check, whether or not it triggers a look, a signal leaves its
+   pool for good if any of these holds:
    * it is "definition changed";
    * its data end before 2026-01;
-   * it has fewer forward months than the look needs (`read_forward_extent`, which reads dates only);
+   * its last month is more than 12 months before the release's last month, which counts as
+     discontinued (`read_forward_extent`, which reads dates only);
    * it has been renamed or dropped by OSAP.
 
-   A signal that leaves never returns.
+   A signal that leaves never returns. The code is `csa.v2.forward.pool_exits` with
+   `read_forward_extent`, which reports an absent signal as not present instead of stopping. The
+   revision loader still stops on an absent name, so the lead passes signals that already left with
+   `--drop`.
 4. **Recalibrate if the pool shrank.** Run `cutoffs_for_membership` with the registered rule on the
-   reduced pool's v1 balanced months. This needs at least 120 balanced months. If fewer remain, that
-   pool's test is "not run" from this look on. The new max counts and the pool are committed before
+   reduced pool's v1 balanced post-publication months before 2024. The noise panel is built by
+   `load_wide` in `scripts/power_v2.py` for the remaining members, and its sha256 is committed with
+   the new max counts. The code requires at least 120 balanced months; removing members can only add
+   balanced months, so this is a safeguard. The new max counts and the pool are committed before
    step 5. Calibrating on v1 noise and testing a changed pool is accepted, and the report says when
    it happened.
 5. **Open the forward months** with `load_forward_months`. It logs first, and returns exactly the
@@ -237,7 +262,8 @@ At each look, for ShortInterest and VolumeTrend, report:
 No test decision is made.
 
 * **Costs.** They use the v1 rule unchanged. Turnover is rebuilt from the new release's stock-level
-  signals with `csa.costs`, and the cost is half the `BidAskSpread` of each traded stock. The
+  signals with `csa.costs`, and the cost is half the `BidAskSpread` of each traded stock. No script
+  does this end to end yet, so the lead commits the exact commands with the results. The
   turnover validation is rerun. If ShortInterest no longer passes, N1 is labelled unvalidated, as N2
   already is.
 * **Second scenario, if available.** Andrew Chen's public low-frequency effective-spread file may be
@@ -262,11 +288,12 @@ No test decision is made.
      rule and kernel and a Student t reference with n - 1 degrees of freedom, at 5%.
   2. **Signals.** Only if the gate rejects, apply Holm at 5% over the 4 per-signal one-sided
      Newey-West tests. All numbers are reported either way. The code is `csa.v2.international.run_i1`.
-* **I2.** For each signal, the change from the post-sample window to the post-publication window, in
-  the mean monthly return. The post-sample window runs from January after the original sample end to
+* **I2.** For each signal, the post-sample mean monthly return minus the post-publication mean, so a
+  positive number means decay. The post-sample window runs from January after the original sample end to
   December of the publication year. This is done ex-US (JKP) and for the US (v1
   `results/h1_decay_per_anomaly.csv`). The result is NaN with a reason if the ex-US post-sample
-  window has fewer than 24 months. US and ex-US use different weightings, so I2 is descriptive only.
+  window has fewer than 24 months. The US post-publication windows end in 2023-12 and the ex-US ones
+  in 2025-12, and US and ex-US use different weightings, so I2 is descriptive only.
 * **Timing.** I1 runs once, as soon as this document is public. It does not depend on the forward
   data. Ex-US returns are correlated with US returns, so I1 is weaker evidence than its sample size
   suggests. It says nothing about H3, H4 or H5.
@@ -303,16 +330,17 @@ of "strong" is labelled "directional", or "not run".
 
 * **Strong evidence for persistence.** Both of the following hold:
   * F1 rejected at some look;
-  * at the last look that ran, the pool's mean is positive in a majority of the calendar years it
-    holds: 1 of 1, 2 of 2, or 2 of 3.
+  * at the last look that ran, its n balanced months are split in order into consecutive blocks of
+    12, and the pool's mean is positive in more than half of them: 1 of 1, 2 of 2, or 2 or 3 of 3.
 * **Strong evidence against.** All of the following hold:
   * F1 never rejected;
   * at the last look that ran, the pool's mean is below zero;
-  * the mirrored test rejects with the same look's max count. The mirrored test is the procedure of
-    section 4.2 on the negated pool series.
+  * the mirrored test rejects at some look, with that look's max count. The mirrored test is the
+    procedure of section 4.2 on the negated pool series, and it is run at every look.
 
-  If F1 rejected at any look, "against" cannot be declared. If both directions ever reject, the
-  result is reported as "mixed".
+  The max counts were calibrated for the upper tail only, so the mirrored test's false-positive rate
+  has not been checked; "against" is reported with that caveat. If F1 rejected at any look,
+  "against" cannot be declared. If both directions ever reject, the result is reported as "mixed".
 * **F1w** can never give strong evidence. If F1 fails and F1w rejects, the result is reported as
   "secondary only, directional".
 * **I1 strong.** All of the following hold:
@@ -359,7 +387,8 @@ Every number here is written to `results/` by `scripts/power_v2.py`.
   | 1.00 | 38% to 46% | 25% to 32% |
   | 1.50 | 67% to 79% | 47% to 60% |
 
-  A pool Sharpe of 1.0 means a per-signal Sharpe of about 0.37 (`results/power_v2_per_signal.csv`).
+  A pool Sharpe of 1.0 means a per-signal Sharpe of about 0.37 for the narrow pool and 0.38 for the
+  wide pool (`results/power_v2_per_signal.csv`).
   The v1 pool Sharpe ratios on the balanced months, 1.60 narrow and 1.74 wide, were selected for being
   high, so the forward values are expected to be lower.
 * **How wide the net reports will be.** The approximate 95% half-width of the net mean, in bps a
@@ -374,7 +403,7 @@ Every number here is written to `results/` by `scripts/power_v2.py`.
   descriptive.
 * **v1 unchanged.** After each change to the shared bootstrap code, `scripts/run_registered.py` was
   rerun into a scratch folder. All 15 result files it writes were byte-identical to the committed
-  ones. The scripts `build_costs.py`, `power_analysis.py` and `write_findings.py` changed after
+  ones. These checks were run locally and are not stored as a file; anyone can repeat them. The scripts `build_costs.py`, `power_analysis.py` and `write_findings.py` changed after
   `v1.0.0` for type annotations only.
 
 ## 9. What is reported whatever the outcome
@@ -389,7 +418,7 @@ Every number here is written to `results/` by `scripts/power_v2.py`.
 
 ## 10. Decisions (made by the owner)
 
-All of these were decided on 2026-12-26 and 2026-12-27.
+All of these were decided on 2026-12-26.
 
 * **D1. JKP licence.** Use it as a secondary check, publishing summary tables only, with the
   attribution in section 2.
@@ -398,14 +427,14 @@ All of these were decided on 2026-12-26 and 2026-12-27.
   families. The net tests are now descriptive (D12).
 * **D4. Order of operations.** Revision check, then fix the pool, then recalibrate if needed, then
   open the forward months, as section 4.4 describes.
-* **D5. Horizon.** Up to 3 looks (2026 to 2028), with target rates 0.01, 0.02 and 0.02 and the
-  cutoffs in section 4.3.
+* **D5. Horizon.** Up to 3 looks, on the first 12, 24 and 36 months from 2026-01 (normally data
+  for 2026 to 2028), with target rates 0.01, 0.02 and 0.02 and the deadlines in section 4.3.
 * **D6. Empirical Bayes.** A family-mean prior on Sharpe ratios (now a descriptive check, D13).
 * **D7. Costs.** The v1 proxy plus break-even cost. Chen's file is used only under the conditions of
   section 4.5.
-* **D8. Missing release.** "Not run" after the cutoff, with one extension for the whole study.
-* **D9. Size.** The first simulation showed the uncalibrated 3-look rule was too liberal (6.3% in
-  that run; 6.5% in the current comparison file). Decision: calibrate the cutoffs by simulation.
+* **D8. Missing release.** "Not run" after the deadline, with one extension for the whole study.
+* **D9. Size.** Simulation showed the uncalibrated 3-look rule was too liberal (6.5% in
+  `results/power_v2_cutoffs_ar1.csv`). Decision: calibrate the cutoffs by simulation.
 * **D10. Pool.** The owner first chose the wide pool as primary. The simulation showed it had less
   power, so the final choice is the narrow pool as primary and the wide pool as secondary.
 * **D11. Studentisation.** The iid-studentised bootstrap reached 8.3% false positives at an
@@ -422,7 +451,7 @@ All of these were decided on 2026-12-26 and 2026-12-27.
 
 | Date | Section | Change | Reason | Before or after data |
 |---|---|---|---|---|
-| 2026-12-27 | 5 | Compared with the research memo (docs/v2_feasibility.md section 7.1): I1 moved from primary to secondary (D1, D2); the memo's pre-publication window and pooled sign test were replaced by the gate-then-Holm order | One coherent secondary family, as the review asked | Before any data |
+| 2026-12-26 | 5 | Compared with the research memo (docs/v2_feasibility.md section 7.1): I1 moved from primary to secondary (D1, D2); the memo's pre-publication window and pooled sign test were replaced by the gate-then-Holm order | One coherent secondary family, as the review asked | Before any data |
 
 **Allowed changes after registration.** Bug fixes in loaders and file-format adapters are allowed,
 and so is an extension under D8. Each is logged here with its reason before the data it affects are
