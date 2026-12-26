@@ -10,9 +10,11 @@ import pytest
 from csa.data import DataConfig, sha256_file
 from csa.errors import AccessLogError, InsufficientForwardMonthsError, MissingSignalError
 from csa.v2.forward_data import (
+    balanced_month_count,
     load_forward_months,
     load_revision_window,
     read_forward_extent,
+    release_last_month,
 )
 
 
@@ -188,4 +190,31 @@ def test_forward_extent_counts_dates_only(tmp_path: Path) -> None:
     ext = read_forward_extent(f, signals=["A", "B"])
     got = ext.set_index("signal")["n_forward_months"].to_dict()
     assert got == {"A": 12, "B": 10}
-    assert set(ext.columns) == {"signal", "n_forward_months", "last_month"}
+    assert set(ext.columns) == {"signal", "n_forward_months", "last_month", "present"}
+    assert ext["present"].all()
+
+
+def test_forward_extent_absent_name_does_not_raise(tmp_path: Path) -> None:
+    f = tmp_path / "rel.csv"
+    make_release(f, signals=("A",), end="2026-06")
+    ext = read_forward_extent(f, signals=["A", "GONE"]).set_index("signal")
+    assert ext.loc["GONE", "n_forward_months"] == 0
+    assert pd.isna(ext.loc["GONE", "last_month"])
+    assert not ext.loc["GONE", "present"]
+    assert ext.loc["A", "present"]
+    assert ext.loc["A", "n_forward_months"] == 6
+
+
+def test_release_last_month_is_max_over_all_signals(tmp_path: Path) -> None:
+    f = tmp_path / "rel.csv"
+    make_release(f, signals=("A", "B"), end="2027-03", drop={"B": ["2027-03"]})
+    assert release_last_month(f) == pd.Period("2027-03", "M")
+
+
+def test_balanced_month_count_with_a_hole(tmp_path: Path) -> None:
+    f = tmp_path / "rel.csv"
+    make_release(f, signals=("A", "B"), end="2026-12", drop={"B": ["2026-05"]})
+    assert balanced_month_count(f, signals=["A", "B"]) == 11
+    assert balanced_month_count(f, signals=["A"]) == 12
+    with pytest.raises(MissingSignalError):
+        balanced_month_count(f, signals=["A", "NOPE"])

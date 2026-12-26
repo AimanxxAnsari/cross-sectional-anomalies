@@ -8,7 +8,8 @@ the same answer wherever and whenever it is run. The decision is an integer rule
 c = 1 + #{bootstrap t >= observed t} = p * (n_boot + 1), compared with the calibrated
 max_count of that look (csa.v2.calibration.look_rejects).
 
-Pool membership: a signal missing in the forward months leaves the pool from that look on. The
+Pool membership: the exits of section 4.4 step 3 (``pool_exits``) depend only on the release,
+never on the look length. ``trigger_look`` says which look a release triggers. The
 cutoffs of the reduced pool must be recalibrated on its v1 noise months BEFORE the look's data
 are opened, with ``cutoffs_for_membership``. The lead commits them first.
 
@@ -22,7 +23,7 @@ import dataclasses
 import json
 import logging
 import math
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -34,6 +35,7 @@ from scipy import stats as sps
 from csa.errors import StatsInputError
 from csa.stats import newey_west_mean, pooled_mean_bootstrap
 from csa.v2.calibration import CalibratedCutoffs, calibrate_robust_cutoffs, look_rejects
+from csa.v2.forward_data import LOOK_MONTHS
 
 logger = logging.getLogger(__name__)
 
@@ -43,6 +45,7 @@ BPS = 1e4
 MIN_NOISE_MONTHS = 120
 INTEGRAL_TOL = 1e-9
 CI_LEVEL = 0.95
+DISCONTINUED_GAP_MONTHS = 12
 
 Calibrator = Callable[..., CalibratedCutoffs]
 
@@ -158,20 +161,82 @@ def run_look(
     )
 
 
-def remaining_members(
-    previous: Sequence[str], forward_months_available: Mapping[str, int], n_months: int
-) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    """Apply the pool rule for one look: a signal missing in the forward months leaves the pool.
+def _months_between(later: pd.Period, earlier: pd.Period) -> int:
+    return int((later.year - earlier.year) * 12 + later.month - earlier.month)
 
-    Inputs: the members after the previous look, a count of forward months per signal (from
-    read_forward_extent, dates only), and the look's month count. A signal stays only if it has
-    at least n_months forward months; a signal absent from the mapping counts as zero.
-    Output: (kept, dropped), each in the original order. Once dropped a signal never returns,
-    because the next look's ``previous`` is this look's ``kept``.
+
+def pool_exits(
+    previous: Sequence[str],
+    extent: pd.DataFrame,
+    release_last_month: pd.Period,
+    changed: Collection[str] = (),
+) -> tuple[tuple[str, ...], dict[str, str]]:
+    """Apply the pool exits of PREREGISTRATION_v2.md section 4.4 step 3. Dates only.
+
+    Inputs: the members so far, the frame from csa.v2.forward_data.read_forward_extent (columns
+    signal, n_forward_months, last_month, present), the last month of the release as a monthly
+    Period, and the names the revision check marked "definition changed".
+    A signal leaves for good, with one reason (first match in this order), if:
+      "absent": the release does not list it (renamed or dropped);
+      "definition changed": it is in ``changed``;
+      "ended before 2026-01": n_forward_months is 0 (last_month is NaT);
+      "discontinued": release_last_month minus the month of last_month is more than 12 months,
+      counted as year * 12 + month on monthly periods, so a gap of exactly 12 stays.
+    The rule does not depend on the look length. Output: (kept, dropped) where kept keeps the
+    original order and dropped maps name to reason. A signal that left is never offered again
+    because the caller passes ``kept`` as the next ``previous``.
+    Raises StatsInputError if a member is missing from ``extent``.
     """
-    kept = tuple(s for s in previous if forward_months_available.get(s, 0) >= n_months)
-    dropped = tuple(s for s in previous if s not in kept)
-    return kept, dropped
+    rows = {
+        str(sig): (int(n), last, bool(present))
+        for sig, n, last, present in zip(
+            extent["signal"],
+            extent["n_forward_months"],
+            extent["last_month"],
+            extent["present"],
+            strict=True,
+        )
+    }
+    unknown = [s for s in previous if s not in rows]
+    if unknown:
+        raise StatsInputError(f"members missing from the extent table: {unknown}")
+    changed_set = set(changed)
+    kept: list[str] = []
+    dropped: dict[str, str] = {}
+    for name in previous:
+        n_forward, last_month, present = rows[name]
+        if not present:
+            dropped[name] = "absent"
+        elif name in changed_set:
+            dropped[name] = "definition changed"
+        elif n_forward == 0 or pd.isna(last_month):
+            dropped[name] = "ended before 2026-01"
+        elif _months_between(release_last_month, pd.Period(last_month, freq="M")) > (
+            DISCONTINUED_GAP_MONTHS
+        ):
+            dropped[name] = "discontinued"
+        else:
+            kept.append(name)
+    return tuple(kept), dropped
+
+
+def trigger_look(balanced_months: int, looks_run: int) -> int | None:
+    """The look a release triggers under PREREGISTRATION_v2.md section 4.3, or None.
+
+    Inputs: balanced forward months of the narrow pool's remaining members (a month is balanced
+    when every remaining member has a row, from 2026-01), and the highest look number already
+    run (0 if none). Output: the highest look number n in 1, 2, 3 with n > looks_run and
+    LOOK_MONTHS[n - 1] <= balanced_months, else None. Looks below the one that runs are lost.
+    Raises StatsInputError for a negative count or looks_run outside 0..3.
+    """
+    if balanced_months < 0:
+        raise StatsInputError(f"balanced_months must be >= 0, got {balanced_months}")
+    if looks_run not in range(len(LOOK_MONTHS) + 1):
+        raise StatsInputError(f"looks_run must be 0, 1, 2 or 3, got {looks_run}")
+    for look in range(len(LOOK_MONTHS), looks_run, -1):
+        if balanced_months >= LOOK_MONTHS[look - 1]:
+            return look
+    return None
 
 
 def noise_series(noise_panel: pd.DataFrame, members: Sequence[str]) -> np.ndarray:

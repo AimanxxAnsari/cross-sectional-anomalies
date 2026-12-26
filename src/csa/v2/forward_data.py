@@ -146,29 +146,78 @@ def load_revision_window(
     return out
 
 
+def _read_dates(path: Path, sch: TableSchema) -> pd.DataFrame:
+    """Signal, port and date columns only, long-short rows. No return value is read."""
+    cols = (sch.signal_col, *((sch.port_col,) if sch.port_col else ()), sch.date_col)
+    df = _read_table(path, sch, cols)
+    check_date_column(df[sch.date_col], sch.date_col)
+    return select_port(df, sch)
+
+
+def _check_names(signals: Sequence[str]) -> list[str]:
+    names = list(signals)
+    if not names:
+        raise MissingSignalError("signals is empty")
+    if len(set(names)) != len(names):
+        raise MissingSignalError("signals has duplicates")
+    return names
+
+
 def read_forward_extent(
     path: Path, *, signals: Sequence[str], schema: TableSchema | None = None
 ) -> pd.DataFrame:
     """Per-signal count of months from 2026-01 on, from dates only. No return value is read.
 
     Output columns: signal, n_forward_months, last_month (month-end Timestamp or NaT when the
-    signal has none). Used to fix pool membership before the forward months are opened.
+    signal has no month from 2026-01), present (False when the release does not list the
+    signal at all, for example renamed or dropped). An absent signal does not raise: it comes
+    back with n_forward_months 0, last_month NaT and present False, so the pool rule can drop
+    it with a reason. Used to fix pool membership before the forward months are opened.
     """
     sch = schema or TableSchema()
-    cols = (sch.signal_col, *((sch.port_col,) if sch.port_col else ()), sch.date_col)
-    df = _read_table(path, sch, cols)
-    check_date_column(df[sch.date_col], sch.date_col)
-    df = select_port(df, sch)
-    names = _check_signals(signals, set(df[sch.signal_col]), path)
+    df = _read_dates(path, sch)
+    names = _check_names(signals)
+    listed = set(df[sch.signal_col])
     months = df[sch.date_col].dt.to_period("M")
     fwd = df.loc[(months >= FORWARD_START) & df[sch.signal_col].isin(names)]
     grouped = fwd.groupby(sch.signal_col)[sch.date_col]
     out = pd.DataFrame({"n_forward_months": grouped.nunique(), "last_month": grouped.max()})
     out = out.reindex(names)
     out["n_forward_months"] = out["n_forward_months"].fillna(0).astype(int)
+    out["last_month"] = pd.to_datetime(out["last_month"])
+    out["present"] = [n in listed for n in names]
     out.index.name = "signal"
     result: pd.DataFrame = out.reset_index()
     return result
+
+
+def release_last_month(path: Path, *, schema: TableSchema | None = None) -> pd.Period:
+    """Last month (monthly Period) of any signal in the release, from dates only.
+
+    Used as the reference for the "discontinued" rule. Any month counts, also before 2026-01.
+    """
+    sch = schema or TableSchema()
+    df = _read_dates(path, sch)
+    last: pd.Period = pd.Period(df[sch.date_col].max(), freq="M")
+    return last
+
+
+def balanced_month_count(
+    path: Path, *, signals: Sequence[str], schema: TableSchema | None = None
+) -> int:
+    """Number of balanced months from 2026-01, from dates only.
+
+    A month is balanced when every listed signal has a row in it. Months need not be
+    consecutive. This is the number the look trigger of section 4.3 compares with 12, 24, 36.
+    Raises MissingSignalError for an empty or duplicated list or a signal the release lacks.
+    """
+    sch = schema or TableSchema()
+    df = _read_dates(path, sch)
+    names = _check_signals(signals, set(df[sch.signal_col]), path)
+    months = df[sch.date_col].dt.to_period("M")
+    fwd = df.loc[(months >= FORWARD_START) & df[sch.signal_col].isin(names)]
+    per_month = fwd.groupby(fwd[sch.date_col].dt.to_period("M"))[sch.signal_col].nunique()
+    return int((per_month == len(names)).sum())
 
 
 def balanced_forward_months(

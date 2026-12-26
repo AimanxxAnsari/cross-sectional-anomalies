@@ -14,9 +14,10 @@ from csa.v2.forward import (
     cutoffs_for_membership,
     net_descriptive,
     noise_series,
+    pool_exits,
     pool_series,
-    remaining_members,
     run_look,
+    trigger_look,
 )
 
 N_BOOT = 999
@@ -120,15 +121,89 @@ def test_members_subset_changes_the_pool(rng: np.random.Generator) -> None:
     assert res.mean_bps == pytest.approx(m[["S0", "S1"]].mean(axis=1).mean() * 1e4)
 
 
-def test_remaining_members_drop_for_good() -> None:
-    pool = ["A", "B", "C", "D"]
-    kept, dropped = remaining_members(pool, {"A": 12, "B": 12, "C": 7, "D": 12}, 12)
-    assert kept == ("A", "B", "D")
-    assert dropped == ("C",)
-    # Look 2: C is back in the file, but it has left the pool and is not offered again.
-    kept2, dropped2 = remaining_members(kept, {"A": 24, "B": 20, "C": 24}, 24)
+def extent(rows: list[tuple[str, int, str | None, bool]]) -> pd.DataFrame:
+    """Extent table: (signal, n_forward_months, last month or None, present)."""
+    return pd.DataFrame(
+        {
+            "signal": [r[0] for r in rows],
+            "n_forward_months": [r[1] for r in rows],
+            "last_month": [
+                pd.Timestamp(r[2]) + pd.offsets.MonthEnd(0) if r[2] else pd.NaT for r in rows
+            ],
+            "present": [r[3] for r in rows],
+        }
+    )
+
+
+RELEASE_LAST = pd.Period("2027-12", "M")
+
+
+def test_pool_exits_each_reason_and_order() -> None:
+    ext = extent(
+        [
+            ("OK", 24, "2027-12", True),
+            ("CHG", 24, "2027-12", True),
+            ("END", 0, None, True),
+            ("DISC", 10, "2026-10", True),
+            ("GONE", 0, None, False),
+        ]
+    )
+    pool = ["OK", "CHG", "END", "DISC", "GONE"]
+    kept, dropped = pool_exits(pool, ext, RELEASE_LAST, changed=["CHG"])
+    assert kept == ("OK",)
+    assert dropped == {
+        "CHG": "definition changed",
+        "END": "ended before 2026-01",
+        "DISC": "discontinued",
+        "GONE": "absent",
+    }
+    # An absent name that is also flagged changed is reported as absent.
+    _, d2 = pool_exits(["GONE"], ext, RELEASE_LAST, changed=["GONE"])
+    assert d2 == {"GONE": "absent"}
+
+
+def test_pool_exits_discontinued_boundary() -> None:
+    ext = extent(
+        [
+            ("TWELVE", 12, "2026-12", True),  # 2027-12 minus 2026-12 is 12 months: stays
+            ("THIRTEEN", 11, "2026-11", True),  # 13 months: leaves
+        ]
+    )
+    kept, dropped = pool_exits(["TWELVE", "THIRTEEN"], ext, RELEASE_LAST)
+    assert kept == ("TWELVE",)
+    assert dropped == {"THIRTEEN": "discontinued"}
+
+
+def test_pool_exits_do_not_depend_on_look_and_never_return() -> None:
+    ext = extent([("A", 12, "2027-12", True), ("B", 5, "2027-12", True)])
+    kept, dropped = pool_exits(["A", "B"], ext, RELEASE_LAST)
+    assert kept == ("A", "B")  # few months is no reason to leave
+    assert dropped == {}
+    kept2, _ = pool_exits(kept, ext, RELEASE_LAST, changed=["B"])
     assert kept2 == ("A",)
-    assert dropped2 == ("B", "D")
+    kept3, _ = pool_exits(kept2, ext, RELEASE_LAST)
+    assert kept3 == ("A",)
+
+
+def test_pool_exits_member_missing_from_extent_raises() -> None:
+    with pytest.raises(StatsInputError):
+        pool_exits(["Z"], extent([("A", 12, "2027-12", True)]), RELEASE_LAST)
+
+
+def test_trigger_look_order() -> None:
+    assert trigger_look(11, 0) is None
+    assert trigger_look(12, 0) == 1
+    assert trigger_look(24, 0) == 2  # look 1 is lost
+    assert trigger_look(36, 0) == 3
+    assert trigger_look(30, 2) is None  # look 2 already run, 30 months is not enough for 3
+    assert trigger_look(36, 2) == 3
+    assert trigger_look(36, 3) is None
+    assert trigger_look(24, 1) == 2
+    assert trigger_look(12, 1) is None
+    with pytest.raises(StatsInputError):
+        trigger_look(-1, 0)
+    with pytest.raises(StatsInputError):
+        trigger_look(12, 4)
 
 
 def noise_panel(rng: np.random.Generator) -> pd.DataFrame:

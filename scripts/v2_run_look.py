@@ -1,10 +1,11 @@
 """Command-line steps for a v2 forward look: membership, calibrate, revision and run.
 
 Run (later, on a real release; tested here on synthetic files only):
-    uv run python scripts/v2_run_look.py membership --release R --look 1 --reason WHY
+    uv run python scripts/v2_run_look.py membership --release R --changed A,B --looks-run 0
     uv run python scripts/v2_run_look.py calibrate --noise-panel P.csv --members A,B --out C.json
     uv run python scripts/v2_run_look.py revision --new NEW --old OLD --reason WHY
-    uv run python scripts/v2_run_look.py run --release R --look 1 --cutoffs C.json --reason WHY
+    uv run python scripts/v2_run_look.py run --release R --look 1 --changed A,B --looks-run 0 \
+        --cutoffs C.json --reason WHY
 
 Order for a look (PREREGISTRATION_v2.md section 4.3): revision, then membership (dates only),
 then calibrate if the pool shrank and commit the cutoffs file, then run. ``run`` refuses to open
@@ -34,15 +35,18 @@ from csa.v2.forward import (
     cutoffs_for_membership,
     load_cutoffs,
     net_descriptive,
-    remaining_members,
+    pool_exits,
     run_look,
     save_cutoffs,
+    trigger_look,
 )
 from csa.v2.forward_data import (
     LOOK_MONTHS,
+    balanced_month_count,
     load_forward_months,
     load_revision_window,
     read_forward_extent,
+    release_last_month,
 )
 from csa.v2.revision import revision_table
 
@@ -66,16 +70,29 @@ def split(text: str) -> list[str]:
     return [t.strip() for t in text.split(",") if t.strip()]
 
 
-def cmd_membership(args: argparse.Namespace) -> int:
-    """Print which pool signals have enough forward months. Reads dates only, logs nothing."""
-    n = LOOK_MONTHS[args.look - 1]
+def fix_pool(args: argparse.Namespace) -> tuple[list[str], dict[str, str], int | None]:
+    """Apply the pool exits, then the look trigger. Reads dates only and logs nothing.
+
+    Returns (kept, dropped with reasons, triggered look number or None).
+    """
     previous = pool_members(args.pool, split(args.drop))
     ext = read_forward_extent(args.release, signals=previous)
-    counts = dict(zip(ext["signal"].tolist(), ext["n_forward_months"].tolist(), strict=True))
-    kept, dropped = remaining_members(previous, counts, n)
-    print(f"look {args.look} needs {n} months")
+    kept, dropped = pool_exits(
+        previous, ext, release_last_month(args.release), changed=split(args.changed)
+    )
+    n_balanced = balanced_month_count(args.release, signals=list(kept)) if kept else 0
+    return list(kept), dropped, trigger_look(n_balanced, args.looks_run)
+
+
+def cmd_membership(args: argparse.Namespace) -> int:
+    """Print the pool exits and the look this release triggers. Dates only, logs nothing."""
+    kept, dropped, look = fix_pool(args)
     print("kept:", ",".join(kept))
-    print("dropped:", ",".join(dropped) or "none")
+    print("dropped:", ", ".join(f"{k} ({v})" for k, v in dropped.items()) or "none")
+    if look is None:
+        print(f"no look triggered (looks run so far: {args.looks_run})")
+    else:
+        print(f"triggers look {look} ({LOOK_MONTHS[look - 1]} balanced months)")
     if dropped:
         print("recalibrate the cutoffs for the kept pool and commit them before `run`")
     return 0
@@ -123,10 +140,13 @@ def cmd_run(args: argparse.Namespace) -> int:
     """Open the look's forward months and run F1 (and the optional E1 and net reports)."""
     n = LOOK_MONTHS[args.look - 1]
     cutoffs, cut_members = load_cutoffs(args.cutoffs)
-    previous = pool_members(args.pool, split(args.drop))
-    ext = read_forward_extent(args.release, signals=previous)
-    counts = dict(zip(ext["signal"].tolist(), ext["n_forward_months"].tolist(), strict=True))
-    kept, dropped = remaining_members(previous, counts, n)
+    kept, dropped, triggered = fix_pool(args)
+    if triggered != args.look:
+        raise StatsInputError(
+            f"look {args.look} was requested but this release triggers "
+            f"{'no look' if triggered is None else f'look {triggered}'} "
+            f"(looks run so far: {args.looks_run})"
+        )
     if set(kept) != set(cut_members):
         raise StatsInputError(
             f"cutoffs were calibrated for {sorted(cut_members)} but the pool for this look is "
@@ -141,7 +161,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     row = dataclasses.asdict(res)
     row["members"] = ";".join(res.members)
-    row["dropped"] = ";".join(dropped)
+    row["dropped"] = ";".join(f"{k}:{v}" for k, v in dropped.items())
     pd.DataFrame([row]).to_csv(out_dir / f"v2_look{args.look}.csv", index=False)
     print(
         f"F1 look {args.look}: mean {res.mean_bps:.1f} bps, count {res.count}, "
@@ -179,9 +199,15 @@ def build_parser() -> argparse.ArgumentParser:
     for name in ("membership", "run"):
         p = sub.add_parser(name)
         p.add_argument("--release", type=Path, required=True)
-        p.add_argument("--look", type=int, choices=(1, 2, 3), required=True)
+        p.add_argument("--look", type=int, choices=(1, 2, 3), required=(name == "run"))
         p.add_argument("--pool", type=Path, default=RESULTS / "v2_pool_narrow.csv")
         p.add_argument("--drop", default="", help="comma list of signals that already left")
+        p.add_argument(
+            "--changed",
+            default="",
+            help="comma list of signals the revision check marked definition changed",
+        )
+        p.add_argument("--looks-run", type=int, choices=(0, 1, 2, 3), default=0)
         if name == "run":
             p.add_argument("--cutoffs", type=Path, required=True)
             p.add_argument("--reason", required=True)

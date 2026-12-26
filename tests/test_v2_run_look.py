@@ -210,7 +210,7 @@ def test_run_refuses_before_opening_when_the_pool_shrank(tmp_path: Path) -> None
     assert code == 0
     row = pd.read_csv(tmp_path / "o" / "v2_look1.csv").iloc[0]
     assert row["members"] == "A;ShortInterest;VolumeTrend"
-    assert row["dropped"] == "B"
+    assert row["dropped"] == "B:ended before 2026-01"
 
 
 def test_too_few_months_exits_nonzero_and_logs_nothing(tmp_path: Path) -> None:
@@ -264,14 +264,10 @@ def test_membership_and_revision_commands(
     make_release(rel, drop_b=True)
     sup = make_support(tmp_path)
     root = ["--repo-root", str(tmp_path)]
-    assert (
-        mod.main(
-            [*root, "membership", "--release", str(rel), "--look", "1", "--pool", str(sup["pool"])]
-        )
-        == 0
-    )
+    assert mod.main([*root, "membership", "--release", str(rel), "--pool", str(sup["pool"])]) == 0
     text = capsys.readouterr().out
-    assert "dropped: B" in text
+    assert "dropped: B (ended before 2026-01)" in text
+    assert "triggers look 1" in text
     assert not (tmp_path / "logs").exists()  # dates only, nothing logged
     fam = pd.DataFrame({"signalname": list(SIGNALS), "year": 2016})
     fam.to_csv(tmp_path / "family.csv", index=False)
@@ -303,3 +299,36 @@ def test_membership_and_revision_commands(
     assert (tab["r2"] > 0.999).all()
     assert not tab["changed"].any()
     assert len((tmp_path / "logs" / "v2_revision_checks.jsonl").read_text().splitlines()) == 2
+
+
+def test_run_refuses_a_look_that_is_not_the_triggered_one(tmp_path: Path) -> None:
+    mod = load_script()
+    rel = tmp_path / "rel.csv"
+    make_release(rel)  # 12 balanced months: triggers look 1 only
+    sup = make_support(tmp_path)
+    cuts = tmp_path / "cuts.json"
+    root = ["--repo-root", str(tmp_path)]
+    mod.main(
+        [*root, "calibrate", "--noise-panel", str(sup["noise"]), "--members",
+         ",".join(SIGNALS), "--out", str(cuts), *CAL]
+    )  # fmt: skip
+    base = [*root, "run", "--release", str(rel), "--cutoffs", str(cuts), "--pool", str(sup["pool"])]
+    base += ["--reason", "x", "--out-dir", str(tmp_path / "o")]
+    assert mod.main([*base, "--look", "2"]) == 2
+    assert mod.main([*base, "--look", "1", "--looks-run", "1"]) == 2
+    assert not (tmp_path / "logs" / "forward_unlocks.jsonl").exists()
+
+
+def test_membership_applies_changed_list(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    mod = load_script()
+    rel = tmp_path / "rel.csv"
+    make_release(rel)
+    sup = make_support(tmp_path)
+    args = ["--repo-root", str(tmp_path), "membership", "--release", str(rel)]
+    args += ["--pool", str(sup["pool"]), "--changed", "A"]
+    assert mod.main(args) == 0
+    text = capsys.readouterr().out
+    assert "dropped: A (definition changed)" in text
+    assert "triggers look 1" in text
