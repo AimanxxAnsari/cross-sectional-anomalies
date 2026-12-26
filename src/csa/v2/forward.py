@@ -33,7 +33,7 @@ from scipy import stats as sps
 
 from csa.errors import StatsInputError
 from csa.stats import newey_west_mean, pooled_mean_bootstrap
-from csa.v2.calibration import CalibratedCutoffs, calibrate_cutoffs, look_rejects
+from csa.v2.calibration import CalibratedCutoffs, calibrate_robust_cutoffs, look_rejects
 
 logger = logging.getLogger(__name__)
 
@@ -194,16 +194,18 @@ def cutoffs_for_membership(
     noise_panel: pd.DataFrame,
     members: Sequence[str],
     *,
-    calibrate: Calibrator = calibrate_cutoffs,
+    calibrate: Calibrator = calibrate_robust_cutoffs,
     min_months: int = MIN_NOISE_MONTHS,
     **settings: Any,
 ) -> CalibratedCutoffs:
     """Calibrated cutoffs for a (possibly reduced) pool, from its v1 balanced noise months.
 
     Inputs: the v1 post-publication panel (months by signals, decimals, NaN if missing), the
-    members, a calibrate function (default csa.v2.calibration.calibrate_cutoffs) and its
-    registered settings as keyword arguments (looks, alphas, n_paths, n_boot, block_length,
-    seed, null; the calibrator's defaults are the registered ones). Output: CalibratedCutoffs.
+    members, a calibrate function and its settings as keyword arguments (looks, alphas,
+    n_paths, n_boot, block_length, seed). The default is the registered rule,
+    csa.v2.calibration.calibrate_robust_cutoffs: the strictest count across the block-resample,
+    normal AR(1) and t(4) AR(1) nulls. Its defaults are the registered settings.
+    Output: CalibratedCutoffs.
     Raises StatsInputError if fewer than ``min_months`` balanced months remain, because a noise
     series that short cannot support the calibration. Call this before the look's data are
     opened and commit the result.
