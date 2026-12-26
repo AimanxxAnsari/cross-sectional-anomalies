@@ -10,16 +10,22 @@ from types import ModuleType
 import numpy as np
 import pandas as pd
 import pytest
+from synthetic_study import (
+    N_FAIL,
+    N_PASS,
+    N_PLACEBO,
+    N_PLANTED,
+    N_PRED,
+    PLANTED_BPS,
+    TURNOVER,
+    build_inputs,
+)
 
 from csa.registered import REGISTERED
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "run_registered.py"
-N_PRED, N_PLANTED, N_PASS, N_FAIL, N_PLACEBO = 30, 5, 10, 10, 20
-PUB_YEAR, END_YEAR = 2000, 1998
-TURNOVER, PLANTED_BPS, DEC_SENTINEL = 0.3, 100.0, 0.5
-HIGH_START, N_BOOT = 1985, 200
-HOLDOUT_MONTHS = pd.period_range("2024-01", "2025-12", freq="M")
+N_BOOT = 200
 
 
 @pytest.fixture(scope="module")
@@ -32,108 +38,9 @@ def runner() -> ModuleType:
     return mod
 
 
-def _ports(names: list[str], means: dict[str, tuple[float, float]], gen) -> pd.DataFrame:
-    """Percent LS returns 1985-01 to 2025-12; means are (in-sample, post-publication) decimals."""
-    dates = pd.date_range("1985-01-31", "2025-12-31", freq="ME")
-    frames = []
-    for n in names:
-        m_in, m_post = means[n]
-        pub = pd.Timestamp(PUB_YEAR, 12, 31)
-        mean = np.where(dates <= pub, m_in, m_post)
-        ret = mean + gen.normal(0.0, 0.03, len(dates))
-        ret[dates >= "2024-01-01"] = DEC_SENTINEL  # must never be read
-        frames.append(
-            pd.DataFrame(
-                {
-                    "signalname": n,
-                    "port": "LS",
-                    "date": dates.date,
-                    "ret": ret * 100.0,
-                    "signallag": 1.0,
-                    "Nlong": 100,
-                    "Nshort": 100,
-                }
-            )
-        )
-    return pd.concat(frames, ignore_index=True)
-
-
 @pytest.fixture(scope="module")
 def run_out(runner: ModuleType, tmp_path_factory: pytest.TempPathFactory):
-    gen = np.random.default_rng(7)
-    tmp = tmp_path_factory.mktemp("fixture")
-    names = [f"S{i:02d}" for i in range(N_PRED)]
-    spreads = {n: 0.004 + 0.0004 * i for i, n in enumerate(names[: N_PASS + N_FAIL])}
-    means = {}
-    for i, n in enumerate(names):
-        post = PLANTED_BPS / 1e4 if i < N_PLANTED else 0.0
-        # Cheaper to trade, larger decay; planted signals keep the same decay as the others.
-        in_sample = 0.025 - 1.5 * spreads.get(n, 0.008) + post
-        means[n] = (in_sample, post)
-    _ports(names, means, gen).to_parquet(tmp / "ports.parquet")
-    placebos = [f"P{i:02d}" for i in range(N_PLACEBO)]
-    _ports(placebos, {p: (0.0, 0.0) for p in placebos}, gen).to_parquet(tmp / "placebo.parquet")
-
-    family = pd.DataFrame(
-        {
-            "signalname": names,
-            "year": PUB_YEAR,
-            "sample_end_year": END_YEAR,
-            "included_h2": [n != names[-1] for n in names],
-        }
-    )
-    family.to_csv(tmp / "family.csv", index=False)
-    doc = pd.DataFrame(
-        {
-            "Acronym": placebos,
-            "Cat.Signal": "Placebo",
-            "Predictability in OP": "x",
-            "Year": PUB_YEAR,
-            "SampleStartYear": 1985,
-            "SampleEndYear": END_YEAR,
-            "Stock Weight": "EW",
-            "LS Quantile": 0.2,
-            "Quantile Filter": np.nan,
-            "Portfolio Period": 1.0,
-            "Filter": np.nan,
-            "Cat.Form": "continuous",
-        }
-    )
-    doc.to_csv(tmp / "SignalDoc.csv", index=False)
-    status = ["pass"] * N_PASS + ["fail"] * N_FAIL + ["unsupported"] * (N_PRED - N_PASS - N_FAIL)
-    pd.DataFrame({"signalname": names, "status": status}).to_csv(tmp / "val.csv", index=False)
-    legs = pd.DataFrame(
-        {
-            "signalname": list(spreads),
-            "status": ["pass"] * N_PASS + ["fail"] * N_FAIL,
-            "half_spread_in_sample": list(spreads.values()),
-        }
-    )
-    legs.to_csv(tmp / "legs.csv", index=False)
-    months = pd.date_range("1985-01-31", "2023-12-31", freq="ME")
-    rows = [
-        {
-            "signalname": n,
-            "month": m,
-            "turnover": TURNOVER,
-            "half_spread": spreads[n],
-            "cost": TURNOVER * spreads[n],
-            "status": "ok",
-        }
-        for n in list(spreads)
-        for m in months
-    ]
-    pd.DataFrame(rows).to_parquet(tmp / "costs.parquet")
-    paths = {
-        "returns": tmp / "ports.parquet",
-        "placebo_returns": tmp / "placebo.parquet",
-        "signal_doc": tmp / "SignalDoc.csv",
-        "family": tmp / "family.csv",
-        "validation": tmp / "val.csv",
-        "costs": tmp / "costs.parquet",
-        "leg_spreads": tmp / "legs.csv",
-        "out_dir": tmp / "out",
-    }
+    paths = build_inputs(tmp_path_factory.mktemp("fixture"))
     frames = runner.run(paths, n_boot=N_BOOT)
     return paths, frames
 
@@ -150,6 +57,9 @@ EXPECTED = [
     "h4",
     "placebo_h2",
     "placebo_summary",
+    "h1_dropped",
+    "placebo_excluded",
+    "h3_dropped_months",
     "run_settings",
 ]
 
@@ -267,3 +177,62 @@ def test_script_never_touches_the_holdout_loader_or_raw_estimators() -> None:
         assert forbidden not in text, forbidden
     # Only the spec override carries a replication count; no estimator call passes its own.
     assert not re.search(r"\bn_boot=", text)
+
+
+def test_new_outputs_names_filled_share_and_header_only_files(run_out) -> None:
+    paths, frames = run_out
+    res = frames["h3_net_primary"]
+    assert np.allclose(res["mean_filled_share"], 0.02)
+    for stem, cols in (
+        ("h1_dropped", ["signalname", "reason"]),
+        ("h3_dropped_months", ["family", "signalname", "month"]),
+        ("placebo_excluded", ["signalname", "reason"]),
+    ):
+        text = (paths["out_dir"] / f"{stem}.csv").read_text().splitlines()
+        assert text[0].split(",")[: len(cols)] == cols
+        assert len(text) == 1  # nothing was dropped in the clean fixture
+
+
+def test_dropped_names_and_months_are_written(runner: ModuleType) -> None:
+    spec = REGISTERED
+    months = pd.period_range("2005-01", "2023-12", freq="M")
+    gross = pd.DataFrame(
+        np.random.default_rng(1).normal(0.003, 0.03, (len(months), 3)),
+        index=months,
+        columns=["A", "B", "C"],
+    )
+    rows = []
+    for name in ("A", "B", "C"):
+        keep = months if name != "C" else months[:20]  # C has too few cost months
+        for m in keep:
+            if name == "B" and m in (months[3], months[4]):
+                continue  # two months without a cost
+            rows.append((name, m, 0.001, 0.2, 0.0))
+    costs = pd.DataFrame(rows, columns=["signalname", "month", "cost", "turnover", "filled_share"])
+    res, _, excluded, lost = runner.run_h3_family(gross, costs, ["A", "B", "C", "Z"], spec)
+    assert set(res["signalname"]) == {"A", "B"}
+    assert set(excluded["signalname"]) == {"C", "Z"}
+    b_lost = lost[lost["signalname"] == "B"]["month"].tolist()
+    assert b_lost == [str(months[3]), str(months[4])]
+    assert set(lost["signalname"]) == {"B", "C"}
+
+
+def test_h1_exclusions_list_names(runner: ModuleType) -> None:
+    spec = REGISTERED
+    months = pd.date_range("1990-01-31", "2010-12-31", freq="ME")
+    gen = np.random.default_rng(2)
+    long = pd.concat(
+        [
+            pd.DataFrame(
+                {"anomaly": n, "date": months[s:], "ret": gen.normal(0, 0.03, len(months) - s)}
+            )
+            for n, s in (("OK", 0), ("LATE", 230))  # LATE has no in-sample months
+        ]
+    )
+    windows = runner.windows_for(
+        ["OK", "LATE"],
+        pd.DataFrame({"signalname": ["OK", "LATE"], "year": 2000, "sample_end_year": 1998}),
+    )
+    _, _, dropped = runner.filter_h1_sample(long, windows, spec.decay_min_obs)
+    assert dropped["signalname"].tolist() == ["LATE"]
+    assert "reason" in dropped.columns

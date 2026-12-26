@@ -8,6 +8,7 @@ is written to results/run_settings.csv. Returns come from the locked loader, so 
 
 Outputs (all in --out-dir):
   h1_decay_per_anomaly.csv, h1_decay_pooled.csv   H1 on the H2 family
+  h1_dropped.csv, placebo_excluded.csv, h3_dropped_months.csv   names left out, with reasons
   h2_gross.csv, h2_summary.csv                    H2 per anomaly and family summary
   h3_net_primary.csv, h3_net_secondary.csv, h3_excluded.csv, h3_summary.csv
   h4.csv                                          H4 regression (primary and labelled secondary)
@@ -53,6 +54,7 @@ STATUS_FAIL = "fail"
 COSTS_MONTH = "month"
 COSTS_COST = "cost"
 COSTS_TURNOVER = "turnover"
+COSTS_FILLED = "filled_share"
 SPREAD_IN_SAMPLE = "half_spread_in_sample"
 SPREAD_STATUS = "status"
 
@@ -104,14 +106,22 @@ def post_publication_wide(long: pd.DataFrame, windows: pd.DataFrame) -> pd.DataF
 
 def filter_h1_sample(
     long: pd.DataFrame, windows: pd.DataFrame, min_obs: int
-) -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Drop anomalies with fewer than min_obs in-sample or post-publication months."""
     lab = label_windows(long, windows)
     grp = lab.groupby("anomaly")
     n_post = grp["post_publication"].sum()
     n_in = grp.size() - n_post - grp["post_sample"].sum()
     keep = n_post.index[(n_post >= min_obs) & (n_in >= min_obs)]
-    dropped = sorted(set(windows["anomaly"]) - set(keep))
+    names = sorted(set(windows["anomaly"]) - set(keep))
+    dropped = pd.DataFrame(
+        {
+            SIGNAL: names,
+            "reason": f"fewer than {min_obs} in-sample or post-publication months",
+            "n_in_sample": [int(n_in.get(a, 0)) for a in names],
+            "n_post_publication": [int(n_post.get(a, 0)) for a in names],
+        }
+    )
     return (
         long[long["anomaly"].isin(keep)].reset_index(drop=True),
         windows[windows["anomaly"].isin(keep)].reset_index(drop=True),
@@ -126,8 +136,8 @@ def filter_h1_sample(
 
 def run_h1(
     long: pd.DataFrame, windows: pd.DataFrame, spec: RegisteredSpec
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """H1 per anomaly and pooled, through pipeline.decay_test. Returns (per_anomaly, pooled)."""
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """H1 through pipeline.decay_test. Returns (per_anomaly, pooled, dropped names)."""
     long, windows, dropped = filter_h1_sample(long, windows, spec.decay_min_obs)
     res = pipeline.decay_test(long, windows, spec)
     per = res.to_frame()
@@ -140,7 +150,7 @@ def run_h1(
     pooled["in_sample_mean_bps"] = pooled["in_sample_mean"] * BPS
     pooled["n_anomalies"] = len(per)
     pooled["n_dropped_min_obs"] = len(dropped)
-    return per, pooled
+    return per, pooled, dropped
 
 
 # ---------------------------------------------------------------------------------------------
@@ -239,24 +249,27 @@ def read_costs(path: Path) -> pd.DataFrame:
     return costs
 
 
+def _cost_wide(costs: pd.DataFrame, column: str, like: pd.DataFrame) -> pd.DataFrame:
+    wide = costs.pivot_table(
+        index=COSTS_MONTH, columns=SIGNAL, values=column, aggfunc="first", dropna=False
+    )
+    return wide.reindex(index=like.index, columns=like.columns)
+
+
 def net_and_gross_wide(
     gross: pd.DataFrame, costs: pd.DataFrame
-) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Net returns, gross returns and turnover on the months where a cost exists.
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Net returns, gross returns, turnover and filled share on the months where a cost exists.
 
-    All three are months x anomalies with NaN elsewhere, so they share one observation pattern.
-    Net = gross minus cost (both decimals per month).
+    All four are months x anomalies with NaN elsewhere, so they share one observation pattern.
+    Net = gross minus cost (both decimals per month). filled_share is the share of traded
+    weight whose stock had no spread and was given the trade-weighted mean spread.
     """
-    cost = costs.pivot_table(
-        index=COSTS_MONTH, columns=SIGNAL, values=COSTS_COST, aggfunc="first", dropna=False
-    )
-    turn = costs.pivot_table(
-        index=COSTS_MONTH, columns=SIGNAL, values=COSTS_TURNOVER, aggfunc="first", dropna=False
-    )
-    cost = cost.reindex(index=gross.index, columns=gross.columns)
-    turn = turn.reindex(index=gross.index, columns=gross.columns)
+    cost = _cost_wide(costs, COSTS_COST, gross)
+    turn = _cost_wide(costs, COSTS_TURNOVER, gross)
+    filled = _cost_wide(costs, COSTS_FILLED, gross)
     ok = cost.notna() & turn.notna() & gross.notna()
-    return (gross - cost).where(ok), gross.where(ok), turn.where(ok)
+    return (gross - cost).where(ok), gross.where(ok), turn.where(ok), filled.where(ok)
 
 
 def break_even_bps(gross: pd.DataFrame, turnover: pd.DataFrame) -> pd.Series:
@@ -273,10 +286,18 @@ def break_even_bps(gross: pd.DataFrame, turnover: pd.DataFrame) -> pd.Series:
 
 def run_h3_family(
     gross_wide: pd.DataFrame, costs: pd.DataFrame, names: list[str], spec: RegisteredSpec
-) -> tuple[pd.DataFrame | None, pd.DataFrame, pd.DataFrame]:
-    """Net tests for one family. Returns (results or None, summary rows, excluded rows)."""
+) -> tuple[pd.DataFrame | None, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Net tests for one family.
+
+    Returns (results or None, summary rows, excluded signals, post-publication months that had a
+    gross return but no cost, which are left out of the net test).
+    """
     cols = [n for n in names if n in gross_wide.columns]
-    net, gross, turn = net_and_gross_wide(gross_wide[cols], costs)
+    net, gross, turn, filled = net_and_gross_wide(gross_wide[cols], costs)
+    lost = gross_wide[cols].notna() & net.isna()
+    dropped_months = pd.DataFrame(
+        [(c, str(m)) for c in cols for m in lost.index[lost[c]]], columns=[SIGNAL, "month"]
+    )
     n_net = net.notna().sum()
     short = n_net.index[n_net < spec.min_post_publication_months]
     excluded = pd.DataFrame(
@@ -289,16 +310,17 @@ def run_h3_family(
     )
     keep = [c for c in cols if c not in set(short)]
     if not keep:
-        return None, pd.DataFrame({"item": [], "value": []}), excluded
+        return None, pd.DataFrame({"item": [], "value": []}), excluded, dropped_months
     res = evaluate_family(net[keep], spec).reset_index()
     res["gross_mean_bps"] = gross[keep].mean().to_numpy() * BPS
     res["mean_turnover"] = turn[keep].mean().to_numpy()
+    res["mean_filled_share"] = filled[keep].mean().to_numpy()
     res["break_even_cost_bps"] = break_even_bps(gross[keep], turn[keep]).to_numpy()
     counts = family_counts(res.set_index(SIGNAL))
     counts["median_break_even_cost_bps"] = float(res["break_even_cost_bps"].median())
     counts["mean_gross_bps_same_months"] = float(res["gross_mean_bps"].mean())
     summary = pd.DataFrame({"item": list(counts), "value": list(counts.values())})
-    return res, summary, excluded
+    return res, summary, excluded, dropped_months
 
 
 # ---------------------------------------------------------------------------------------------
@@ -352,13 +374,10 @@ def pass_dummy_regression(
     return rows
 
 
-def run_h4(
-    returns: pd.DataFrame,
-    meta: pd.DataFrame,
-    leg_spreads: pd.DataFrame,
-    spec: RegisteredSpec,
+def h4_inputs(
+    returns: pd.DataFrame, meta: pd.DataFrame, leg_spreads: pd.DataFrame, spec: RegisteredSpec
 ) -> pd.DataFrame:
-    """H4 on all rebuilt signals: primary (spread only) and secondary (with a pass dummy)."""
+    """One row per H4 signal: decay_bps, spread_bps (in-sample half-spread) and passed (0 or 1)."""
     names = leg_spreads[SIGNAL].tolist()
     missing = [n for n in names if n not in set(meta[SIGNAL]) or n not in set(returns[SIGNAL])]
     if missing:
@@ -366,9 +385,28 @@ def run_h4(
     long = to_long(returns, names)
     table = decay_bps_table(long, windows_for(names, meta), spec.decay_min_obs)
     spreads = leg_spreads.set_index(SIGNAL)
-    spread_bps = spreads[SPREAD_IN_SAMPLE].astype(float) * BPS
-    use = table.index.intersection(spread_bps.dropna().index)
-    prim = pipeline.cost_decay_regression(table.loc[use, "decay_bps"], spread_bps.loc[use], spec)
+    out = pd.DataFrame(
+        {
+            "decay_bps": table["decay_bps"],
+            "spread_bps": spreads[SPREAD_IN_SAMPLE].astype(float) * BPS,
+            "passed": (spreads[SPREAD_STATUS] == STATUS_PASS).astype(float),
+        }
+    ).dropna()
+    out.index.name = SIGNAL
+    return out
+
+
+def run_h4(
+    returns: pd.DataFrame,
+    meta: pd.DataFrame,
+    leg_spreads: pd.DataFrame,
+    spec: RegisteredSpec,
+) -> pd.DataFrame:
+    """H4 on all rebuilt signals: primary (spread only) and secondary (with a pass dummy)."""
+    data = h4_inputs(returns, meta, leg_spreads, spec)
+    spread_bps = data["spread_bps"]
+    use = data.index
+    prim = pipeline.cost_decay_regression(data.loc[use, "decay_bps"], spread_bps.loc[use], spec)
     rows: list[dict[str, object]] = [
         {
             "model": "primary",
@@ -382,9 +420,8 @@ def run_h4(
             "units": "decay in bps a month on in-sample average leg half-spread in bps",
         }
     ]
-    passed = (spreads[SPREAD_STATUS] == STATUS_PASS).astype(float)
     for r in pass_dummy_regression(
-        table.loc[use, "decay_bps"], spread_bps.loc[use], passed.loc[use], spec
+        data.loc[use, "decay_bps"], spread_bps.loc[use], data.loc[use, "passed"], spec
     ):
         rows.append(
             {
@@ -404,19 +441,36 @@ def run_h4(
 
 def run_placebos(
     placebo_returns: pd.DataFrame, placebo_meta: pd.DataFrame, spec: RegisteredSpec
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """The H2 test on placebo signals with at least the registered post-publication months."""
-    names = [n for n in placebo_meta[SIGNAL] if n in set(placebo_returns[SIGNAL])]
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """The H2 test on placebo signals with at least the registered post-publication months.
+
+    Returns (results, summary rows, names left out and why).
+    """
+    in_file = set(placebo_returns[SIGNAL])
+    names = [n for n in placebo_meta[SIGNAL] if n in in_file]
     long = to_long(placebo_returns, names)
     windows = windows_for(names, placebo_meta)
     wide = post_publication_wide(long, windows)
-    wide = wide.loc[:, wide.notna().sum() >= spec.min_post_publication_months]
+    n_post = wide.notna().sum()
+    wide = wide.loc[:, n_post >= spec.min_post_publication_months]
+    left_out = [n for n in placebo_meta[SIGNAL] if n not in in_file]
+    short = [n for n in names if n not in wide.columns]
+    excluded = pd.DataFrame(
+        {
+            SIGNAL: left_out + short,
+            "reason": ["not in the placebo returns file"] * len(left_out)
+            + [f"fewer than {spec.min_post_publication_months} post-publication months"]
+            * len(short),
+            "n_post_publication_months": [0] * len(left_out)
+            + [int(n_post.get(n, 0)) for n in short],
+        }
+    )
     res = evaluate_family(wide, spec)
     counts = family_counts(res)
     counts["n_placebos_in_signaldoc"] = float(len(placebo_meta))
     counts["n_placebos_excluded_short"] = float(len(names) - len(res))
     summary = pd.DataFrame({"item": list(counts), "value": list(counts.values())})
-    return res.reset_index(), summary
+    return res.reset_index(), summary, excluded
 
 
 # ---------------------------------------------------------------------------------------------
@@ -465,23 +519,27 @@ def run(paths: dict[str, Path], n_boot: int | None = None) -> dict[str, pd.DataF
     long = to_long(returns, h2_names)
     windows = windows_for(h2_names, h2_meta)
 
-    out["h1_decay_per_anomaly"], out["h1_decay_pooled"] = run_h1(long, windows, spec)
+    h1_per, out["h1_decay_pooled"], out["h1_dropped"] = run_h1(long, windows, spec)
+    out["h1_decay_per_anomaly"] = h1_per
     h2, out["h2_summary"] = run_h2(long, windows, spec)
     out["h2_gross"] = h2
 
     validation = pd.read_csv(paths["validation"]).set_index(SIGNAL)[VALIDATION_STATUS]
     costs = read_costs(Path(paths["costs"]))
     gross_wide = post_publication_wide(long, windows)
-    summaries, excluded = [], []
+    summaries, excluded, lost_months = [], [], []
     for label, status in (("primary", STATUS_PASS), ("secondary", STATUS_FAIL)):
         names = validation.index[validation == status].tolist()
-        res, summ, exc = run_h3_family(gross_wide, costs, names, spec)
+        res, summ, exc, lost = run_h3_family(gross_wide, costs, names, spec)
         if res is not None:
             out[f"h3_net_{label}"] = res
         summ.insert(0, "family", label)
         summaries.append(summ)
         exc.insert(0, "family", label)
         excluded.append(exc)
+        lost.insert(0, "family", label)
+        lost_months.append(lost)
+    out["h3_dropped_months"] = pd.concat(lost_months, ignore_index=True)
     out["h3_summary"] = pd.concat(summaries, ignore_index=True)
     out["h3_excluded"] = pd.concat(excluded, ignore_index=True)
 
@@ -490,7 +548,9 @@ def run(paths: dict[str, Path], n_boot: int | None = None) -> dict[str, pd.DataF
 
     p_ret = load_returns(Path(paths["placebo_returns"]))
     p_meta = read_signaldoc_predictors(paths["signal_doc"], "Placebo")
-    out["placebo_h2"], out["placebo_summary"] = run_placebos(p_ret, p_meta, spec)
+    out["placebo_h2"], out["placebo_summary"], out["placebo_excluded"] = run_placebos(
+        p_ret, p_meta, spec
+    )
 
     for stem, frame in out.items():
         frame.to_csv(out_dir / f"{stem}.csv", index=False)
