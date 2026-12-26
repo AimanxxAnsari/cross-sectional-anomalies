@@ -11,12 +11,18 @@ studentised with the Newey-West (HAC) standard error (studentise="hac" in
 csa.stats.pooled_mean_bootstrap). It is looked at cumulatively after 12, 24 and 36 balanced months
 with target marginal null rejection rates 0.01, 0.02 and 0.02.
 
-Registered rule (csa.v2.calibration). The bootstrap p-value lives on the grid (1 + count) / (B + 1),
-so the rule is written on the integer c = 1 + #{t_boot >= t_obs}: reject at look k iff
-c <= max_count[k]. max_count[k] is the largest integer for which the share of null paths with
-c <= max_count[k] is at most alpha_k. The null paths are block resamples of the pool's own
-demeaned balanced months before 2024 (mean block 3), which keeps fat tails, volatility clustering
-and the real autocorrelation. The first draft calibrated on Gaussian AR(1) noise; those files are
+The registered rule is the strictest across three nulls
+(csa.v2.calibration.calibrate_robust_cutoffs): at each look, the smallest max_count of the
+rules calibrated on block resamples, Gaussian AR(1) and AR(1) with t(4) innovations. The
+block-resample-only rule is kept in the *_resample.csv files.
+
+Single-null rule (csa.v2.calibration). The bootstrap p-value lives on the grid
+(1 + count) / (B + 1), so the rule is written on the integer c = 1 + #{t_boot >= t_obs}:
+reject at look k iff c <= max_count[k]. max_count[k] is the largest integer for which the
+share of null paths with c <= max_count[k] is at most alpha_k. The block-resample null paths
+are resamples of the pool's own demeaned balanced months before 2024 (mean block 3), which keeps
+fat tails, volatility clustering and the real autocorrelation. The first draft calibrated on
+Gaussian AR(1) noise; those files are
 kept as power_v2_cutoffs_ar1.csv, power_v2_size_check_ar1.csv and power_v2_ar1.csv, and the iid
 draft as *_iid.csv.
 
@@ -35,13 +41,15 @@ Also written: power_v2_net_descriptive.csv, how wide a 95% interval on the net m
 ShortInterest and VolumeTrend would be after 12, 24 and 36 forward months.
 
 Outputs, all in results/: v2_pool_narrow.csv, v2_pool_wide.csv, power_v2_calibration.csv,
-power_v2_cutoffs.csv, power_v2_size_check.csv, power_v2.csv, power_v2_mde.csv,
+power_v2_cutoffs.csv, power_v2_size_check.csv, power_v2.csv (robust rule, three nulls),
+power_v2_*_resample.csv (block-resample-only rule), power_v2_mde.csv,
 power_v2_per_signal.csv, power_v2_net_descriptive.csv.
 """
 
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import logging
 import math
 import os
@@ -71,7 +79,12 @@ from csa.data.config import REPO_ROOT
 from csa.data.holdout import HOLDOUT
 from csa.errors import StatsInputError
 from csa.stats import block_bootstrap_indices, newey_west_matrix, newey_west_mean
-from csa.v2.calibration import CalibratedCutoffs, cutoffs_from_counts, look_rejects, null_counts
+from csa.v2.calibration import (
+    CalibratedCutoffs,
+    calibrate_robust_cutoffs,
+    look_rejects,
+    null_counts,
+)
 
 log = logging.getLogger("power_v2")
 
@@ -676,10 +689,103 @@ def rule_rates(counts: IntArray, rule: CalibratedCutoffs) -> dict[str, float]:
     return rejection_summary(rej, rule.looks)
 
 
-def run_pool_v2(
-    pool: str, out: Path, args: argparse.Namespace
-) -> tuple[list[Row], list[Row], list[Row], list[Row], pd.DataFrame, pd.DataFrame]:
-    """Registered calibration, size under three nulls, power, MDE and per-signal Sharpe."""
+def _cutoff_rows(
+    pool: str,
+    ctx: PoolContext,
+    rule: CalibratedCutoffs,
+    args: argparse.Namespace,
+    robust: bool,
+) -> list[Row]:
+    """One row per look: the registered rule, with per-null detail when it is the robust rule."""
+    rows: list[Row] = []
+    for k, m in enumerate(LOOKS):
+        a, anyl = rule.achieved_marginal[k], rule.achieved_any_look
+        row: Row = {
+            "pool": pool,
+            "look_months": m,
+            "alpha": ALPHAS[k],
+            "max_count": rule.max_count[k],
+            "equivalent_p": rule.max_count[k] / (args.n_boot + 1),
+        }
+        if robust:
+            own = {d.null: d.max_count[k] for d in rule.per_null}
+            for name, v in own.items():
+                row[f"max_count_{name}"] = v
+            row["binding_null"] = "+".join(n for n, v in own.items() if v == rule.max_count[k])
+            for d in rule.per_null:
+                row[f"achieved_marginal_{d.null}"] = d.robust_achieved_marginal[k]
+                row[f"achieved_any_look_{d.null}"] = d.robust_achieved_any_look
+        row.update(
+            {
+                "achieved_marginal": a,
+                "achieved_marginal_se": _se(a, rule.n_paths),
+                "achieved_any_look": anyl,
+                "achieved_any_look_se": _se(anyl, rule.n_paths),
+                "null": rule.null,
+                "seed": SEED,
+                "n_paths": rule.n_paths,
+                "n_boot": args.n_boot,
+                "block_length": BLOCK_LENGTH,
+                "n_signals": len(ctx.names),
+                "noise_months": ctx.series.size,
+                "calibration_rule": ctx.rule,
+                "pool_monthly_vol": ctx.vol,
+                "pool_lag1_autocorr": ctx.phi,
+                "pool_excess_kurtosis": _excess_kurtosis(ctx.series),
+            }
+        )
+        rows.append(row)
+    return rows
+
+
+def _size_row(
+    pool: str, null: str, rates: dict[str, float], rule: CalibratedCutoffs, args: argparse.Namespace
+) -> Row:
+    return {
+        "pool": pool,
+        "null": null,
+        "size_any_look": rates["reject_any_look"],
+        "size_any_look_se": rates["reject_any_look_se"],
+        **{f"marginal_{m}m": rates[f"reject_marginal_{m}m"] for m in LOOKS},
+        **{f"marginal_{m}m_se": rates[f"reject_marginal_{m}m_se"] for m in LOOKS},
+        **{f"max_count_{m}m": rule.max_count[k] for k, m in enumerate(LOOKS)},
+        "n_paths": args.n_paths_oos,
+        "n_boot": args.n_boot,
+        "seed": SEED_OOS,
+    }
+
+
+def _power_row(
+    pool: str,
+    null: str,
+    sharpe: float,
+    per_signal: float,
+    rates: dict[str, float],
+    rule: CalibratedCutoffs,
+    ctx: PoolContext,
+    args: argparse.Namespace,
+) -> Row:
+    return {
+        "pool": pool,
+        "null": null,
+        "annual_sharpe": sharpe,
+        "per_signal_annual_sharpe": per_signal,
+        "n_paths": args.n_paths_power,
+        **rates,
+        "n_boot": args.n_boot,
+        **{f"max_count_{m}m": rule.max_count[k] for k, m in enumerate(LOOKS)},
+        "pool_monthly_vol": ctx.vol,
+        "seed": SEED_POWER,
+    }
+
+
+def run_pool_v2(pool: str, out: Path, args: argparse.Namespace) -> dict[str, Any]:
+    """Robust (registered) and block-resample-only calibration, size, power, MDE, Sharpe table.
+
+    The robust rule takes, at each look, the smallest max_count over the three nulls. The
+    block-resample-only rule (the earlier choice) is kept for comparison. Both are evaluated on
+    the same fresh paths.
+    """
     ctx = PoolContext(pool, out)
     x = ctx.series
     log.info(
@@ -698,103 +804,73 @@ def run_pool_v2(
     }
 
     t0 = time.perf_counter()
-    cal = null_counts(x, n_paths=args.n_paths_cal, seed=SEED, null="block_resample", **common)[0]
-    rule = cutoffs_from_counts(
-        cal,
-        looks=LOOKS,
-        alphas=ALPHAS,
-        n_boot=args.n_boot,
-        block_length=BLOCK_LENGTH,
-        seed=SEED,
+    robust = calibrate_robust_cutoffs(
+        x, alphas=ALPHAS, n_paths=args.n_paths_cal, seed=SEED, nulls=SIZE_NULLS, **common
+    )
+    block = next(d for d in robust.per_null if d.null == "block_resample")
+    resample = dataclasses.replace(
+        robust,
+        max_count=block.max_count,
         null="block_resample",
+        achieved_marginal=block.own_achieved_marginal,
+        achieved_any_look=block.own_achieved_any_look,
+        per_null=(),
     )
     log.info(
-        "pool %s calibration %.0fs, max_count %s", pool, time.perf_counter() - t0, rule.max_count
+        "pool %s calibration %.0fs, robust max_count %s",
+        pool,
+        time.perf_counter() - t0,
+        robust.max_count,
     )
-    cut_rows: list[Row] = []
-    for k, m in enumerate(LOOKS):
-        a = rule.achieved_marginal[k]
-        cut_rows.append(
-            {
-                "pool": pool,
-                "look_months": m,
-                "alpha": ALPHAS[k],
-                "max_count": rule.max_count[k],
-                "equivalent_p": rule.max_count[k] / (args.n_boot + 1),
-                "achieved_marginal": a,
-                "achieved_marginal_se": _se(a, rule.n_paths),
-                "achieved_any_look": rule.achieved_any_look,
-                "achieved_any_look_se": _se(rule.achieved_any_look, rule.n_paths),
-                "null": rule.null,
-                "seed": SEED,
-                "n_paths": rule.n_paths,
-                "n_boot": args.n_boot,
-                "block_length": BLOCK_LENGTH,
-                "n_signals": len(ctx.names),
-                "noise_months": x.size,
-                "calibration_rule": ctx.rule,
-                "pool_monthly_vol": ctx.vol,
-                "pool_lag1_autocorr": ctx.phi,
-                "pool_excess_kurtosis": _excess_kurtosis(x),
-            }
-        )
 
-    size_rows: list[Row] = []
+    size_rob: list[Row] = []
+    size_res: list[Row] = []
     for null in SIZE_NULLS:
         t0 = time.perf_counter()
         c = null_counts(x, n_paths=args.n_paths_oos, seed=SEED_OOS, null=null, **common)[0]
-        rates = rule_rates(c, rule)
+        r_rob, r_res = rule_rates(c, robust), rule_rates(c, resample)
         log.info(
-            "pool %s size under %s: %.4f (%.0fs)",
+            "pool %s size under %s: robust %.4f, resample-only %.4f (%.0fs)",
             pool,
             null,
-            rates["reject_any_look"],
+            r_rob["reject_any_look"],
+            r_res["reject_any_look"],
             time.perf_counter() - t0,
         )
-        size_rows.append(
-            {
-                "pool": pool,
-                "null": null,
-                "size_any_look": rates["reject_any_look"],
-                "size_any_look_se": rates["reject_any_look_se"],
-                **{f"marginal_{m}m": rates[f"reject_marginal_{m}m"] for m in LOOKS},
-                **{f"marginal_{m}m_se": rates[f"reject_marginal_{m}m_se"] for m in LOOKS},
-                **{f"max_count_{m}m": rule.max_count[k] for k, m in enumerate(LOOKS)},
-                "n_paths": args.n_paths_oos,
-                "n_boot": args.n_boot,
-                "seed": SEED_OOS,
-            }
-        )
+        size_rob.append(_size_row(pool, null, r_rob, robust, args))
+        size_res.append(_size_row(pool, null, r_res, resample, args))
 
-    t0 = time.perf_counter()
-    pw = null_counts(
-        x,
-        n_paths=args.n_paths_power,
-        seed=SEED_POWER,
-        null="block_resample",
-        sharpes=SHARPES,
-        **common,
-    )
-    log.info("pool %s power %.0fs", pool, time.perf_counter() - t0)
     mde, ratio = ctx.mde_and_ratio()
-    power: list[Row] = []
-    for s_i, sharpe in enumerate(SHARPES):
-        summ = rule_rates(pw[s_i], rule)
-        power.append(
-            {
-                "pool": pool,
-                "null": "block_resample",
-                "annual_sharpe": sharpe,
-                "per_signal_annual_sharpe": float(ratio["per_signal_annual_sharpe"].iloc[s_i]),
-                "n_paths": args.n_paths_power,
-                **summ,
-                "n_boot": args.n_boot,
-                **{f"max_count_{m}m": rule.max_count[k] for k, m in enumerate(LOOKS)},
-                "pool_monthly_vol": ctx.vol,
-                "seed": SEED_POWER,
-            }
+    power_rob: list[Row] = []
+    power_res: list[Row] = []
+    for null in SIZE_NULLS:
+        t0 = time.perf_counter()
+        pw = null_counts(
+            x, n_paths=args.n_paths_power, seed=SEED_POWER, null=null, sharpes=SHARPES, **common
         )
-    return ctx.calibration_rows(), cut_rows, size_rows, power, mde, ratio
+        log.info("pool %s power under %s %.0fs", pool, null, time.perf_counter() - t0)
+        for s_i, sharpe in enumerate(SHARPES):
+            ps = float(ratio["per_signal_annual_sharpe"].iloc[s_i])
+            power_rob.append(
+                _power_row(pool, null, sharpe, ps, rule_rates(pw[s_i], robust), robust, ctx, args)
+            )
+            if null == "block_resample":
+                power_res.append(
+                    _power_row(
+                        pool, null, sharpe, ps, rule_rates(pw[s_i], resample), resample, ctx, args
+                    )
+                )
+    return {
+        "calibration": ctx.calibration_rows(),
+        "cutoffs": _cutoff_rows(pool, ctx, robust, args, True),
+        "cutoffs_resample": _cutoff_rows(pool, ctx, resample, args, False),
+        "size": size_rob,
+        "size_resample": size_res,
+        "power": power_rob,
+        "power_resample": power_res,
+        "mde": mde,
+        "ratio": ratio,
+    }
 
 
 def net_descriptive(
@@ -877,17 +953,22 @@ def main(argv: list[str] | None = None) -> int:
 
     start = time.perf_counter()
     parts = [run_pool_v2(p, out, args) for p in POOLS]
-    pd.DataFrame([r for part in parts for r in part[0]]).to_csv(
-        out / "power_v2_calibration.csv", index=False
-    )
-    cutoffs = pd.DataFrame([r for part in parts for r in part[1]])
+
+    def stack(key: str) -> pd.DataFrame:
+        return pd.DataFrame([r for part in parts for r in part[key]])
+
+    stack("calibration").to_csv(out / "power_v2_calibration.csv", index=False)
+    cutoffs, size, power = stack("cutoffs"), stack("size"), stack("power")
     cutoffs.to_csv(out / "power_v2_cutoffs.csv", index=False)
-    size = pd.DataFrame([r for part in parts for r in part[2]])
     size.to_csv(out / "power_v2_size_check.csv", index=False)
-    power = pd.DataFrame([r for part in parts for r in part[3]])
     power.to_csv(out / "power_v2.csv", index=False)
-    pd.concat([part[4] for part in parts]).to_csv(out / "power_v2_mde.csv", index=False)
-    pd.concat([part[5] for part in parts]).to_csv(out / "power_v2_per_signal.csv", index=False)
+    stack("cutoffs_resample").to_csv(out / "power_v2_cutoffs_resample.csv", index=False)
+    stack("size_resample").to_csv(out / "power_v2_size_check_resample.csv", index=False)
+    stack("power_resample").to_csv(out / "power_v2_resample.csv", index=False)
+    pd.concat([part["mde"] for part in parts]).to_csv(out / "power_v2_mde.csv", index=False)
+    pd.concat([part["ratio"] for part in parts]).to_csv(
+        out / "power_v2_per_signal.csv", index=False
+    )
     net = net_descriptive()
     net.to_csv(out / "power_v2_net_descriptive.csv", index=False)
     print(cutoffs.round(4).to_string(index=False))

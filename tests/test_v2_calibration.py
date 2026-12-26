@@ -137,3 +137,36 @@ def test_ar1_nulls_run_and_shifts_lower_counts() -> None:
         assert c.shape == (2, 60, 3)
         assert (c[1] <= c[0]).all()
     assert calibrate_cutoffs(x, null="ar1_normal", **SMALL).null == "ar1_normal"
+
+
+def test_robust_cutoffs_are_the_minimum_and_dominated() -> None:
+    from csa.v2.calibration import ROBUST_NULL, calibrate_robust_cutoffs
+
+    x = _series(80, 4)
+    kw = {"n_paths": 300, "n_boot": 199, "seed": 7}
+    rob = calibrate_robust_cutoffs(x, **kw)
+    assert rob.null == ROBUST_NULL
+    assert [d.null for d in rob.per_null] == ["block_resample", "ar1_normal", "ar1_t4"]
+    for k in range(3):
+        assert rob.max_count[k] == min(d.max_count[k] for d in rob.per_null)
+        for d in rob.per_null:
+            assert rob.max_count[k] <= d.max_count[k]
+            assert d.robust_achieved_marginal[k] <= rob.alphas[k] + 1e-12
+    single = calibrate_cutoffs(x, null="ar1_normal", **kw)  # type: ignore[arg-type]
+    assert single.max_count == next(d for d in rob.per_null if d.null == "ar1_normal").max_count
+    assert rob.achieved_any_look <= sum(rob.alphas) + 1e-12
+
+
+def test_robust_cutoffs_deterministic_and_validated() -> None:
+    from csa.v2.calibration import calibrate_robust_cutoffs
+
+    x = _series(80, 5)
+    kw = {"n_paths": 120, "n_boot": 99, "seed": 3}
+    a = calibrate_robust_cutoffs(x, **kw)
+    assert a == calibrate_robust_cutoffs(x, **kw)
+    assert a == calibrate_robust_cutoffs(x, n_jobs=2, **kw)
+    two = calibrate_robust_cutoffs(x, nulls=("block_resample", "ar1_normal"), **kw)
+    assert two.null == "robust_min(block_resample,ar1_normal)"
+    for bad in ((), ("bogus",), ("ar1_normal", "ar1_normal")):
+        with pytest.raises(StatsInputError):
+            calibrate_robust_cutoffs(x, nulls=bad, **kw)

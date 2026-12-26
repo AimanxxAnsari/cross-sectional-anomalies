@@ -47,12 +47,29 @@ _FLOOR_EPS = 1e-9
 
 
 @dataclass(frozen=True)
+class NullCutoffs:
+    """One null's own calibration inside a robust rule.
+
+    max_count and own_achieved_* are for the rule calibrated on this null alone.
+    robust_achieved_* are the rates of the final (minimum) rule on this null's paths.
+    """
+
+    null: str
+    max_count: tuple[int, ...]
+    own_achieved_marginal: tuple[float, ...]
+    own_achieved_any_look: float
+    robust_achieved_marginal: tuple[float, ...]
+    robust_achieved_any_look: float
+
+
+@dataclass(frozen=True)
 class CalibratedCutoffs:
     """Registered rejection rule: reject at look k iff 1 + #{t_boot >= t_obs} <= max_count[k].
 
     looks are the months at each look, alphas the target marginal null rejection per look.
     achieved_marginal and achieved_any_look are the null rejection rates of this rule on the
-    paths it was calibrated on (in sample).
+    paths it was calibrated on (in sample). per_null is empty for a single-null rule and, for a
+    robust rule, holds each null's own max_count and rates (see calibrate_robust_cutoffs).
     """
 
     looks: tuple[int, ...]
@@ -65,6 +82,7 @@ class CalibratedCutoffs:
     null: str
     achieved_marginal: tuple[float, ...]
     achieved_any_look: float
+    per_null: tuple[NullCutoffs, ...] = ()
 
 
 def _check_series(noise_months: ArrayLike) -> FloatArray:
@@ -311,6 +329,94 @@ def calibrate_cutoffs(
         block_length=block_length,
         seed=seed,
         null=null,
+    )
+
+
+ROBUST_NULL = "robust_min(block_resample,ar1_normal,ar1_t4)"
+
+
+def calibrate_robust_cutoffs(
+    noise_months: np.ndarray,
+    *,
+    looks: Sequence[int] = (12, 24, 36),
+    alphas: Sequence[float] = (0.01, 0.02, 0.02),
+    n_paths: int = 20_000,
+    n_boot: int = 10_000,
+    block_length: int = 3,
+    seed: int = 20261225,
+    nulls: Sequence[str] = ("block_resample", "ar1_normal", "ar1_t4"),
+    n_jobs: int = 1,
+) -> CalibratedCutoffs:
+    """Strictest rule across several nulls: max_count[k] is the minimum over the nulls.
+
+    Each null is calibrated on its own paths (same seed, per-path streams default_rng([seed, i]))
+    to give its own max_count with marginal rate at most alphas[k]. The registered max_count is
+    the smallest of them at each look, so under every listed null each look rejects at most
+    alphas[k] of the time (in sample), and the rule never rejects where any single-null rule
+    would not. null is set to ROBUST_NULL when the nulls are the three standard ones, else to
+    "robust_min(" + names + ")". achieved_* are the rates of the final rule averaged by taking
+    the worst (largest) over the nulls; per_null has the detail.
+    """
+    names = tuple(nulls)
+    if not names or len(set(names)) != len(names) or any(n not in ALL_NULLS for n in names):
+        raise StatsInputError(f"nulls must be distinct values of {ALL_NULLS}, got {names!r}")
+    lk = tuple(int(m) for m in looks)
+    _check_looks(lk, alphas)
+    counts = {
+        n: null_counts(
+            noise_months,
+            looks=lk,
+            n_paths=n_paths,
+            n_boot=n_boot,
+            block_length=block_length,
+            seed=seed,
+            null=n,
+            n_jobs=n_jobs,
+        )[0]
+        for n in names
+    }
+    own = {
+        n: cutoffs_from_counts(
+            c,
+            looks=lk,
+            alphas=alphas,
+            n_boot=n_boot,
+            block_length=block_length,
+            seed=seed,
+            null=n,
+        )
+        for n, c in counts.items()
+    }
+    final = tuple(min(own[n].max_count[k] for n in names) for k in range(len(lk)))
+    thr = np.asarray(final)
+    detail = []
+    for n in names:
+        rej = counts[n] <= thr
+        detail.append(
+            NullCutoffs(
+                null=n,
+                max_count=own[n].max_count,
+                own_achieved_marginal=own[n].achieved_marginal,
+                own_achieved_any_look=own[n].achieved_any_look,
+                robust_achieved_marginal=tuple(float(v) for v in rej.mean(axis=0)),
+                robust_achieved_any_look=float(rej.any(axis=1).mean()),
+            )
+        )
+    label = ROBUST_NULL if names == ALL_NULLS else f"robust_min({','.join(names)})"
+    return CalibratedCutoffs(
+        looks=lk,
+        alphas=tuple(float(a) for a in alphas),
+        max_count=final,
+        n_boot=n_boot,
+        n_paths=n_paths,
+        block_length=block_length,
+        seed=seed,
+        null=label,
+        achieved_marginal=tuple(
+            max(d.robust_achieved_marginal[k] for d in detail) for k in range(len(lk))
+        ),
+        achieved_any_look=max(d.robust_achieved_any_look for d in detail),
+        per_null=tuple(detail),
     )
 
 

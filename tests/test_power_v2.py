@@ -211,22 +211,29 @@ def test_written_pool_files_follow_the_rules() -> None:
 
 def test_written_results_are_consistent() -> None:
     cut = pd.read_csv(RESULTS / "power_v2_cutoffs.csv")
+    res = pd.read_csv(RESULTS / "power_v2_cutoffs_resample.csv")
     size = pd.read_csv(RESULTS / "power_v2_size_check.csv")
     power = pd.read_csv(RESULTS / "power_v2.csv")
+    nulls = {"block_resample", "ar1_normal", "ar1_t4"}
     assert set(cut["pool"]) == set(size["pool"]) == set(power["pool"]) == {"narrow", "wide"}
-    assert set(size["null"]) == {"block_resample", "ar1_normal", "ar1_t4"}
+    assert set(size["null"]) == set(power["null"]) == nulls
     for _, r in cut.iterrows():
-        assert r["null"] == "block_resample" and r["n_paths"] >= 20_000
-        assert r["achieved_marginal"] <= r["alpha"] + 1e-12
-        assert r["achieved_any_look"] <= 0.05 + 1e-12
-        # the stored p-value is the count threshold on the bootstrap grid
+        assert r["null"] == "robust_min(block_resample,ar1_normal,ar1_t4)"
+        assert r["n_paths"] >= 20_000
+        assert r["max_count"] == min(r[f"max_count_{n}"] for n in nulls)
+        assert r[f"max_count_{r['binding_null'].split('+')[0]}"] == r["max_count"]
+        for n in nulls:
+            assert r[f"achieved_marginal_{n}"] <= r["alpha"] + 1e-12
+            assert r[f"achieved_any_look_{n}"] <= 0.05 + 1e-12
         assert r["equivalent_p"] == pytest.approx(r["max_count"] / (r["n_boot"] + 1))
     for _, g in cut.groupby("pool"):
         assert g["look_months"].tolist() == [12, 24, 36]
-        assert g["max_count"].is_monotonic_increasing
+    # the robust rule is never looser than the block-resample-only one
+    assert (cut["max_count"].to_numpy() <= res["max_count"].to_numpy()).all()
     for _, r in size.iterrows():
         assert r["seed"] == 20261226 and r["n_paths"] >= 10_000
-    for _, g in power.groupby("pool"):
+        assert r["size_any_look"] <= 0.05 + 3 * r["size_any_look_se"]
+    for _, g in power.groupby(["pool", "null"]):
         assert g["reject_any_look"].is_monotonic_increasing
         assert g["annual_sharpe"].is_monotonic_increasing
         assert g["per_signal_annual_sharpe"].is_monotonic_increasing
