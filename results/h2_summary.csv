@@ -1,0 +1,17 @@
+item,value
+family_size,208.0
+n_approximate_below_120_months,14.0
+n_positive_mean,176.0
+mean_of_means_bps,33.081114874210854
+median_mean_bps,26.1638872130534
+n_uncorrected_p_below_q,72.0
+survivors_by,11.0
+survivors_bh,40.0
+survivors_holm,11.0
+survivors_romano_wolf,8.0
+best_anomaly_by_sharpe,SmileSlope
+best_sharpe_annualised,1.5459409646521483
+dsr_n_trials,208.0
+dsr_expected_max_sharpe_annualised,0.9184650812478745
+dsr_psr_vs_zero,0.9999981366405327
+dsr_deflated,0.9697859315245452
