@@ -10,6 +10,7 @@ Nothing here reads returns or touches the holdout.
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 from pathlib import Path
 from typing import Any
@@ -142,6 +143,10 @@ def section_scope(r: Results) -> str:
     n_prim = n_h3[(n_h3["family"] == "primary") & (n_h3["item"] == "family_size")]["value"].iloc[0]
     n_sec = n_h3[(n_h3["family"] == "secondary") & (n_h3["item"] == "family_size")]["value"].iloc[0]
     n_boot = count(float(r.setting("romano_wolf_n_boot")))
+    if (r.dir / "h5_holdout.csv").exists():
+        holdout_note = "were opened once, for H5 only, and are used nowhere else in this file."
+    else:
+        holdout_note = "are sealed and not used anywhere in this file."
     return f"""## What was tested
 
 The design, hypotheses and every setting were fixed before any return was read. See
@@ -149,7 +154,7 @@ The design, hypotheses and every setting were fixed before any return was read. 
 
 * **Data.** Long-short anomaly portfolios from Open Source Asset Pricing, monthly, through {last}.
   The holdout months ({r.setting("first_holdout_month")} to {r.setting("last_holdout_month")})
-  are sealed and not used anywhere in this file.
+  {holdout_note}
 * **Family.** {count(n_pred)} published predictors in SignalDoc, of which
   {count(item(h2, "family_size"))} have enough post-publication months to be tested.
 * **Tests.** Every test is one-sided in the registered direction ({r.setting("alternative")}),
@@ -513,6 +518,123 @@ one-sided stationary block bootstrap of the pooled mean (mean block length
 """
 
 
+H5_BASIS = {
+    "h3_primary_net": "the H3 primary survivors, net of costs",
+    "h2_gross": "the H2 survivors, gross (labelled as gross)",
+}
+
+
+def _last_unlock(root: Path) -> dict[str, Any] | None:
+    """The newest entry of the holdout unlock log, or None if there is no log."""
+    path = root / UNLOCK_LOG
+    if not path.exists():
+        return None
+    lines = [ln for ln in path.read_text().splitlines() if ln.strip()]
+    return dict(json.loads(lines[-1])) if lines else None
+
+
+def _h5_caveat(r: Results, h5: pd.Series) -> str:
+    """Computed caveat: the test has little power and the point estimate is noisy."""
+    n_sig = int(h5["n_signals"])
+    n_m = int(h5["n_months"])
+    parts: list[str] = []
+    p = float(h5["p_one_sided"])
+    alpha = float(h5["alpha"])
+    if p >= alpha and float(h5["ci_low_bps"]) <= 0.0 <= float(h5["ci_high_bps"]):
+        parts.append(
+            f"The result is not significant and inconclusive: p ({pval(p)}) is not below "
+            f"{num(alpha)} and the {pct(h5['ci_level'])} confidence interval includes zero."
+        )
+    names = str(h5["signals"]).split(";")
+    prim = r["h3_net_primary"]
+    ins = prim[prim[SIGNAL].isin(names)]
+    if len(ins):
+        pb = ", ".join(f"{n} ({pval(v)})" for n, v in zip(ins[SIGNAL], ins["p_by"], strict=True))
+        narrow = " only narrowly" if bool((ins["p_by"] > WEAK_BAND * alpha).all()) else ""
+        parts.append(
+            f"In sample, the survivor passed Benjamini-Yekutieli{narrow}: adjusted p of {pb}, "
+            f"against the {num(alpha)} threshold."
+        )
+    parts += [
+        f"With {count(n_sig)} signal{'' if n_sig == 1 else 's'} and {count(n_m)} months, the test "
+        "has little power, so a failure to reject is weak evidence either way."
+    ]
+    size = r["size_prereg"]
+    boot = size[size["distribution"].astype(str).str.startswith("block bootstrap")]
+    boot = boot[boot["n"] == n_m]
+    if len(boot):
+        parts.append(
+            f"The registered bootstrap rejects a true null {pct(boot['size'].iloc[0], 1)} of the "
+            f"time at {count(n_m)} months in the size simulation."
+        )
+    pw = r["power_prereg"]
+    pw = pw[(pw["months"] == n_m) & (pw["procedure"] == "by")]
+    if len(pw):
+        top = pw.loc[pw["annual_sharpe"].idxmax()]
+        parts.append(
+            f"In the family-wide power simulation at {count(n_m)} months, a true annual Sharpe "
+            f"ratio of {num(top['annual_sharpe'])} is detected at most "
+            f"{pct(pw['detection_rate'].max(), 1)} of the time."
+        )
+    if h5["basis"] == "h3_primary_net" and len(ins) == len(names):
+        in_mean = float(ins["mean_bps"].mean())
+        m = float(h5["mean_bps"])
+        if m > 0 and m > in_mean:
+            parts.append(
+                f"The point estimate is positive and larger than the in-sample net mean of "
+                f"{num(in_mean)} bps a month, but it is very noisy: the confidence interval spans "
+                f"{num(h5['ci_low_bps'])} to {num(h5['ci_high_bps'])} bps."
+            )
+        else:
+            parts.append(
+                f"The in-sample net mean of these signals was {num(in_mean)} bps a month, and the "
+                f"confidence interval for the holdout runs from {num(h5['ci_low_bps'])} to "
+                f"{num(h5['ci_high_bps'])} bps."
+            )
+    return " ".join(parts)
+
+
+def section_h5_result(r: Results, root: Path, h5: pd.Series) -> str:
+    """H5 result, built from results/h5_holdout.csv and the unlock log."""
+    alpha = float(h5["alpha"])
+    p = float(h5["p_one_sided"])
+    basis = H5_BASIS.get(str(h5["basis"]), str(h5["basis"]))
+    names = ", ".join(str(h5["signals"]).split(";"))
+    entry = _last_unlock(root)
+    if entry is None:
+        unlock = "The unlock log was not found, so the unlock time and commit are not stated here."
+    else:
+        unlock = (
+            f"The holdout was unlocked once, at {entry['timestamp_utc']} (UTC), with code at git "
+            f"commit `{entry['git_commit']}`. The log is `{UNLOCK_LOG.as_posix()}`."
+        )
+    return f"""## H5: does the survivor keep a positive return out of sample?
+
+{registered_outcome(p, alpha).capitalize()}. **Result: {verdict(p, alpha)}.**
+
+H5 tests {basis}: {names}, an equal-weighted portfolio over {count(h5["n_months"])} months
+({h5["first_month"]} to {h5["last_month"]}). The mean is {num(h5["mean_bps"])} bps a month net,
+made of {num(h5["mean_gross_bps"])} bps gross and {num(h5["mean_cost_bps"])} bps cost. The
+one-sided stationary block bootstrap p-value is {pval(p)}
+(mean block length {count(h5["block_length"])} months, {count(h5["n_boot"])} replications), and
+the {pct(h5["ci_level"])} confidence interval runs from {num(h5["ci_low_bps"])} to
+{num(h5["ci_high_bps"])} bps a month.
+
+{unlock} The holdout costs (`data/interim/costs_monthly_holdout.parquet`) were built from the
+2024 and 2025 signals and spreads before the unlock and contain no returns.
+
+{_h5_caveat(r, h5)}
+"""
+
+
+def section_h5_any(r: Results, root: Path) -> str:
+    """Result section if results/h5_holdout.csv exists, otherwise the not-yet-opened text."""
+    path = r.dir / "h5_holdout.csv"
+    if path.exists():
+        return section_h5_result(r, root, pd.read_csv(path).iloc[0])
+    return section_h5(r, root)
+
+
 def build(r: Results, root: Path = REPO_ROOT) -> str:
     """The whole findings document."""
     header = (
@@ -534,7 +656,7 @@ def build(r: Results, root: Path = REPO_ROOT) -> str:
         section_placebo(r),
         exploratory_section(r),
         section_limitations(r),
-        section_h5(r, root),
+        section_h5_any(r, root),
     ]
     text = "\n".join(s.rstrip() + "\n" for s in sections)
     return text.replace("\u2014", "-")

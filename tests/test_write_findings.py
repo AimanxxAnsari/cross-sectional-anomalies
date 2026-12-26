@@ -163,3 +163,87 @@ def test_main_writes_the_file(study, tmp_path: Path) -> None:
     out = tmp_path / "docs" / "findings.md"
     assert wf.main(["--results-dir", str(results), "--out", str(out), "--root", str(root)]) == 0
     assert out.read_text() == text
+
+
+def _write_h5(results: Path, p: float = 0.21, mean_bps: float = 85.0) -> None:
+    pd.DataFrame(
+        [
+            {
+                "basis": "h3_primary_net",
+                "net": True,
+                "signals": "sigA",
+                "n_signals": 1,
+                "first_month": "2024-01",
+                "last_month": "2025-12",
+                "n_months": 24,
+                "n_missing_months": 0,
+                "mean_bps": mean_bps,
+                "mean_gross_bps": 146.0,
+                "mean_cost_bps": 61.0,
+                "t_iid": 0.88,
+                "p_one_sided": p,
+                "ci_low_bps": -117.0,
+                "ci_high_bps": 274.0,
+                "ci_level": 0.95,
+                "block_length": 3,
+                "n_boot": 10000,
+                "seed": 1,
+                "alpha": 0.05,
+                "reject_null": p < 0.05,
+            }
+        ]
+    ).to_csv(results / "h5_holdout.csv", index=False)
+
+
+def _copy_results(src: Path, dst: Path) -> Path:
+    dst.mkdir()
+    for f in src.glob("*.csv"):
+        (dst / f.name).write_text(f.read_text())
+    return dst
+
+
+def test_h5_result_section_when_the_holdout_file_exists(study, tmp_path: Path) -> None:
+    wf, results, _, _ = study
+    res = _copy_results(results, tmp_path / "res")
+    _write_h5(res)
+    # the synthetic primary table has no row for sigA, so the in-sample comparison is skipped
+    (tmp_path / "logs").mkdir()
+    (tmp_path / "logs" / "holdout_unlocks.jsonl").write_text(
+        '{"git_commit": "abc1234", "timestamp_utc": "2026-12-26T03:01:44+00:00"}\n'
+    )
+    text = " ".join(wf.build(wf.Results(res), tmp_path).split())
+    assert "## H5: does the survivor keep a positive return out of sample?" in text
+    assert "## What H5 will test" not in text
+    assert text.index("The registered test does not reject") < text.index(
+        "**Result: not supported.**"
+    )
+    assert "2026-12-26T03:01:44+00:00" in text and "`abc1234`" in text
+    assert "weak evidence either way" in text
+    assert "not significant and inconclusive" in text
+    assert "contain no returns" in text
+    assert "85.00 bps a month net" in text and "-117.00 to 274.00" in text
+    assert "\u2014" not in text and "\u2013" not in text
+
+
+def test_h5_caveat_compares_with_the_in_sample_mean(study, tmp_path: Path) -> None:
+    wf, results, _, _ = study
+    res = _copy_results(results, tmp_path / "res")
+    prim = pd.read_csv(res / "h3_net_primary.csv")
+    name = str(prim[wf.SIGNAL].iloc[0])
+    _write_h5(res)
+    h5 = pd.read_csv(res / "h5_holdout.csv")
+    h5["signals"] = name
+    h5["mean_bps"] = float(prim["mean_bps"].iloc[0]) + 10.0
+    h5.to_csv(res / "h5_holdout.csv", index=False)
+    text = " ".join(wf.build(wf.Results(res), tmp_path).split())
+    assert "larger than the in-sample net mean" in text
+    assert "passed Benjamini-Yekutieli" in text
+
+
+def test_h5_without_log_says_so(study, tmp_path: Path) -> None:
+    wf, results, _, _ = study
+    res = _copy_results(results, tmp_path / "res")
+    _write_h5(res, p=0.01)
+    text = " ".join(wf.build(wf.Results(res), tmp_path).split())
+    assert "unlock log was not found" in text
+    assert "The registered test rejects the null" in text

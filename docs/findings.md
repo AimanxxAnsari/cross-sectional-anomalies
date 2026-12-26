@@ -9,7 +9,7 @@ The design, hypotheses and every setting were fixed before any return was read. 
 
 * **Data.** Long-short anomaly portfolios from Open Source Asset Pricing, monthly, through 2023-12.
   The holdout months (2024-01 to 2025-12)
-  are sealed and not used anywhere in this file.
+  were opened once, for H5 only, and are used nowhere else in this file.
 * **Family.** 212 published predictors in SignalDoc, of which
   208 have enough post-publication months to be tested.
 * **Tests.** Every test is one-sided in the registered direction (greater),
@@ -197,11 +197,19 @@ The stock-level rebuild reproduces the stored costs: the largest absolute differ
 * **Power is low for modest anomalies.** At 120 months with cross-anomaly correlation 0.3, the simulated detection rates of Benjamini-Yekutieli are 0.3%, 2.2%, 39.3% for annual Sharpe ratios of 0.25, 0.50, 1.00. A failure to find a survivor is weak evidence of absence.
 * **Costs are a proxy, not trades.** Turnover is rebuilt from public signals and spreads are public estimates, not executed prices.
 
-## What H5 will test
+## H5: does the survivor keep a positive return out of sample?
 
-H5 asks whether the survivors keep a positive return out of sample. It will test the H3 primary survivors (1), net of costs,
-over the holdout (2024-01 to 2025-12) with a
-one-sided stationary block bootstrap of the pooled mean (mean block length
-3 months, 10000 replications).
+The registered test does not reject the null (p = 0.212, not below 0.05). **Result: not supported.**
 
-The holdout has not been opened. No result in this file uses it.
+H5 tests the H3 primary survivors, net of costs: ShortInterest, an equal-weighted portfolio over 24 months
+(2024-01 to 2025-12). The mean is 85.19 bps a month net,
+made of 146.33 bps gross and 61.14 bps cost. The
+one-sided stationary block bootstrap p-value is 0.212
+(mean block length 3 months, 10000 replications), and
+the 95% confidence interval runs from -116.67 to
+274.33 bps a month.
+
+The holdout was unlocked once, at 2026-12-26T03:01:44+00:00 (UTC), with code at git commit `000dc1d84dae3ef90918ee5985b2567172d75e13`. The log is `logs/holdout_unlocks.jsonl`. The holdout costs (`data/interim/costs_monthly_holdout.parquet`) were built from the
+2024 and 2025 signals and spreads before the unlock and contain no returns.
+
+The result is not significant and inconclusive: p (0.212) is not below 0.05 and the 95% confidence interval includes zero. In sample, the survivor passed Benjamini-Yekutieli only narrowly: adjusted p of ShortInterest (0.045), against the 0.05 threshold. With 1 signal and 24 months, the test has little power, so a failure to reject is weak evidence either way. The registered bootstrap rejects a true null 6.9% of the time at 24 months in the size simulation. In the family-wide power simulation at 24 months, a true annual Sharpe ratio of 1.00 is detected at most 2.5% of the time. The point estimate is positive and larger than the in-sample net mean of 65.68 bps a month, but it is very noisy: the confidence interval spans -116.67 to 274.33 bps.
