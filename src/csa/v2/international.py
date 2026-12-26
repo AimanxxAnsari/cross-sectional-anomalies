@@ -5,7 +5,8 @@ Jensen, Kelly and Pedersen (2023)". JKP files are never committed.
 
 Assumed JKP file layout (the documented one; every column name is a config field, so a real
 file that differs fails loudly with a SchemaError instead of a quiet wrong number): columns
-location, name, freq, weighting, direction, n_stocks, n_stocks_min, date, ret. ``ret`` is a
+location, name, freq, weighting, direction, n_countries, date, ret (checked against the real
+world_ex_us monthly vw_cap file downloaded 2026-12-26). ``ret`` is a
 monthly long-short factor return in decimals (USD), already oriented by ``direction``, so a
 positive mean means the factor earned what the original paper found. ``date`` is a month date.
 
@@ -60,8 +61,8 @@ ALPHA = 0.05
 class JkpSchema:
     """Column names of a JKP factor file. Change a field if the real file differs.
 
-    freq_value, when not None, keeps only rows whose freq column equals it. n_stocks and
-    n_stocks_min are required columns but unused in the analysis.
+    freq_value, when not None, keeps only rows whose freq column equals it. n_countries is a
+    required column but unused in the analysis.
     """
 
     location_col: str = "location"
@@ -69,8 +70,7 @@ class JkpSchema:
     freq_col: str = "freq"
     weighting_col: str = "weighting"
     direction_col: str = "direction"
-    n_stocks_col: str = "n_stocks"
-    n_stocks_min_col: str = "n_stocks_min"
+    count_col: str = "n_countries"
     date_col: str = "date"
     ret_col: str = "ret"
     freq_value: str | None = None
@@ -83,8 +83,7 @@ class JkpSchema:
             self.freq_col,
             self.weighting_col,
             self.direction_col,
-            self.n_stocks_col,
-            self.n_stocks_min_col,
+            self.count_col,
             self.date_col,
             self.ret_col,
         )
@@ -153,8 +152,8 @@ def load_jkp_factor(
 
     Inputs: path to a JKP file (.csv or .parquet), JKP factor names, the region (location
     column, default world_ex_us), the weighting (default vw_cap), a non-empty reason.
-    Output: a long frame with columns name, date (month end), ret, direction, n_stocks,
-    n_stocks_min, sorted by name and date. Rows after 2025-12 are removed before return. A line
+    Output: a long frame with columns name, date (month end), ret, direction,
+    n_countries, sorted by name and date. Rows after 2025-12 are removed before return. A line
     (UTC time, reason, git commit, dirty flag, file sha256, factors, region, weighting, months)
     is written to logs/jkp_access.jsonl first. Raises SchemaError (layout), MissingSignalError
     (a factor is absent), AccessLogError.
@@ -176,13 +175,12 @@ def load_jkp_factor(
         sch.date_col,
         sch.ret_col,
         sch.direction_col,
-        sch.n_stocks_col,
-        sch.n_stocks_min_col,
+        sch.count_col,
     ]
     out: pd.DataFrame = (
         df.loc[keep, cols].sort_values([sch.name_col, sch.date_col]).reset_index(drop=True)
     )
-    out.columns = ["name", "date", "ret", "direction", "n_stocks", "n_stocks_min"]
+    out.columns = ["name", "date", "ret", "direction", "n_countries"]
     if out.empty:
         raise MissingSignalError("no months up to 2025-12 for the listed factors")
     labels = sorted({str(m) for m in out["date"].dt.to_period("M")})

@@ -36,7 +36,7 @@ def make_jkp(
             mu = (means or {}).get(f, 0.004)
             r = rng.normal(mu, 0.02, len(dates))
             for d, v in zip(dates, r, strict=True):
-                rows.append((loc, f, "m", wt, 1, 500, 100, d, v))
+                rows.append((loc, f, "m", wt, 1, 40, d, v))
     df = pd.DataFrame(
         rows,
         columns=[
@@ -45,8 +45,7 @@ def make_jkp(
             "freq",
             "weighting",
             "direction",
-            "n_stocks",
-            "n_stocks_min",
+            "n_countries",
             "date",
             "ret",
         ],

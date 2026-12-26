@@ -35,7 +35,7 @@ def write_inputs(tmp_path: Path) -> Path:
     rows = []
     for f in FACTORS.values():
         for d in dates:
-            rows.append(("world_ex_us", f, "m", "vw_cap", 1, 400, 90, d, rng.normal(0.006, 0.02)))
+            rows.append(("world_ex_us", f, "m", "vw_cap", 1, 40, d, rng.normal(0.006, 0.02)))
     path = tmp_path / "jkp.csv"
     pd.DataFrame(
         rows,
@@ -45,8 +45,7 @@ def write_inputs(tmp_path: Path) -> Path:
             "freq",
             "weighting",
             "direction",
-            "n_stocks",
-            "n_stocks_min",
+            "n_countries",
             "date",
             "ret",
         ],
@@ -100,7 +99,7 @@ def test_script_writes_tables_and_logs_first(tmp_path: Path) -> None:
 def test_script_exits_nonzero_on_a_schema_mismatch(tmp_path: Path) -> None:
     mod = load_script()
     jkp = write_inputs(tmp_path)
-    pd.read_csv(jkp).drop(columns=["n_stocks_min"]).to_csv(jkp, index=False)
+    pd.read_csv(jkp).drop(columns=["n_countries"]).to_csv(jkp, index=False)
     code = mod.main(
         [
             "--jkp-file",

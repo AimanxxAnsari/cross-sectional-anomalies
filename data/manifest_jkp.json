@@ -1,0 +1,19 @@
+{
+  "source": "JKP Global Factor Data, https://jkpfactors.com",
+  "licence": "CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/",
+  "citation": "Jensen, Kelly and Pedersen (2023), Is There a Replication Crisis in Finance?, Journal of Finance",
+  "note": "The files are never committed. Download with the URL below and check the sha256. JKP may overwrite the file; if the hash differs, this vintage cannot be downloaded again.",
+  "files": [
+    {
+      "url": "https://jkpfactors-data.s3.amazonaws.com/public/%5Bworld_ex_us%5D_%5Ball_factors%5D_%5Bmonthly%5D_%5Bvw_cap%5D.zip",
+      "local_path": "data/raw/jkp/world_ex_us_all_factors_monthly_vw_cap.zip",
+      "sha256": "66e2ab44e33c1998a9a96125bb3d41d7a85d2c38c600b55baaaf1a747f15d7d0",
+      "bytes": 1003911,
+      "s3_last_modified": "Tue, 04 Aug 2026 05:30:38 GMT",
+      "s3_etag": "73bc267859e3a57746138d89e514e86a",
+      "downloaded_utc": "2026-12-26T23:42:22Z",
+      "member": "[world_ex_us]_[all_factors]_[monthly]_[vw_cap].csv",
+      "member_sha256": "6e06d0f3a247719b72509e08f39144c316d2bdbf9138148df40189ef6d80e43e"
+    }
+  ]
+}
