@@ -57,7 +57,7 @@ ExchSwitch,Event,discrete,1.0,unsupported,ExchSwitch: LS Quantile is missing in 
 ExclExp,Analyst,continuous,12.0,unsupported,ExclExp: LS Quantile is missing in SignalDoc,,,,
 FEPS,Analyst,continuous,1.0,unsupported,FEPS: Filter='abs(prc)>5' needs fields not in the panel,,,,
 fgr5yrLag,Analyst,continuous,3.0,unsupported,fgr5yrLag: LS Quantile is missing in SignalDoc,,,,
-FirmAgeMom,Price,continuous,1.0,pass,turnover failed: membership has gaps in holding months,1152.0,0.9479166666666666,0.007575757575757576,0.0
+FirmAgeMom,Price,continuous,1.0,pass,,1152.0,0.9479166666666666,0.007575757575757576,0.0
 ForecastDispersion,Analyst,continuous,1.0,pass,,575.0,1.0,0.0021413276231263384,-0.0014015423841345796
 Frontier,Accounting,continuous,12.0,unsupported,"Frontier: Filter='exchcd%in%c(1,2,3),shrcd<=11' needs fields not in the panel",,,,
 GrAdExp,Accounting,continuous,1.0,unsupported,GrAdExp: Filter='abs(prc)>5' needs fields not in the panel,,,,
@@ -142,8 +142,8 @@ XFIN,Accounting,continuous,12.0,fail,,618.0,0.127831715210356,0.1053276573787409
 zerotrade6M,Trading,continuous,1.0,unsupported,zerotrade6M: Filter='exchcd==1' needs fields not in the panel,,,,
 zerotrade1M,Trading,continuous,12.0,unsupported,zerotrade1M: Filter='exchcd==1' needs fields not in the panel,,,,
 zerotrade12M,Trading,continuous,1.0,unsupported,zerotrade12M: Filter='exchcd==1' needs fields not in the panel,,,,
-AdExp,Accounting,continuous,12.0,fail,turnover failed: membership has gaps in holding months,716.0,0.4092178770949721,0.06606606606606606,0.04566220624212321
-AgeIPO,Event,continuous,1.0,pass,turnover failed: membership has gaps in holding months,516.0,0.9864341085271318,0.008620689655172414,0.0028266858306384
+AdExp,Accounting,continuous,12.0,fail,,716.0,0.4092178770949721,0.06606606606606606,0.04566220624212321
+AgeIPO,Event,continuous,1.0,pass,,516.0,0.9864341085271318,0.008620689655172414,0.0028266858306384
 AnalystValue,Analyst,continuous,12.0,unsupported,AnalystValue: Filter='abs(prc) > 1' needs fields not in the panel,,,,
 AOP,Analyst,continuous,12.0,unsupported,AOP: Filter='abs(prc) > 1' needs fields not in the panel,,,,
 Beta,Price,continuous,1.0,unsupported,Beta: LS Quantile is missing in SignalDoc,,,,

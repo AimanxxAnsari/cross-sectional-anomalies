@@ -1,12 +1,20 @@
 """Equal-weight two-sided turnover from membership changes.
 
 Weights: long leg stocks get +1/n_long each, short leg stocks -1/n_short each, so each leg
-sums to one in absolute value. Two-sided turnover in month t is the sum over both legs of
-|w_t - w_{t-1}|, in units of "fraction of the long-short book" (a full swap gives 2 per leg,
-so 4). Within-leg price drift is ignored: weights are reset to equal each month, so a stock that
-stays in the portfolio contributes only the change in 1/n. This is an approximation of true
-traded weight (Chen and Velikov track drifting weights). Between rebalances membership is held
+sums to one in absolute value. Two-sided turnover in month t is sum_i |w_t,i - w_{t-1,i}| over
+all stocks, in units of "fraction of one leg": a full swap of both legs gives 4. A stock that
+moves from the long to the short leg trades 1/n_long + 1/n_short, the same as selling it from
+one leg and buying it into the other. Within-leg price drift is ignored: weights are reset to
+equal each month, so a stock that stays only contributes the change in 1/n. This approximates
+true traded weight (Chen and Velikov track drifting weights). Between rebalances membership is
 fixed in the rebuild, so turnover is exactly zero in those months.
+
+Gaps. If a calendar month has no members at all (the signal is missing for every stock), the
+book is treated as flat that month: the previous book is liquidated in the first empty month
+(both legs sell, one-sided 1 per leg, total 2) and the next book is bought from nothing in the
+re-entry month (total 2). Empty months in between trade nothing. The very first book of a
+signal is not counted (there is no previous book), and neither is a final liquidation after the
+last member month. A month with one empty leg works the same way for that leg.
 """
 
 from __future__ import annotations
@@ -15,40 +23,61 @@ import numpy as np
 import pandas as pd
 
 from csa.costs.errors import CostInputError
-from csa.costs.membership import LONG, SHORT, leg_counts
+from csa.costs.membership import LONG, SHORT
 
 
-def two_sided_turnover(members: pd.DataFrame) -> pd.DataFrame:
-    """Turnover per holding month from a membership table (permno, month, leg).
+def signed_weights(members: pd.DataFrame) -> pd.DataFrame:
+    """Signed equal weights per stock-month. Columns: permno, month, w.
 
-    Output columns: month, turnover (float). The first month has no previous book and is
-    omitted. A month with no row in ``members`` is an error if it lies between the first and
-    last month (a gap would be silently treated as a full liquidation).
+    A stock appearing in both legs in the same month would be netted; the membership builder
+    never produces that, and it raises CostInputError here if it happens.
     """
     if members.empty:
         raise CostInputError("empty membership table")
-    counts = leg_counts(members).set_index("month").sort_index()
-    months = counts.index.to_numpy()
-    if (np.diff(months) != 1).any():
-        raise CostInputError("membership has gaps in holding months")
-    if (counts[["nlong", "nshort"]] == 0).any().any():
-        raise CostInputError("a leg is empty in some month")
-    prev = members.assign(month=members["month"] + 1)
-    both = members.merge(prev, on=["permno", "month", "leg"], how="inner")
-    overlap = both.groupby(["month", "leg"]).size().unstack("leg", fill_value=0)  # noqa: PD010
-    overlap = overlap.reindex(index=counts.index, columns=[LONG, SHORT], fill_value=0)
-    total = np.zeros(len(counts))
-    for leg, col in ((LONG, "nlong"), (SHORT, "nshort")):
-        n_now = counts[col].to_numpy(dtype=float)
-        n_prev = np.concatenate([[np.nan], n_now[:-1]])
-        c = overlap[leg].to_numpy(dtype=float)
-        total += (
-            c * np.abs(1.0 / n_now - 1.0 / n_prev) + (n_now - c) / n_now + (n_prev - c) / n_prev
-        )
-    out = pd.DataFrame({"month": months, "turnover": total})
-    return out.iloc[1:].reset_index(drop=True)
+    if members.duplicated(["permno", "month"]).any():
+        raise CostInputError("a stock is in more than one leg in the same month")
+    n = members.groupby(["month", "leg"])["permno"].transform("size")
+    w = members["leg"].to_numpy(dtype=float) / n.to_numpy(dtype=float)
+    return pd.DataFrame({"permno": members["permno"], "month": members["month"], "w": w})
+
+
+def trade_list(members: pd.DataFrame) -> pd.DataFrame:
+    """Every trade into each month's book. Columns: permno, month, dw, abs_dw.
+
+    ``dw`` = w_t - w_{t-1} for each stock (0 where it did not change, dropped). Covers months
+    from the second member month to the last member month, including gap liquidations and
+    re-entries as described in the module docstring.
+    """
+    w = signed_weights(members)
+    prev = w.assign(month=w["month"] + 1).rename(columns={"w": "w_prev"})
+    both = w.merge(prev, on=["permno", "month"], how="outer")
+    both["dw"] = both["w"].fillna(0.0) - both["w_prev"].fillna(0.0)
+    first, last = int(w["month"].min()), int(w["month"].max())
+    both = both.loc[(both["month"] > first) & (both["month"] <= last)]
+    both = both.loc[both["dw"] != 0.0, ["permno", "month", "dw"]].copy()
+    both["abs_dw"] = both["dw"].abs()
+    return both.sort_values(["month", "permno"]).reset_index(drop=True)
+
+
+def two_sided_turnover(members: pd.DataFrame) -> pd.DataFrame:
+    """Turnover per month. Columns: month, turnover (float).
+
+    One row for every calendar month from the second member month to the last, zero where
+    nothing traded.
+    """
+    trades = trade_list(members)
+    first, last = int(members["month"].min()), int(members["month"].max())
+    idx = pd.RangeIndex(first + 1, last + 1, name="month")
+    t = trades.groupby("month")["abs_dw"].sum().reindex(idx, fill_value=0.0)
+    return t.rename("turnover").reset_index()
 
 
 def mean_turnover(members: pd.DataFrame) -> float:
-    """Mean monthly two-sided turnover (fraction of the long-short book per month)."""
-    return float(two_sided_turnover(members)["turnover"].mean())
+    """Mean monthly two-sided turnover (fraction of one leg per month)."""
+    t = two_sided_turnover(members)["turnover"]
+    if t.empty:
+        raise CostInputError("fewer than two months of membership")
+    return float(np.mean(t))
+
+
+__all__ = ["LONG", "SHORT", "mean_turnover", "signed_weights", "trade_list", "two_sided_turnover"]

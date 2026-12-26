@@ -21,6 +21,7 @@ from csa.costs import (
     UnsupportedRuleError,
     build_membership,
     mean_turnover,
+    monthly_costs,
     published_counts,
     read_signal_panel,
     rules_from_signal_doc,
@@ -253,6 +254,84 @@ def run_all(raw: Path, out: Path) -> None:
     summarise(v).to_csv(out / "turnover_validation_summary.csv", index=False)
 
 
+LAST_RUNNING_MONTH = 2025 * 12 + 12 - 1  # December 2025, the end of the holdout
+
+
+def _spread_panel(raw: Path) -> pd.DataFrame:
+    """BidAskSpread for every stock-month through 2025-12, as (permno, month, value)."""
+    sp = pq.read_table(raw / "Predictors.parquet", columns=["permno", "yyyymm", "BidAskSpread"])
+    df = sp.to_pandas()
+    e = df["yyyymm"].astype("int64")
+    return pd.DataFrame(
+        {
+            "permno": df["permno"].astype("int64"),
+            "month": (e // 100) * 12 + e % 100 - 1,
+            "value": df["BidAskSpread"],
+        }
+    )
+
+
+def run_costs(raw: Path, out: Path, interim: Path) -> None:
+    """Monthly cost series for every rebuilt signal. Signals and spreads only, no returns.
+
+    Pre-2024 months go to costs_monthly.parquet, 2024-2025 to costs_monthly_holdout.parquet,
+    so the pre-2024 analysis cannot read holdout months by accident.
+    """
+    val = pd.read_csv(out / "turnover_validation.csv")
+    val = val.loc[val["status"].isin(["pass", "fail"])].set_index("signalname")
+    fam = pd.read_csv(out / "family.csv").set_index("signalname")
+    doc = pd.read_csv(raw / "SignalDoc.csv").set_index("Acronym")
+    spread = _spread_panel(raw)
+    frames = []
+    for name, vrow in val.iterrows():
+        drow = doc.loc[name].copy()
+        drow["Acronym"] = name
+        rules = rules_from_signal_doc(drow, signal_lag=DEFAULT_LAG, ties=DEFAULT_TIES)
+        panel = read_signal_panel(raw / "Predictors.parquet", name)
+        members = build_membership(panel, rules)
+        members = members.loc[members["month"] <= LAST_RUNNING_MONTH]
+        c = monthly_costs(members, spread)
+        c.insert(0, "signalname", name)
+        c["status"] = vrow["status"]
+        c["month"] = _periods(c["month"]).to_timestamp(how="end").normalize()
+        frames.append(c)
+        log.info("%s %s rows=%d", name, vrow["status"], len(c))
+    allc = pd.concat(frames, ignore_index=True)
+    cut = pd.Timestamp("2024-01-01")
+    interim.mkdir(parents=True, exist_ok=True)
+    allc.loc[allc["month"] < cut].to_parquet(interim / "costs_monthly.parquet", index=False)
+    allc.loc[allc["month"] >= cut].to_parquet(
+        interim / "costs_monthly_holdout.parquet", index=False
+    )
+    pre = allc.loc[allc["month"] < cut]
+    costs_summary(pre, fam).to_csv(out / "costs_summary.csv", index=False)
+
+
+def costs_summary(pre: pd.DataFrame, fam: pd.DataFrame) -> pd.DataFrame:
+    """Mean monthly cost in bps, in-sample and post-publication, pre-2024 months only."""
+    rows = []
+    for name, g in pre.groupby("signalname"):
+        f = fam.loc[name]
+        sample_end, pub = windows_from_years(int(f["sample_end_year"]), int(f["year"]))
+        per = g["month"].dt.to_period("M")
+        masks = {
+            "in_sample": per <= sample_end.to_period("M"),
+            "post_pub": per > pub.to_period("M"),
+        }
+        row = {"signalname": name, "status": g["status"].iloc[0]}
+        for k, m in masks.items():
+            s = g.loc[m]
+            row[f"mean_cost_bps_{k}"] = 1e4 * float(s["cost"].mean()) if len(s) else float("nan")
+            row[f"mean_turnover_{k}"] = float(s["turnover"].mean()) if len(s) else float("nan")
+            row[f"n_months_{k}"] = len(s)
+            row[f"n_cost_nan_{k}"] = int(s["cost"].isna().sum())
+            row[f"mean_filled_share_{k}"] = (
+                float(s["filled_share"].mean()) if len(s) else float("nan")
+            )
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def summarise(v: pd.DataFrame) -> pd.DataFrame:
     """Counts by status, then pass rates by Cat.Data and Portfolio Period."""
     rows = []
@@ -281,12 +360,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     grp = ap.add_mutually_exclusive_group(required=True)
     grp.add_argument("--pilot", action="store_true", help="8 pilot signals, all variants")
+    grp.add_argument("--costs", action="store_true", help="monthly cost series, 60 rebuilt")
     grp.add_argument("--all", action="store_true", help="every net candidate, registered rule")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     raw, out = REPO_ROOT / "data" / "raw", REPO_ROOT / "results"
     if args.pilot:
         run_pilot(raw, out)
+    elif args.costs:
+        run_costs(raw, out, REPO_ROOT / "data" / "interim")
     else:
         run_all(raw, out)
 

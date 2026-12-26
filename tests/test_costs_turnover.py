@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from csa.costs import CostInputError, mean_turnover, two_sided_turnover
+from csa.costs import CostInputError, mean_turnover, trade_list, two_sided_turnover
 
 
 def members(spec: dict[int, tuple[list[int], list[int]]]) -> pd.DataFrame:
@@ -49,10 +49,32 @@ def test_annual_rebalance_zero_between_rebalances():
     assert mean_turnover(members(spec)) == pytest.approx(4.0 / 23)
 
 
-def test_gap_in_months_rejected():
+def test_gap_month_liquidates_then_reenters():
+    # months 0 and 2 have books, month 1 is empty: sell everything in 1 (2), buy in 2 (2)
     m = members({0: ([1], [2]), 2: ([1], [2])})
-    with pytest.raises(CostInputError):
-        two_sided_turnover(m)
+    t = two_sided_turnover(m).set_index("month")["turnover"]
+    assert t.loc[1] == pytest.approx(2.0)
+    assert t.loc[2] == pytest.approx(2.0)
+
+
+def test_long_gap_trades_nothing_in_the_middle():
+    m = members({0: ([1, 2], [3, 4]), 3: ([1, 2], [3, 4])})
+    t = two_sided_turnover(m).set_index("month")["turnover"]
+    assert t.to_dict() == {1: pytest.approx(2.0), 2: 0.0, 3: pytest.approx(2.0)}
+
+
+def test_one_leg_empty_for_a_month():
+    m = members({0: ([1], [2]), 1: ([1], []), 2: ([1], [2])})
+    t = two_sided_turnover(m).set_index("month")["turnover"]
+    assert t.loc[1] == pytest.approx(1.0)  # short leg sold
+    assert t.loc[2] == pytest.approx(1.0)  # short leg bought back
+
+
+def test_stock_moving_between_legs_trades_both_sides():
+    m = members({0: ([1, 2], [3, 4]), 1: ([3, 4], [1, 2])})
+    tl = trade_list(m)
+    assert tl["abs_dw"].sum() == pytest.approx(4.0)
+    assert (tl["abs_dw"] == 1.0).all()
 
 
 def test_empty_rejected():
