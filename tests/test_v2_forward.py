@@ -1,6 +1,7 @@
 """F1 look runner, pool membership and the descriptive net report on synthetic months."""
 
 import math
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -274,3 +275,62 @@ def test_net_report_rejects_nan_and_zero_turnover(rng: np.random.Generator) -> N
         net_descriptive(bad, t * 0.001, t)
     with pytest.raises(StatsInputError):
         net_descriptive(g, t * 0.001, t * 0.0)
+
+
+def test_blocks_positive_counts_consecutive_blocks() -> None:
+    from csa.v2.forward import blocks_positive
+
+    x = np.concatenate([np.full(12, 0.01), np.full(12, -0.01), np.full(12, 0.002)])
+    assert blocks_positive(x, 12) == (2, 3)
+    assert blocks_positive(np.zeros(12), 12) == (0, 1)  # a zero mean is not positive
+    assert blocks_positive(pd.Series(np.full(24, 0.1)), 12) == (2, 2)
+    for bad in (np.ones(13), np.array([]), np.array([np.nan] * 12)):
+        with pytest.raises(StatsInputError):
+            blocks_positive(bad, 12)
+    with pytest.raises(StatsInputError):
+        blocks_positive(np.ones(12), 0)
+
+
+def test_mirrored_test_matches_a_direct_bootstrap_on_the_negated_series(
+    rng: np.random.Generator,
+) -> None:
+    m = months(12, 0.02, rng)
+    res = run_look(m, 0, cutoffs(), lower_max_counts=(500, 15, 15))
+    direct = pooled_mean_bootstrap(
+        -pool_series(m).to_numpy(),
+        block_length=3,
+        n_boot=N_BOOT,
+        rng=20261225,
+        alternative="greater",
+        studentise="hac",
+    )
+    assert res.mirrored_count == round(direct.p_value * (N_BOOT + 1))
+    assert res.mirrored_max_count == 500
+    assert res.mirrored_rejects == (res.mirrored_count <= 500)
+    # A series with a clearly positive mean never rejects in the mirrored direction.
+    strict = run_look(m, 0, cutoffs(), lower_max_counts=(1, 15, 15))
+    assert strict.mirrored_rejects is False
+    assert 0 <= res.n_blocks_positive <= res.n_blocks == 1
+    plain = run_look(m, 0, cutoffs())
+    assert plain.mirrored_count is None and plain.mirrored_rejects is None
+    with pytest.raises(StatsInputError):
+        run_look(m, 0, cutoffs(), lower_max_counts=(1, 2))
+
+
+def test_load_lower_max_counts(tmp_path: Path) -> None:
+    from csa.v2.forward import load_lower_max_counts
+
+    path = tmp_path / "low.csv"
+    pd.DataFrame(
+        {
+            "pool": ["narrow"] * 3 + ["wide"] * 3,
+            "look_months": [12, 24, 36] * 2,
+            "max_count": [17, 73, 92, 3, 4, 5],
+        }
+    ).to_csv(path, index=False)
+    assert load_lower_max_counts(path, "narrow", (12, 24, 36)) == (17, 73, 92)
+    assert load_lower_max_counts(path, "wide", (12, 24, 36)) == (3, 4, 5)
+    with pytest.raises(StatsInputError):
+        load_lower_max_counts(path, "other", (12, 24, 36))
+    with pytest.raises(StatsInputError):
+        load_lower_max_counts(path.with_name("none.csv"), "narrow", (12,))

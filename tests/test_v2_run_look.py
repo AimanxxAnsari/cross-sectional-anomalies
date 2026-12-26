@@ -462,3 +462,92 @@ def test_narrow_run_is_unchanged_with_a_separate_wide_pool_present(tmp_path: Pat
     row = pd.read_csv(tmp_path / "o" / "v2_look1.csv").iloc[0]
     assert row["n_months"] == 12
     assert row["members"] == ";".join(SIGNALS)
+
+
+def _membership_args(tmp_path: Path, sup: dict[str, Path], rel: Path) -> list[str]:
+    return [
+        "--repo-root",
+        str(tmp_path),
+        "membership",
+        "--release",
+        str(rel),
+        "--pool",
+        str(sup["pool"]),
+        "--narrow-pool",
+        str(sup["pool"]),
+    ]
+
+
+def _run_args(tmp_path: Path, sup: dict[str, Path], rel: Path, cuts: Path) -> list[str]:
+    return [
+        "--repo-root",
+        str(tmp_path),
+        "run",
+        "--release",
+        str(rel),
+        "--look",
+        "1",
+        "--cutoffs",
+        str(cuts),
+        "--pool",
+        str(sup["pool"]),
+        "--narrow-pool",
+        str(sup["pool"]),
+        "--reason",
+        "test look",
+        "--out-dir",
+        str(tmp_path / "out"),
+    ]
+
+
+def test_membership_record_and_run_checks(tmp_path: Path) -> None:
+    mod = load_script()
+    rel = tmp_path / "rel.csv"
+    make_release(rel, drop_b=True)
+    sup = make_support(tmp_path)
+    rec = tmp_path / "rec.csv"
+    assert mod.main([*_membership_args(tmp_path, sup, rel), "--membership-out", str(rec)]) == 0
+    row = pd.read_csv(rec, dtype=str, keep_default_na=False).iloc[0]
+    assert len(row["release_sha256"]) == 64
+    assert row["release_last_month"] == "2026-12"
+    assert row["kept"] == "A;ShortInterest;VolumeTrend"
+    assert row["dropped"] == "B:ended before 2026-01"
+    assert row["narrow_trigger"] == "1"
+    assert not (tmp_path / "logs").exists()
+    cuts = tmp_path / "cuts.json"
+    members = "A,ShortInterest,VolumeTrend"
+    cal = ["--repo-root", str(tmp_path), "calibrate", "--noise-panel", str(sup["noise"])]
+    assert mod.main([*cal, "--members", members, "--out", str(cuts), *CAL]) == 0
+    base = _run_args(tmp_path, sup, rel, cuts)
+    # A record that disagrees with the pool refuses before any log.
+    bad = tmp_path / "bad.csv"
+    pd.DataFrame([{**row.to_dict(), "kept": "A;B"}]).to_csv(bad, index=False)
+    assert mod.main([*base, "--drop", "B", "--membership", str(bad)]) == 2
+    assert not (tmp_path / "logs").exists()
+    # A previous record that dropped B needs B in --drop.
+    assert mod.main([*base, "--previous-membership", str(rec)]) == 2
+    assert not (tmp_path / "logs").exists()
+    ok = [*base, "--drop", "B", "--membership", str(rec), "--previous-membership", str(rec)]
+    assert mod.main(ok) == 0
+    out = pd.read_csv(tmp_path / "out" / "v2_look1.csv").iloc[0]
+    assert out["mirrored_max_count"] == 17  # narrow, look 1, from the committed lower file
+    assert out["mirrored_count"] >= 1
+    assert out["n_blocks"] == 1
+
+
+def test_calibrate_lower_tail_writes_a_json_that_run_can_use(tmp_path: Path) -> None:
+    mod = load_script()
+    rel = tmp_path / "rel.csv"
+    make_release(rel)
+    sup = make_support(tmp_path)
+    cal = ["--repo-root", str(tmp_path), "calibrate", "--noise-panel", str(sup["noise"])]
+    members = ",".join(SIGNALS)
+    up, low = tmp_path / "up.json", tmp_path / "low.json"
+    assert mod.main([*cal, "--members", members, "--out", str(up), *CAL]) == 0
+    assert mod.main([*cal, "--members", members, "--out", str(low), "--tail", "lower", *CAL]) == 0
+    got = json.loads(low.read_text())["cutoffs"]["max_count"]
+    assert len(got) == 3
+    base = _run_args(tmp_path, sup, rel, up)
+    assert mod.main([*base, "--cutoffs-lower", str(low)]) == 0
+    out = pd.read_csv(tmp_path / "out" / "v2_look1.csv").iloc[0]
+    assert out["mirrored_max_count"] == got[0]

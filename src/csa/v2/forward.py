@@ -77,6 +77,33 @@ class LookResult:
     n_boot: int
     block_length: int
     seed: int
+    n_blocks_positive: int
+    n_blocks: int
+    mirrored_count: int | None = None
+    mirrored_max_count: int | None = None
+    mirrored_rejects: bool | None = None
+
+
+def blocks_positive(
+    series: Sequence[float] | np.ndarray | pd.Series, n: int = 12
+) -> tuple[int, int]:
+    """Consecutive blocks of n months with a positive mean, and the number of blocks.
+
+    Input: a monthly series (decimals) in date order, whose length is a multiple of n. The
+    series is cut in order into blocks of n months. Output: (blocks with mean above zero, block
+    count). A block whose mean is exactly zero is not positive. This is the count that
+    PREREGISTRATION_v2.md section 7 uses. Raises StatsInputError if n < 1, the series is empty,
+    has a non-finite value, or its length is not a multiple of n.
+    """
+    x = np.asarray(series, dtype=float)
+    if n < 1:
+        raise StatsInputError(f"block size must be at least 1, got {n}")
+    if x.ndim != 1 or x.size == 0 or not np.isfinite(x).all():
+        raise StatsInputError("the series must be a non-empty, finite 1-D sequence")
+    if x.size % n:
+        raise StatsInputError(f"series length {x.size} is not a multiple of the block size {n}")
+    means = x.reshape(-1, n).mean(axis=1)
+    return int((means > 0.0).sum()), int(means.size)
 
 
 def pool_series(months: pd.DataFrame, members: Sequence[str] | None = None) -> pd.Series:
@@ -111,6 +138,7 @@ def run_look(
     cutoffs: CalibratedCutoffs,
     *,
     members: Sequence[str] | None = None,
+    lower_max_counts: Sequence[int] | None = None,
 ) -> LookResult:
     """Run one F1 look on the balanced forward months of a pool.
 
@@ -118,6 +146,10 @@ def run_look(
     (decimals, month-end index, from load_forward_months); look_index 0, 1 or 2; the calibrated
     cutoffs of THIS pool; members, the pool signals (default all columns). The bootstrap uses the
     cutoffs' n_boot and block_length, alternative "greater", studentise "hac" and seed 20261225.
+    lower_max_counts: the mirrored test's max count at each look (section 7), for this pool. If
+    given, the same procedure is run on the NEGATED pool series and the result is stored in the
+    mirrored_* fields, with reject iff its count <= lower_max_counts[look_index]. No strong or
+    directional label is computed here.
     Output: a LookResult. Raises StatsInputError if the month count does not equal the look's.
     """
     if not 0 <= look_index < len(cutoffs.looks):
@@ -141,6 +173,8 @@ def run_look(
     sd = float(series.std(ddof=1))
     sharpe = float(series.mean()) / sd * math.sqrt(PERIODS)
     idx = pd.DatetimeIndex(series.index).to_period("M")
+    pos, n_blocks = blocks_positive(series, PERIODS)
+    mirror = _mirrored(series, cutoffs, look_index, lower_max_counts)
     return LookResult(
         look=look_index + 1,
         look_index=look_index,
@@ -158,7 +192,59 @@ def run_look(
         n_boot=cutoffs.n_boot,
         block_length=cutoffs.block_length,
         seed=BOOT_SEED,
+        n_blocks_positive=pos,
+        n_blocks=n_blocks,
+        mirrored_count=mirror[0],
+        mirrored_max_count=mirror[1],
+        mirrored_rejects=mirror[2],
     )
+
+
+def _mirrored(
+    series: pd.Series,
+    cutoffs: CalibratedCutoffs,
+    look_index: int,
+    lower_max_counts: Sequence[int] | None,
+) -> tuple[int | None, int | None, bool | None]:
+    """Section 4.2 on the negated series: (count, max count, rejects), or Nones if not asked."""
+    if lower_max_counts is None:
+        return None, None, None
+    if len(lower_max_counts) != len(cutoffs.looks):
+        raise StatsInputError(
+            f"need {len(cutoffs.looks)} lower max counts, got {len(lower_max_counts)}"
+        )
+    boot = pooled_mean_bootstrap(
+        -series.to_numpy(),
+        block_length=cutoffs.block_length,
+        n_boot=cutoffs.n_boot,
+        rng=BOOT_SEED,
+        alternative="greater",
+        studentise="hac",
+    )
+    count = _integral_count(boot.p_value, cutoffs.n_boot)
+    limit = int(lower_max_counts[look_index])
+    return count, limit, count <= limit
+
+
+def load_lower_max_counts(path: Path, pool: str, looks: Sequence[int]) -> tuple[int, ...]:
+    """Mirrored max counts of one pool from a CSV like results/power_v2_cutoffs_lower.csv.
+
+    Needs columns pool, look_months and max_count. Output: max_count at each of ``looks`` for
+    the rows whose pool equals ``pool`` ("narrow" or "wide"). Raises StatsInputError if the file
+    cannot be read, or a look is missing or listed twice.
+    """
+    try:
+        table = pd.read_csv(path)
+        sub = table.loc[table["pool"] == pool]
+        out = []
+        for m in looks:
+            rows = sub.loc[sub["look_months"] == m, "max_count"]
+            if len(rows) != 1:
+                raise StatsInputError(f"{path}: {len(rows)} rows for pool {pool} look {m}")
+            out.append(int(rows.iloc[0]))
+    except (OSError, ValueError, KeyError) as exc:
+        raise StatsInputError(f"cannot read lower cutoffs file {path}: {exc}") from exc
+    return tuple(out)
 
 
 def _months_between(later: pd.Period, earlier: pd.Period) -> int:

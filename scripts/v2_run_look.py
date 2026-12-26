@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import hashlib
 import logging
 import sys
 from pathlib import Path
@@ -39,6 +40,7 @@ from csa.v2.eb_check import forward_sharpes, score_predictions
 from csa.v2.forward import (
     cutoffs_for_membership,
     load_cutoffs,
+    load_lower_max_counts,
     net_descriptive,
     pool_exits,
     run_look,
@@ -53,6 +55,7 @@ from csa.v2.forward_data import (
     read_forward_extent,
     release_last_month,
 )
+from csa.v2.lower_tail import calibrate_lower_series
 from csa.v2.revision import revision_table
 
 log = logging.getLogger("v2_run_look")
@@ -135,9 +138,71 @@ def wide_runnable(fix: PoolFix, look: int) -> tuple[bool, str]:
     return True, ""
 
 
+def sha256_file(path: Path) -> str:
+    """Hex sha256 of a file, read in chunks."""
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def membership_row(args: argparse.Namespace, fix: PoolFix) -> dict[str, str]:
+    """One-row membership record: release hash and last month, kept, dropped, narrow trigger."""
+    return {
+        "pool": "narrow" if fix.is_narrow else "wide",
+        "release_sha256": sha256_file(args.release),
+        "release_last_month": str(release_last_month(args.release)),
+        "kept": ";".join(fix.kept),
+        "dropped": ";".join(f"{k}:{v}" for k, v in fix.dropped.items()),
+        "dropped_names": ";".join(fix.dropped),
+        "narrow_trigger": "" if fix.trigger is None else str(fix.trigger),
+        "looks_run": str(args.looks_run),
+    }
+
+
+def read_membership(path: Path) -> dict[str, str]:
+    """Read a membership record written by `membership --membership-out` (all values text)."""
+    try:
+        frame = pd.read_csv(path, dtype=str, keep_default_na=False)
+        if len(frame) != 1:
+            raise ValueError(f"expected one row, got {len(frame)}")
+        return {str(k): str(v) for k, v in frame.iloc[0].items()}
+    except (OSError, ValueError) as exc:
+        raise StatsInputError(f"cannot read membership file {path}: {exc}") from exc
+
+
+def check_membership(args: argparse.Namespace, fix: PoolFix) -> None:
+    """Refuse if the pool or trigger differs from the committed record, or a past drop is missing.
+
+    Runs before any forward month is opened or logged. Compares the kept list (as a set) and the
+    narrow trigger with ``--membership``, and requires every signal dropped in a
+    ``--previous-membership`` file to be in ``--drop``.
+    """
+    if args.membership is not None:
+        rec = read_membership(args.membership)
+        want_kept = {t for t in rec.get("kept", "").split(";") if t}
+        trig = "" if fix.trigger is None else str(fix.trigger)
+        if want_kept != set(fix.kept) or rec.get("narrow_trigger") != trig:
+            raise StatsInputError(
+                f"membership file {args.membership} does not match this run: file kept "
+                f"{sorted(want_kept)} trigger {rec.get('narrow_trigger')!r}, now kept "
+                f"{sorted(fix.kept)} trigger {trig!r}"
+            )
+    given = set(split(args.drop))
+    for prev in args.previous_membership:
+        gone = {t for t in read_membership(prev).get("dropped_names", "").split(";") if t}
+        missing = sorted(gone - given)
+        if missing:
+            raise StatsInputError(f"{prev} lists dropped signals that are not in --drop: {missing}")
+
+
 def cmd_membership(args: argparse.Namespace) -> int:
     """Print the pool exits and the look this release triggers. Dates only, logs nothing."""
     fix = fix_pool(args)
+    if args.membership_out is not None:
+        args.membership_out.parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame([membership_row(args, fix)]).to_csv(args.membership_out, index=False)
     print("kept:", ",".join(fix.kept))
     print("dropped:", ", ".join(f"{k} ({v})" for k, v in fix.dropped.items()) or "none")
     if fix.trigger is None:
@@ -153,7 +218,11 @@ def cmd_membership(args: argparse.Namespace) -> int:
 
 
 def cmd_calibrate(args: argparse.Namespace) -> int:
-    """Calibrate cutoffs for a pool from a v1 noise panel CSV (index column date)."""
+    """Calibrate cutoffs for a pool from a v1 noise panel CSV (index column date).
+
+    --tail upper (default) is the registered F1 rule. --tail lower calibrates the mirrored test
+    on negated null paths (csa.v2.lower_tail), for a pool that shrank.
+    """
     panel = pd.read_csv(args.noise_panel, index_col=0, parse_dates=True)
     members = split(args.members)
     settings: dict[str, Any] = {}
@@ -161,6 +230,8 @@ def cmd_calibrate(args: argparse.Namespace) -> int:
         settings["n_paths"] = args.n_paths
     if args.n_boot is not None:
         settings["n_boot"] = args.n_boot
+    if args.tail == "lower":
+        settings["calibrate"] = calibrate_lower_series
     cut = cutoffs_for_membership(panel, members, **settings)
     save_cutoffs(args.out, cut, members)
     print("max_count", cut.max_count, "achieved", cut.achieved_marginal)
@@ -203,6 +274,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         )
     out_dir = args.out_dir
     tag = "" if fix.is_narrow else "_wide"
+    check_membership(args, fix)
     ok, why = wide_runnable(fix, args.look)
     if not ok:
         # Section 4.3: no balanced months for this pool, so it is "not run". Nothing is opened.
@@ -217,11 +289,12 @@ def cmd_run(args: argparse.Namespace) -> int:
             f"cutoffs were calibrated for {sorted(cut_members)} but the pool for this look is "
             f"{sorted(kept)} (dropped {sorted(dropped)}); recalibrate and commit first"
         )
+    lower = lower_max_counts(args, fix.is_narrow, kept)
     cfg = DataConfig(repo_root=args.repo_root)
     months = load_forward_months(
         args.release, signals=list(kept), n_months=n, reason=args.reason, data_config=cfg
     )
-    res = run_look(months, args.look - 1, cutoffs, members=kept)
+    res = run_look(months, args.look - 1, cutoffs, members=kept, lower_max_counts=lower)
     out_dir.mkdir(parents=True, exist_ok=True)
     row = dataclasses.asdict(res)
     row["members"] = ";".join(res.members)
@@ -230,6 +303,11 @@ def cmd_run(args: argparse.Namespace) -> int:
     print(
         f"F1 look {args.look}: mean {res.mean_bps:.1f} bps, count {res.count}, "
         f"max_count {res.max_count}, reject {res.reject}"
+    )
+    print(
+        f"mirrored: count {res.mirrored_count}, max_count {res.mirrored_max_count}, "
+        f"rejects {res.mirrored_rejects}; positive 12-month blocks "
+        f"{res.n_blocks_positive} of {res.n_blocks}"
     )
     if args.eb_posteriors is not None:
         pred = pd.read_csv(args.eb_posteriors)
@@ -240,6 +318,22 @@ def cmd_run(args: argparse.Namespace) -> int:
     if args.costs_csv is not None:
         write_net(months, read_costs(args.costs_csv), out_dir / f"v2_look{args.look}{tag}_net.csv")
     return 0
+
+
+def lower_max_counts(args: argparse.Namespace, is_narrow: bool, kept: list[str]) -> tuple[int, ...]:
+    """Mirrored max counts for this pool from --cutoffs-lower (CSV by pool, or calibrate JSON).
+
+    A .json file is the output of `calibrate --tail lower` and must match the kept members.
+    """
+    path: Path = args.cutoffs_lower
+    if path.suffix == ".json":
+        cut, members = load_cutoffs(path)
+        if set(members) != set(kept):
+            raise StatsInputError(
+                f"lower cutoffs were calibrated for {sorted(members)}, the pool is {sorted(kept)}"
+            )
+        return cut.max_count
+    return load_lower_max_counts(path, "narrow" if is_narrow else "wide", LOOK_MONTHS)
 
 
 def write_net(months: pd.DataFrame, costs: pd.DataFrame, path: Path) -> None:
@@ -283,8 +377,18 @@ def build_parser() -> argparse.ArgumentParser:
             help="comma list of signals the revision check marked definition changed",
         )
         p.add_argument("--looks-run", type=int, choices=(0, 1, 2, 3), default=0)
+        if name == "membership":
+            p.add_argument("--membership-out", type=Path, default=None)
         if name == "run":
             p.add_argument("--cutoffs", type=Path, required=True)
+            p.add_argument(
+                "--cutoffs-lower",
+                type=Path,
+                default=RESULTS / "power_v2_cutoffs_lower.csv",
+                help="mirrored test max counts: CSV by pool, or JSON from calibrate --tail lower",
+            )
+            p.add_argument("--membership", type=Path, default=None)
+            p.add_argument("--previous-membership", type=Path, action="append", default=[])
             p.add_argument("--reason", required=True)
             p.add_argument("--out-dir", type=Path, default=RESULTS)
             p.add_argument("--eb-posteriors", type=Path, default=None)
@@ -293,6 +397,7 @@ def build_parser() -> argparse.ArgumentParser:
     cal.add_argument("--noise-panel", type=Path, required=True)
     cal.add_argument("--members", required=True)
     cal.add_argument("--out", type=Path, required=True)
+    cal.add_argument("--tail", choices=("upper", "lower"), default="upper")
     cal.add_argument("--n-paths", type=int, default=None)
     cal.add_argument("--n-boot", type=int, default=None)
     rev = sub.add_parser("revision")
