@@ -60,7 +60,7 @@ from csa.stats._checks import (
     check_unit_interval,
     make_rng,
 )
-from csa.stats.newey_west import default_lags
+from csa.stats.newey_west import default_lags, newey_west_matrix
 
 BlockMethod = Literal["stationary", "moving"]
 Studentisation = Literal["iid", "hac"]
@@ -306,8 +306,10 @@ def romano_wolf(
 class PooledMeanBootstrap:
     """Block-bootstrap test of one mean. mean and the CI are per period (decimals).
 
-    t_stat is mean / (sd / sqrt(n)) (iid studentiser). p_value is for the stated alternative.
-    The CI is a percentile interval from the resampled means at level ci_level.
+    t_stat is mean / se, with se the iid standard error sd / sqrt(n) or the Newey-West one,
+    as recorded in studentisation. p_value is for the stated alternative. The CI is a
+    percentile interval from the resampled means at level ci_level. hac_lags is the Bartlett
+    lag count when studentisation is "hac", else None.
     """
 
     mean: float
@@ -321,6 +323,20 @@ class PooledMeanBootstrap:
     n_boot: int
     block_length: int
     method: str
+    studentisation: str = "iid"
+    hac_lags: int | None = None
+
+
+def _hac_t_rows(rows: FloatArray) -> FloatArray:
+    """t-statistics of the mean of each row of a (B, n) array, Newey-West standard error.
+
+    Uses the rule floor(4 (n / 100) ^ (2 / 9)) capped at n - 1 (2 lags at 12 and 24 months, 3 at
+    36), the same code as csa.stats.newey_west_matrix. The deviations are taken from each row's
+    own mean, so a re-centred series gives a t-statistic that does not depend on its location.
+    """
+    means, ses, _ = newey_west_matrix(rows.T)
+    out: FloatArray = means / ses
+    return out
 
 
 def pooled_mean_bootstrap(
@@ -331,6 +347,7 @@ def pooled_mean_bootstrap(
     alternative: Alternative = "greater",
     ci_level: float = 0.95,
     block_method: BlockMethod = "stationary",
+    studentise: Studentisation = "iid",
 ) -> PooledMeanBootstrap:
     """Block-bootstrap test of H0: mean = 0 for a single return series (for a pooled portfolio).
 
@@ -339,8 +356,12 @@ def pooled_mean_bootstrap(
     ceil(n^(1/3))); n_boot replications; rng a Generator or integer seed; alternative "greater"
     (default, mean > 0), "less" or "two-sided"; ci_level in (0, 1) for the percentile CI.
     The null distribution comes from the series re-centred to mean zero, studentised by the
-    iid standard error in the data and in each replication. p = (1 + count) / (B + 1).
+    standard error in the data and in each replication: studentise "iid" (default, sd / sqrt(n))
+    or "hac" (Newey-West, Bartlett kernel, default lag rule, see _hac_t_rows). p = (1 + count) /
+    (B + 1).
     """
+    if studentise not in ("iid", "hac"):
+        raise StatsInputError(f"studentise must be 'iid' or 'hac', got {studentise!r}")
     x = as_vector(returns_1d, "returns_1d", MIN_OBS_POOLED)
     level = check_unit_interval(ci_level, "ci_level")
     check_test_options(alternative, "normal")
@@ -351,12 +372,18 @@ def pooled_mean_bootstrap(
     sd = float(x.std(ddof=1))
     if sd <= 0.0:
         raise StatsInputError("returns have zero variance, the t-statistic is undefined")
-    t_obs = mean / (sd / math.sqrt(n))
     centred = (x - mean)[idx]
-    sd_b = centred.std(axis=1, ddof=1)
-    if np.any(sd_b <= 0.0):
-        raise StatsInputError("a bootstrap replication had zero variance")
-    t_boot = centred.mean(axis=1) / (sd_b / math.sqrt(n))
+    if studentise == "hac":
+        t_obs = float(_hac_t_rows(x[None, :])[0])
+        t_boot = _hac_t_rows(centred)
+        lags: int | None = min(default_lags(n), n - 1)
+    else:
+        t_obs = mean / (sd / math.sqrt(n))
+        sd_b = centred.std(axis=1, ddof=1)
+        if np.any(sd_b <= 0.0):
+            raise StatsInputError("a bootstrap replication had zero variance")
+        t_boot = centred.mean(axis=1) / (sd_b / math.sqrt(n))
+        lags = None
     score_obs = _score(np.array(t_obs), alternative)
     count = int((_score(t_boot, alternative) >= score_obs).sum())
     means_boot = x[idx].mean(axis=1)
@@ -373,4 +400,6 @@ def pooled_mean_bootstrap(
         n_boot=n_boot,
         block_length=length,
         method=block_method,
+        studentisation=studentise,
+        hac_lags=lags,
     )

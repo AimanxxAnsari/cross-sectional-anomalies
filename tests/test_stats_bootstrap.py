@@ -7,6 +7,7 @@ from csa.errors import StatsInputError
 from csa.stats import (
     block_bootstrap_indices,
     default_block_length,
+    newey_west_mean,
     pooled_mean_bootstrap,
     romano_wolf,
 )
@@ -303,3 +304,68 @@ def test_romano_wolf_unbalanced_familywise_error_near_nominal(studentisation: st
     rate = hits / sims
     # Short staggered samples run a little liberal, as in the balanced case.
     assert rate <= 0.05 + 3 * np.sqrt(0.05 * 0.95 / sims) + 0.03, rate
+
+
+# ---- HAC studentisation of the pooled bootstrap -------------------------------------------
+
+
+def test_pooled_iid_is_unchanged_by_the_hac_option() -> None:
+    # Values recorded from the code before the studentise option existed (seed 7 data, seed 11).
+    x = np.random.default_rng(7).standard_normal(36) * 0.01 + 0.002
+    res = pooled_mean_bootstrap(x, block_length=3, n_boot=999, rng=11)
+    assert res.t_stat == -1.7528834904017683
+    assert res.p_value == 0.955
+    assert res.studentisation == "iid" and res.hac_lags is None
+    explicit = pooled_mean_bootstrap(x, block_length=3, n_boot=999, rng=11, studentise="iid")
+    assert explicit == res
+
+
+def test_pooled_hac_t_matches_newey_west_and_records_lags() -> None:
+    x = np.random.default_rng(5).standard_normal(36) * 0.01 + 0.001
+    res = pooled_mean_bootstrap(x, block_length=3, n_boot=199, rng=1, studentise="hac")
+    nw = newey_west_mean(x, 12)
+    assert res.t_stat == pytest.approx(nw.t)
+    assert res.studentisation == "hac" and res.hac_lags == nw.lags == 3
+    # the lag rule at the three looks of the v2 forward test
+    for n, lags in ((12, 2), (24, 2), (36, 3)):
+        out = pooled_mean_bootstrap(x[:n] if n < 36 else x, n_boot=99, rng=1, studentise="hac")
+        assert out.hac_lags == lags
+
+
+def test_pooled_hac_p_value_close_to_iid_on_iid_data() -> None:
+    gen = np.random.default_rng(21)
+    gaps = []
+    for _ in range(25):
+        x = gen.standard_normal(120) * 0.01 + 0.0008
+        a = pooled_mean_bootstrap(x, n_boot=499, rng=3).p_value
+        b = pooled_mean_bootstrap(x, n_boot=499, rng=3, studentise="hac").p_value
+        gaps.append(abs(a - b))
+    assert float(np.mean(gaps)) < 0.05
+
+
+def test_pooled_hac_size_closer_to_nominal_than_iid_under_ar1() -> None:
+    gen = np.random.default_rng(99)
+    phi, n, reps = 0.3, 60, 400
+    reject = {"iid": 0, "hac": 0}
+    for _ in range(reps):
+        e = gen.standard_normal(n + 50)
+        x = np.empty_like(e)
+        x[0] = e[0]
+        for t in range(1, x.size):
+            x[t] = phi * x[t - 1] + e[t]
+        x = x[50:]
+        seed = int(gen.integers(1 << 30))
+        for kind in reject:
+            p = pooled_mean_bootstrap(x, block_length=3, n_boot=199, rng=seed, studentise=kind)  # type: ignore[arg-type]
+            reject[kind] += int(p.p_value < 0.05)
+    iid_gap = abs(reject["iid"] / reps - 0.05)
+    hac_gap = abs(reject["hac"] / reps - 0.05)
+    assert hac_gap < iid_gap
+
+
+def test_pooled_studentise_errors() -> None:
+    x = np.random.default_rng(0).standard_normal(30)
+    with pytest.raises(StatsInputError):
+        pooled_mean_bootstrap(x, studentise="robust")  # type: ignore[arg-type]
+    with pytest.raises(StatsInputError):
+        pooled_mean_bootstrap(np.ones(30), studentise="hac")
