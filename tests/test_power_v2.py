@@ -1,4 +1,4 @@
-"""scripts/power_v2.py on synthetic data: size of the cumulative rule, power, calibration."""
+"""scripts/power_v2.py on synthetic data: pools, calibrated cutoffs, power, calibration."""
 
 import importlib.util
 import math
@@ -14,6 +14,7 @@ from csa.errors import StatsInputError
 from csa.stats import pooled_mean_bootstrap
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+RESULTS = Path(__file__).resolve().parents[1] / "results"
 
 
 def _load() -> ModuleType:
@@ -28,32 +29,79 @@ def _load() -> ModuleType:
 
 
 pv2 = _load()
-N_PATHS = 600
 N_BOOT = 199
 
 
-def test_size_of_cumulative_rule_is_near_or_below_five_percent() -> None:
-    res = pv2.simulate_rule(0.0, 0.01, 0.0, N_PATHS, N_BOOT, seed=1)
-    # alpha spent is 0.05 in total, so the union bound is 0.05; allow 3 Monte Carlo errors
-    assert res["reject_any_look"] <= 0.05 + 3 * res["reject_any_look_se"] + 0.01
+def test_calibrated_cutoffs_give_nominal_size_on_iid_data() -> None:
+    cal = pv2.simulate_pvalues([0.0], 0.01, 0.0, 3000, 499, seed=1)[0]
+    cut = pv2.find_cutoffs(cal)
+    marginal = (cal < cut).mean(axis=0)
+    for rate, alpha in zip(marginal, pv2.ALPHAS, strict=True):
+        # p-values sit on a 1/500 grid, so ties can leave the rate a little under alpha
+        assert rate <= alpha + 1e-12 and rate > alpha - 0.007
+    fresh = pv2.simulate_pvalues([0.0], 0.01, 0.0, 3000, 499, seed=2)[0]
+    res = pv2.rejection_summary(pv2.reject_matrix(fresh, cut))
+    # union bound is 0.05; allow 3 Monte Carlo errors on the out-of-sample size
+    assert res["reject_any_look"] <= 0.05 + 3 * res["reject_any_look_se"]
+    for m, alpha in zip(pv2.LOOKS, pv2.ALPHAS, strict=True):
+        rate, se = res[f"reject_marginal_{m}m"], res[f"reject_marginal_{m}m_se"]
+        assert abs(rate - alpha) <= 3 * se + 0.006
+
+
+def test_find_cutoffs_known_answer() -> None:
+    p = np.tile(np.arange(1, 101) / 100.0, (3, 1)).T  # uniform grid, 100 paths
+    cut = pv2.find_cutoffs(p, (0.01, 0.02, 0.02))
+    assert cut == pytest.approx([0.02, 0.03, 0.03])
+    assert ((p < cut).mean(axis=0) == [0.01, 0.02, 0.02]).all()
+    with pytest.raises(StatsInputError):
+        pv2.find_cutoffs(p, (0.01, 0.02))
+
+
+def test_cutoff_standard_error_is_small_and_positive() -> None:
+    cal = pv2.simulate_pvalues([0.0], 0.01, 0.0, 1500, N_BOOT, seed=3)[0]
+    se = pv2.cutoff_se(cal, pv2.ALPHAS, n_rep=50)
+    assert (se >= 0).all() and (se < 0.05).all()
 
 
 def test_power_rises_with_sharpe() -> None:
+    sharpes = [0.0, 0.5, 1.0, 2.0]
+    p = pv2.simulate_pvalues(sharpes, 0.01, 0.0, 400, N_BOOT, seed=4)
+    cut = pv2.find_cutoffs(pv2.simulate_pvalues([0.0], 0.01, 0.0, 1500, N_BOOT, seed=5)[0])
     rates = [
-        pv2.simulate_rule(s, 0.01, 0.0, 300, N_BOOT, seed=2)["reject_any_look"]
-        for s in (0.0, 0.5, 1.0, 2.0)
+        pv2.rejection_summary(pv2.reject_matrix(p[s], cut))["reject_any_look"] for s in range(4)
     ]
     assert rates == sorted(rates)
     assert rates[-1] > 0.5 > rates[0]
 
 
-def test_bootstrap_matches_registered_function_when_long_enough() -> None:
-    x = np.random.default_rng(3).normal(0.001, 0.01, 36)
-    mine = pv2.bootstrap_p_greater(x, 499, np.random.default_rng(4))
-    ref = pooled_mean_bootstrap(
-        x, block_length=3, n_boot=499, rng=np.random.default_rng(4), alternative="greater"
-    ).p_value
-    assert mine == pytest.approx(ref)
+def test_shared_bootstrap_matches_registered_function() -> None:
+    # 12 months is the first look, 36 the last; the registered test must give the same p-value
+    for n in (12, 36):
+        x = np.random.default_rng(3).normal(0.001, 0.01, n)
+        sd, t_boot = pv2.bootstrap_null_t(x, 499, np.random.default_rng(4))
+        t_obs = x.mean() / (sd / math.sqrt(n))
+        mine = (1.0 + (t_boot >= t_obs).sum()) / 500.0
+        ref = pooled_mean_bootstrap(
+            x, block_length=3, n_boot=499, rng=np.random.default_rng(4), alternative="greater"
+        ).p_value
+        assert mine == pytest.approx(ref)
+
+
+def test_pvalues_equal_registered_function_on_a_simulated_path() -> None:
+    # shifting the mean after the draw must equal drawing the shifted path, same random stream
+    vol, phi, sharpe = 0.02, 0.2, 1.0
+    p = pv2.simulate_pvalues([sharpe], vol, phi, 1, 299, seed=7)[0, 0]
+    rng = np.random.default_rng(7)
+    noise = pv2.simulate_pool(rng, 36, vol, phi, 0.0)
+    shifted = noise + sharpe * vol / math.sqrt(12)
+    ref = []
+    for n in pv2.LOOKS:
+        ref.append(
+            pooled_mean_bootstrap(
+                shifted[:n], block_length=3, n_boot=299, rng=rng, alternative="greater"
+            ).p_value
+        )
+    assert p == pytest.approx(ref)
 
 
 def test_analytic_mde_known_answer() -> None:
@@ -68,15 +116,20 @@ def test_analytic_mde_known_answer() -> None:
 
 def test_calibrate_recovers_noise_and_ignores_the_mean() -> None:
     rng = np.random.default_rng(5)
-    wide = pd.DataFrame(
-        rng.normal(0.5, 0.04, (400, 3)),
-        columns=["a", "b", "c"],  # big mean, vol 0.04
-    )
-    per, corr, pool = pv2.calibrate(wide)
+    wide = pd.DataFrame(rng.normal(0.5, 0.04, (400, 3)), columns=["a", "b", "c"])
+    wide.index = pd.period_range("1990-01", periods=400, freq="M")
+    wide.iloc[:100, 2] = np.nan  # unbalanced: c starts late
+    per, corr, rows = pv2.calibrate(wide)
+    by = {r["kind"]: r for r in rows}
     assert per["monthly_vol"].to_numpy() == pytest.approx(0.04, rel=0.1)
-    assert corr.shape == (3, 3) and np.allclose(np.diag(corr), 1.0)
-    assert pool["monthly_vol"] == pytest.approx(0.04 / math.sqrt(3), rel=0.1)
-    assert abs(pool["lag1_autocorr"]) < 0.15
+    assert -1.0 < corr < 1.0
+    assert by["pool_balanced"]["n_months"] == 300
+    assert by["pool_available"]["n_months"] == 400
+    assert by["pool_balanced"]["monthly_vol"] == pytest.approx(0.04 / math.sqrt(3), rel=0.1)
+    assert abs(float(by["pool_balanced"]["lag1_autocorr"])) < 0.15
+    assert pv2.choose_rule(rows) == "pool_balanced"
+    short = [{**r, "n_months": 60.0} if r["kind"] == "pool_balanced" else r for r in rows]
+    assert pv2.choose_rule(short) == "pool_available"
 
 
 def test_simulated_pool_has_requested_volatility_and_autocorrelation() -> None:
@@ -90,10 +143,77 @@ def test_per_signal_sharpe_scales_by_diversification() -> None:
     assert out["per_signal_annual_sharpe"].iloc[0] == pytest.approx(0.25)
 
 
+def test_select_pool_rules_on_synthetic_inputs() -> None:
+    gross = pd.DataFrame(
+        {
+            "signalname": ["a", "b", "c", "d", "e"],
+            "mean": [0.01, 0.02, -0.01, 0.01, 0.01],
+            "reject_by": [True, False, True, True, False],
+            "reject_bh": [True, True, True, True, False],
+        }
+    )
+    extent = pd.DataFrame(
+        {
+            "signal": ["a", "b", "c", "d", "e"],
+            "last_month_pre_holdout": pd.to_datetime(["2023-12-31"] * 3 + ["2022-12-31"] * 2),
+            "n_holdout_months": [24, 24, 24, 0, 24],
+        }
+    )
+    wide = pv2.select_pool(gross, extent, "reject_bh")
+    assert wide["signalname"].tolist() == ["a", "b", "c", "d"] or wide["signalname"].tolist() == [
+        "a",
+        "b",
+        "d",
+    ]
+    assert "c" not in wide["signalname"].tolist()  # negative mean
+    assert wide.set_index("signalname")["included"].to_dict() == {"a": True, "b": True, "d": False}
+    assert wide.set_index("signalname")["in_by_pool"].to_dict() == {
+        "a": True,
+        "b": False,
+        "d": True,
+    }
+    narrow = pv2.select_pool(gross, extent, "reject_by")
+    assert narrow["signalname"].tolist() == ["a", "d"]
+    with pytest.raises(StatsInputError):
+        pv2.select_pool(gross, extent.iloc[:2], "reject_bh")
+
+
+def test_written_pool_files_follow_the_rules() -> None:
+    gross = pd.read_csv(RESULTS / "h2_gross.csv").set_index("signalname")
+    narrow = pd.read_csv(RESULTS / "v2_pool_narrow.csv")
+    wide = pd.read_csv(RESULTS / "v2_pool_wide.csv")
+    assert list(wide.columns) == ["signalname", "in_by_pool", "last_month", "included", "reason"]
+    assert len(wide) == int((gross["reject_bh"] & (gross["mean"] > 0)).sum()) == 40
+    assert set(narrow["signalname"]) == set(wide.loc[wide["in_by_pool"], "signalname"])
+    assert set(narrow["signalname"]) <= set(wide["signalname"])
+    for table in (narrow, wide):
+        kept = table.loc[table["included"]]
+        assert (kept["last_month"] == "2025-12").all()
+        assert (gross.loc[kept["signalname"], "mean"] > 0).all()
+        assert (table.loc[~table["included"], "last_month"] < "2025-12").all()
+    assert set(narrow.loc[narrow["included"], "signalname"]) <= set(
+        wide.loc[wide["included"], "signalname"]
+    )
+    assert wide["in_by_pool"].tolist() == gross.loc[wide["signalname"], "reject_by"].tolist()
+
+
+def test_written_results_are_consistent() -> None:
+    cut = pd.read_csv(RESULTS / "power_v2_cutoffs.csv")
+    power = pd.read_csv(RESULTS / "power_v2.csv")
+    assert set(cut["pool"]) == set(power["pool"]) == {"narrow", "wide"}
+    for _, r in cut.iterrows():
+        assert r["size_cal"] <= 0.05 and r["size_oos"] <= 0.05 + 3 * r["size_oos_se"]
+        assert r["n_paths_cal"] >= 20_000
+    for _, g in power.groupby("pool"):
+        assert g["reject_any_look"].is_monotonic_increasing
+        assert g["annual_sharpe"].is_monotonic_increasing
+        assert g["per_signal_annual_sharpe"].is_monotonic_increasing
+
+
 def test_bad_inputs_raise() -> None:
     with pytest.raises(StatsInputError):
         pv2.simulate_pool(np.random.default_rng(0), 36, -0.01, 0.0, 0.0)
     with pytest.raises(StatsInputError):
         pv2.calibrate(pd.DataFrame({"a": [0.1, 0.2], "b": [0.1, 0.3]}))
     with pytest.raises(StatsInputError):
-        pv2.simulate_rule(0.0, 0.01, 0.0, 10, 99, looks=(12, 24), alphas=(0.05,))
+        pv2.simulate_pvalues([0.0], 0.01, 0.0, 0, 99, seed=0)

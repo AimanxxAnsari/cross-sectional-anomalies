@@ -1,0 +1,12 @@
+signalname,in_by_pool,last_month,included,reason
+AnalystRevision,True,2025-12,True,data run to 2025-12
+AnnouncementReturn,True,2025-12,True,data run to 2025-12
+dCPVolSpread,True,2023-01,False,"data end 2023-01, before 2025-12"
+DivYieldST,True,2025-12,True,data run to 2025-12
+EarningsSurprise,True,2025-12,True,data run to 2025-12
+ExchSwitch,True,2025-12,True,data run to 2025-12
+SmileSlope,True,2023-01,False,"data end 2023-01, before 2025-12"
+STreversal,True,2025-12,True,data run to 2025-12
+Tax,True,2025-12,True,data run to 2025-12
+ShortInterest,True,2025-12,True,data run to 2025-12
+VolumeTrend,True,2025-12,True,data run to 2025-12

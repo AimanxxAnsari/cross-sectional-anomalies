@@ -1,21 +1,38 @@
-"""Power analysis for the v2 pre-registration primary test F1, on simulated data.
+"""Pools, calibrated cutoffs and power for the v2 pre-registration primary test F1.
 
-Run: uv run python scripts/power_v2.py [--n-paths 10000] [--n-boot 999]
+Run: uv run python scripts/power_v2.py [--n-paths-cal 20000] [--n-paths-power 10000]
+                                       [--n-boot 10000] [--n-paths-sens 3000]
 
-F1 is the equal-weighted pool of 9 gross signals tested with a one-sided stationary block
-bootstrap (mean block 3), looked at cumulatively after 12, 24 and 36 months with alpha spent
-0.01, 0.02 and 0.02. Rejection at any look counts.
+F1 pools the forward signals with an equal-weighted portfolio and tests its mean with the
+registered one-sided stationary block bootstrap (mean block 3, seed 20261225). It is looked at
+cumulatively after 12, 24 and 36 months with alpha spent 0.01, 0.02 and 0.02.
 
-Only noise is taken from data: each signal's volatility, the correlation matrix and the pool's
-volatility and lag-1 autocorrelation, all from post-publication months before 2024 read through
-the locked loader. The in-sample means are written for context and never used as the effect.
-The simulated pool is a single AR(1) series with the calibrated volatility and coefficient.
+Two pools are handled: the narrow pool (Benjamini-Yekutieli gross survivors with a positive mean
+and data to 2025-12, 9 signals) and the wide pool (Benjamini-Hochberg survivors, same rules, 36
+signals). The membership comes from results/h2_gross.csv and the signal date coverage of the
+returns file (dates only, no return values are read for 2024 or 2025), and is written to
+results/v2_pool_narrow.csv and results/v2_pool_wide.csv.
 
-Inside the simulation the bootstrap uses fewer replications than the final run (default 999
-instead of 10,000), so the smallest possible p-value is 0.001, still below the smallest alpha.
-Every Sharpe level reuses the same seed, so the noise paths are shared and power is monotone.
+Only noise comes from data: the pool's monthly volatility and lag-1 autocorrelation, from
+post-publication months before 2024 read through the locked loader. Two ways of building the pool
+series are reported (balanced months, or the average of the signals observed each month); the
+simulation uses the balanced one, see choose_rule. The in-sample means are context only.
 
-Outputs: results/power_v2_calibration.csv, power_v2.csv, power_v2_mde.csv,
+Calibrated cutoffs. The bootstrap with 12 months is liberal, so using p < alpha at each look
+gives a size above 5% (6.3% in the first draft). Each look's cutoff c_k is instead the empirical
+quantile of the null p-values (true Sharpe 0, simulated AR(1) pool, the exact registered
+bootstrap with the registered number of replications), so that P(p_k < c_k) is at most alpha_k.
+The rule "reject if p_k < c_k at any look" then has size at most the sum of the alphas, 0.05.
+The t-statistic is scale free, so the cutoffs depend on the autocorrelation only, not on the
+volatility.
+
+Speed. A shift in the true mean moves the observed t-statistic but not the bootstrap null
+distribution (it is built from the re-centred series), so each path's bootstrap is drawn once and
+reused for every Sharpe level. The result is the same as running pooled_mean_bootstrap per level
+with the same random stream (a test checks the p-values agree).
+
+Outputs, all in results/: v2_pool_narrow.csv, v2_pool_wide.csv, power_v2_calibration.csv,
+power_v2_cutoffs.csv, power_v2_size_check.csv, power_v2.csv, power_v2_mde.csv,
 power_v2_per_signal.csv.
 """
 
@@ -27,33 +44,25 @@ import math
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 from scipy import stats as sps
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from run_registered import post_publication_wide, to_long, windows_for
 
-from csa.data import load_returns
+from csa.data import load_returns, read_signal_extent
 from csa.data.config import REPO_ROOT
+from csa.data.holdout import HOLDOUT
 from csa.errors import StatsInputError
 from csa.stats import block_bootstrap_indices
 
 log = logging.getLogger("power_v2")
 
-SIGNALS = (
-    "DivYieldST",
-    "AnnouncementReturn",
-    "AnalystRevision",
-    "VolumeTrend",
-    "ShortInterest",
-    "STreversal",
-    "EarningsSurprise",
-    "ExchSwitch",
-    "Tax",
-)
 LOOKS = (12, 24, 36)
 ALPHAS = (0.01, 0.02, 0.02)
 SHARPES = (0.0, 0.25, 0.5, 0.75, 1.0, 1.5)
@@ -62,18 +71,121 @@ SEED = 20261225
 PERIODS = 12
 POWER_TARGET = 0.80
 MDE_LEVEL = 0.05
+MIN_BALANCED_MONTHS = 120
 RESULTS = REPO_ROOT / "results"
 RETURNS = REPO_ROOT / "data" / "raw" / "PredictorPortsFull.parquet"
 FAMILY = RESULTS / "family.csv"
+GROSS = RESULTS / "h2_gross.csv"
+POOLS = ("narrow", "wide")
+FloatArray = NDArray[np.float64]
+Row = dict[str, Any]
 
 
-def calibrate(wide: pd.DataFrame) -> tuple[pd.DataFrame, np.ndarray, dict[str, float]]:
+# ---------------------------------------------------------------------------------------------
+# Pool membership (dates only)
+# ---------------------------------------------------------------------------------------------
+
+
+def select_pool(gross: pd.DataFrame, extent: pd.DataFrame, flag: str) -> pd.DataFrame:
+    """Candidates are signals with gross[flag] True and a positive mean, kept if data reach the end.
+
+    gross is results/h2_gross.csv (signalname, mean, reject_by, reject_bh). extent is the output
+    of read_signal_extent (dates and counts only). flag is "reject_by" or "reject_bh". A signal
+    is kept when it has a return in every one of the sealed months (2024-01 to 2025-12, a count
+    of 24), which means its data run to 2025-12. Output columns: signalname, in_by_pool,
+    last_month, included, reason. Raises StatsInputError if a candidate is not in the extent.
+    """
+    need = {"signalname", "mean", "reject_by", "reject_bh"}
+    if need - set(gross.columns):
+        raise StatsInputError(f"gross table is missing columns {sorted(need - set(gross.columns))}")
+    full = (HOLDOUT.last_month - HOLDOUT.first_month).n + 1
+    cand = gross.loc[gross[flag].astype(bool) & (gross["mean"] > 0)]
+    info = extent.set_index("signal")
+    rows = []
+    for _, r in cand.iterrows():
+        name = str(r["signalname"])
+        if name not in info.index:
+            raise StatsInputError(f"{name} is not in the returns file extent")
+        e = info.loc[name]
+        held = int(str(e["n_holdout_months"]))
+        pre_last = str(pd.Period(str(e["last_month_pre_holdout"])[:7], "M"))
+        keep = held == full
+        if keep:
+            last, why = str(HOLDOUT.last_month), f"data run to {HOLDOUT.last_month}"
+        elif held == 0:
+            last, why = pre_last, f"data end {pre_last}, before {HOLDOUT.last_month}"
+        else:
+            last = pre_last
+            why = f"only {held} of {full} months in {HOLDOUT.first_month} to {HOLDOUT.last_month}"
+        rows.append(
+            {
+                "signalname": name,
+                "in_by_pool": bool(r["reject_by"]),
+                "last_month": last,
+                "included": keep,
+                "reason": why,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def build_pool_files(out_dir: Path, gross_path: Path = GROSS, ports: Path = RETURNS) -> None:
+    """Write v2_pool_narrow.csv (BY survivors) and v2_pool_wide.csv (BH survivors)."""
+    gross = pd.read_csv(gross_path)
+    extent = read_signal_extent(ports)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for pool, flag in (("narrow", "reject_by"), ("wide", "reject_bh")):
+        table = select_pool(gross, extent, flag)
+        table.to_csv(out_dir / f"v2_pool_{pool}.csv", index=False)
+        log.info("pool %s: %d candidates, %d kept", pool, len(table), int(table["included"].sum()))
+
+
+def read_pool(path: Path) -> list[str]:
+    """Included signals of a pool file."""
+    table = pd.read_csv(path)
+    need = {"signalname", "in_by_pool", "last_month", "included", "reason"}
+    if need - set(table.columns):
+        raise StatsInputError(f"{path} is missing columns {sorted(need - set(table.columns))}")
+    names = table.loc[table["included"].astype(bool), "signalname"].astype(str).tolist()
+    if len(names) < 2:
+        raise StatsInputError(f"{path} has fewer than 2 included signals")
+    return names
+
+
+# ---------------------------------------------------------------------------------------------
+# Calibration of the noise
+# ---------------------------------------------------------------------------------------------
+
+
+def _pool_row(series: pd.Series, kind: str) -> dict[str, float | str]:
+    """Volatility, lag-1 autocorrelation and mean of one pool series (month-end Period index)."""
+    s = series.dropna()
+    if len(s) < 24:
+        raise StatsInputError(f"{kind}: need at least 24 months, got {len(s)}")
+    full = pd.period_range(s.index.min(), s.index.max(), freq="M")
+    vol = float(s.std(ddof=1))
+    return {
+        "kind": kind,
+        "n_months": float(len(s)),
+        "first_month": str(s.index.min()),
+        "monthly_vol": vol,
+        "lag1_autocorr": float(s.reindex(full).autocorr(lag=1)),
+        "in_sample_monthly_mean": float(s.mean()),
+        "in_sample_annual_sharpe": float(s.mean() / vol * math.sqrt(PERIODS)),
+    }
+
+
+def calibrate(wide: pd.DataFrame) -> tuple[pd.DataFrame, float, list[dict[str, float | str]]]:
     """Noise parameters from a months-by-signals panel of post-publication returns (decimals).
 
-    Returns per-signal rows (volatility, in-sample mean, months), the correlation matrix on
-    pairwise-overlapping months, and the pool: the equal-weighted mean over months where all
-    signals are observed, with its monthly volatility and lag-1 autocorrelation. Means are
-    context only. Raises StatsInputError if the panel is too short or has a flat column.
+    Returns (per-signal table, mean pairwise correlation, pool rows). The pool rows are for two
+    rules: "pool_balanced", the equal-weighted mean over months where every signal is observed,
+    and "pool_available", the mean of whichever signals are observed each month. Each row has
+    n_months, first_month, monthly_vol, lag1_autocorr, in-sample mean (context only), and
+    mean_signal_vol (average per-signal volatility over the months that rule uses, for the
+    per-signal Sharpe conversion). The available row also has mean_signals_per_month.
+    Raises StatsInputError if the panel is too short, has a flat column or two signals overlap in
+    fewer than 12 months.
     """
     complete = wide.dropna()
     if wide.shape[1] < 2 or len(complete) < 24:
@@ -84,8 +196,8 @@ def calibrate(wide: pd.DataFrame) -> tuple[pd.DataFrame, np.ndarray, dict[str, f
     corr = wide.corr(min_periods=12).to_numpy()
     if np.isnan(corr).any():
         raise StatsInputError("two signals overlap in fewer than 12 months")
-    pool = complete.mean(axis=1)
-    phi = float(pool.autocorr(lag=1))
+    k = len(corr)
+    mean_corr = float((corr.sum() - k) / (k * (k - 1)))
     per_signal = pd.DataFrame(
         {
             "signal": list(wide.columns),
@@ -95,21 +207,51 @@ def calibrate(wide: pd.DataFrame) -> tuple[pd.DataFrame, np.ndarray, dict[str, f
             "in_sample_annual_sharpe": (wide.mean() / vol * math.sqrt(PERIODS)).to_numpy(),
         }
     )
-    pool_params = {
-        "n_months": float(len(pool)),
-        "monthly_vol": float(pool.std(ddof=1)),
-        "lag1_autocorr": phi,
-        "in_sample_monthly_mean": float(pool.mean()),
-        "in_sample_annual_sharpe": float(pool.mean() / pool.std(ddof=1) * math.sqrt(PERIODS)),
-        "mean_pairwise_corr": float((corr.sum() - len(corr)) / (len(corr) * (len(corr) - 1))),
-        "mean_signal_vol": float(vol.mean()),
-    }
-    return per_signal, corr, pool_params
+    bal = _pool_row(complete.mean(axis=1), "pool_balanced")
+    bal["mean_signal_vol"] = float(complete.std(ddof=1).mean())
+    bal["mean_signals_per_month"] = float(k)
+    avail_series = wide.mean(axis=1).where(wide.notna().any(axis=1))
+    avail = _pool_row(avail_series, "pool_available")
+    avail["mean_signal_vol"] = float(vol.mean())
+    avail["mean_signals_per_month"] = float(wide.notna().sum(axis=1).mean())
+    return per_signal, mean_corr, [bal, avail]
+
+
+def choose_rule(rows: Sequence[dict[str, float | str]]) -> str:
+    """Rule used for the simulation: balanced if it has at least 120 months, else available.
+
+    The forward pool is balanced by construction (every signal is observed in every forward
+    month, and F1 counts a month only then), so balanced months have the right composition. The
+    available average mixes months with one signal and months with all of them, so its
+    volatility and autocorrelation describe a portfolio that changes over time. The 120-month
+    floor is about ten years, enough to estimate a volatility to about 6% and an autocorrelation
+    to about 0.09.
+    """
+    by_kind = {str(r["kind"]): r for r in rows}
+    if float(by_kind["pool_balanced"]["n_months"]) >= MIN_BALANCED_MONTHS:
+        return "pool_balanced"
+    return "pool_available"
+
+
+def load_wide(names: Sequence[str]) -> pd.DataFrame:
+    """Post-publication panel of the named signals, before 2024 only (locked loader)."""
+    family = pd.read_csv(FAMILY)
+    meta = family.loc[family["signalname"].isin(names)].reset_index(drop=True)
+    if len(meta) != len(set(names)):
+        raise StatsInputError("family.csv is missing some of the pool signals")
+    listed = list(names)
+    long = to_long(load_returns(RETURNS), listed)
+    return post_publication_wide(long, windows_for(listed, meta))
+
+
+# ---------------------------------------------------------------------------------------------
+# Simulation
+# ---------------------------------------------------------------------------------------------
 
 
 def simulate_pool(
     rng: np.random.Generator, n_months: int, monthly_vol: float, phi: float, monthly_mean: float
-) -> np.ndarray:
+) -> FloatArray:
     """One AR(1) path with stationary start. monthly_vol is the marginal volatility (decimal)."""
     if monthly_vol <= 0.0 or not -1.0 < phi < 1.0:
         raise StatsInputError(f"bad monthly_vol {monthly_vol} or phi {phi}")
@@ -121,77 +263,111 @@ def simulate_pool(
     return x + monthly_mean
 
 
-def bootstrap_p_greater(
-    x: np.ndarray, n_boot: int, rng: np.random.Generator, block_length: int = BLOCK_LENGTH
-) -> float:
-    """One-sided stationary block bootstrap p-value of mean > 0, any n of at least 2.
+def bootstrap_null_t(
+    x: FloatArray, n_boot: int, rng: np.random.Generator, block_length: int = BLOCK_LENGTH
+) -> tuple[float, FloatArray]:
+    """Standard deviation of x and the bootstrap null t-statistics.
 
-    Same method as csa.stats.pooled_mean_bootstrap (re-centre, studentise by the iid standard
-    error in the data and in each replication, p = (1 + count) / (B + 1)). It is repeated here
-    because that function refuses fewer than 20 observations and the first v2 look has 12. A
-    test checks that the two agree for n of 20 or more. v2 must either relax that limit in the
-    registered code or register this function.
+    The null series is x re-centred to mean zero, resampled with the stationary block bootstrap
+    and studentised by the iid standard error in each replication, exactly as in
+    csa.stats.pooled_mean_bootstrap (same indices for the same rng). The null does not depend on
+    the mean of x, so one draw serves every shift of the mean.
     """
     n = x.size
     sd = float(x.std(ddof=1))
     if sd <= 0.0:
         raise StatsInputError("returns have zero variance, the t-statistic is undefined")
-    t_obs = float(x.mean()) / (sd / math.sqrt(n))
     idx = block_bootstrap_indices(n, n_boot, block_length, rng, "stationary")
     centred = (x - x.mean())[idx]
     sd_b = centred.std(axis=1, ddof=1)
     if np.any(sd_b <= 0.0):
         raise StatsInputError("a bootstrap replication had zero variance")
-    t_boot = centred.mean(axis=1) / (sd_b / math.sqrt(n))
-    return (1.0 + float((t_boot >= t_obs).sum())) / (n_boot + 1.0)
+    return sd, centred.mean(axis=1) / (sd_b / math.sqrt(n))
 
 
-def cumulative_rule_pvalues(
-    x: np.ndarray, looks: Sequence[int], n_boot: int, rng: np.random.Generator
-) -> list[float]:
-    """One-sided bootstrap p-value on the first `look` months, for each look."""
-    return [bootstrap_p_greater(x[:n], n_boot, rng) for n in looks]
-
-
-def simulate_rule(
-    annual_sharpe: float,
+def simulate_pvalues(
+    sharpes: Sequence[float],
     monthly_vol: float,
     phi: float,
     n_paths: int,
     n_boot: int,
-    seed: int = SEED,
+    seed: int,
     looks: Sequence[int] = LOOKS,
-    alphas: Sequence[float] = ALPHAS,
-) -> dict[str, float]:
-    """Rejection rates of the cumulative multi-look rule at one true annual Sharpe.
+) -> FloatArray:
+    """One-sided bootstrap p-values, array (n_sharpes, n_paths, n_looks).
 
-    Inputs: pool Sharpe (annualised), marginal monthly volatility (decimal), AR(1) phi, number
-    of paths, bootstrap replications, seed. Output: overall rejection rate (any look), the
-    marginal rate at each look, the share first rejected at each look, binomial MC standard
-    errors. At Sharpe 0 the overall rate is the realised size.
+    Each path is a zero-mean AR(1) noise series of max(looks) months. For a true annual Sharpe
+    S the series is shifted by S * vol / sqrt(12), and the p-value at a look uses the first
+    `look` months, p = (1 + #{t_boot >= t_obs}) / (n_boot + 1). All Sharpe levels share the
+    paths and the bootstrap draws, so p-values fall as Sharpe rises and power is monotone.
     """
-    if len(looks) != len(alphas) or n_paths < 1:
-        raise StatsInputError("looks and alphas must match and n_paths must be positive")
+    if n_paths < 1 or n_boot < 1 or not looks:
+        raise StatsInputError("n_paths, n_boot and looks must be positive")
     rng = np.random.default_rng(seed)
-    mean = annual_sharpe * monthly_vol / math.sqrt(PERIODS)
-    rejects = np.zeros((n_paths, len(looks)), dtype=bool)
+    shifts = np.asarray(sharpes, dtype=float) * monthly_vol / math.sqrt(PERIODS)
+    out = np.empty((len(shifts), n_paths, len(looks)))
     for i in range(n_paths):
-        x = simulate_pool(rng, max(looks), monthly_vol, phi, mean)
-        p = cumulative_rule_pvalues(x, looks, n_boot, rng)
-        rejects[i] = np.asarray(p) < np.asarray(alphas)
+        noise = simulate_pool(rng, max(looks), monthly_vol, phi, 0.0)
+        for j, n in enumerate(looks):
+            sd, t_boot = bootstrap_null_t(noise[:n], n_boot, rng)
+            t_obs = (noise[:n].mean() + shifts) / (sd / math.sqrt(n))
+            count = (t_boot[:, None] >= t_obs[None, :]).sum(axis=0)
+            out[:, i, j] = (1.0 + count) / (n_boot + 1.0)
+    return out
+
+
+def find_cutoffs(p_null: FloatArray, alphas: Sequence[float] = ALPHAS) -> FloatArray:
+    """Per-look cutoffs c_k so that the share of null p-values below c_k is at most alpha_k.
+
+    c_k is the (floor(alpha_k * N) + 1)-th smallest null p-value. The count of values strictly
+    below it is then at most floor(alpha_k * N), and ties can only make the share smaller.
+    """
+    n_paths, n_looks = p_null.shape
+    if n_looks != len(alphas):
+        raise StatsInputError("one alpha per look is needed")
+    sorted_p = np.sort(p_null, axis=0)
+    pos = [min(math.floor(a * n_paths), n_paths - 1) for a in alphas]
+    return np.asarray([sorted_p[pos[k], k] for k in range(n_looks)])
+
+
+def cutoff_se(
+    p_null: FloatArray, alphas: Sequence[float], n_rep: int = 200, seed: int = SEED
+) -> FloatArray:
+    """Monte Carlo standard error of each cutoff, from resampling the simulated paths."""
+    rng = np.random.default_rng(seed)
+    n = p_null.shape[0]
+    draws = np.empty((n_rep, p_null.shape[1]))
+    for r in range(n_rep):
+        draws[r] = find_cutoffs(p_null[rng.integers(0, n, size=n)], alphas)
+    out: FloatArray = draws.std(axis=0, ddof=1)
+    return out
+
+
+def reject_matrix(p: FloatArray, cutoffs: Sequence[float] | FloatArray) -> NDArray[np.bool_]:
+    """Rejection at each look, p < cutoff, shape (n_paths, n_looks)."""
+    out: NDArray[np.bool_] = p < np.asarray(cutoffs)
+    return out
+
+
+def _rate(v: float, n: int) -> tuple[float, float]:
+    return v, math.sqrt(max(v * (1.0 - v), 0.0) / n)
+
+
+def rejection_summary(rejects: NDArray[np.bool_], looks: Sequence[int] = LOOKS) -> dict[str, float]:
+    """Overall (any look), marginal and first-rejection rates, each with a binomial SE."""
+    n = rejects.shape[0]
     any_look = rejects.any(axis=1)
     first = np.where(any_look, rejects.argmax(axis=1), -1)
-    out: dict[str, float] = {"annual_sharpe": annual_sharpe, "n_paths": float(n_paths)}
+    out: dict[str, float] = {}
 
-    def rate(k: str, v: float) -> None:
-        out[k] = v
-        out[k + "_se"] = math.sqrt(v * (1.0 - v) / n_paths)
+    def put(key: str, v: float) -> None:
+        out[key], out[key + "_se"] = _rate(v, n)
 
-    rate("reject_any_look", float(any_look.mean()))
-    for j, n in enumerate(looks):
-        rate(f"reject_marginal_{n}m", float(rejects[:, j].mean()))
-    for j, n in enumerate(looks):
-        rate(f"first_reject_{n}m", float((first == j).mean()))
+    put("reject_any_look", float(any_look.mean()))
+    for j, m in enumerate(looks):
+        put(f"reject_marginal_{m}m", float(rejects[:, j].mean()))
+    for j, m in enumerate(looks):
+        put(f"first_reject_{m}m", float((first == j).mean()))
     return out
 
 
@@ -236,59 +412,180 @@ def per_signal_sharpe(
     )
 
 
-def load_wide() -> pd.DataFrame:
-    """Post-publication panel of the 9 signals, before 2024 only (locked loader)."""
-    family = pd.read_csv(FAMILY)
-    meta = family.loc[family["signalname"].isin(SIGNALS)].reset_index(drop=True)
-    if len(meta) != len(SIGNALS):
-        raise StatsInputError(f"family.csv is missing some of {SIGNALS}")
-    names = list(SIGNALS)
-    long = to_long(load_returns(RETURNS), names)
-    return post_publication_wide(long, windows_for(names, meta))
+# ---------------------------------------------------------------------------------------------
+# Driver
+# ---------------------------------------------------------------------------------------------
+
+
+def cutoff_row(
+    pool: str,
+    rule: str,
+    params: dict[str, float | str],
+    n_pool: int,
+    cal: FloatArray,
+    oos: FloatArray,
+    args: argparse.Namespace,
+) -> dict[str, float | str | int]:
+    """One cutoffs row: cutoffs, their MC error, realised rates and size (in and out of sample)."""
+    cut = find_cutoffs(cal)
+    se = cutoff_se(cal, ALPHAS)
+    in_sample = rejection_summary(reject_matrix(cal, cut))
+    out_sample = rejection_summary(reject_matrix(oos, cut))
+    naive = rejection_summary(reject_matrix(oos, ALPHAS))
+    row: dict[str, float | str | int] = {
+        "pool": pool,
+        "n_signals": n_pool,
+        "calibration_rule": rule,
+        "pool_monthly_vol": float(params["monthly_vol"]),
+        "pool_lag1_autocorr": float(params["lag1_autocorr"]),
+    }
+    for k, m in enumerate(LOOKS):
+        row[f"alpha_{m}m"] = ALPHAS[k]
+        row[f"cutoff_{m}m"] = float(cut[k])
+        row[f"cutoff_{m}m_se"] = float(se[k])
+        row[f"marginal_rate_cal_{m}m"] = in_sample[f"reject_marginal_{m}m"]
+        row[f"marginal_rate_cal_{m}m_se"] = in_sample[f"reject_marginal_{m}m_se"]
+        row[f"marginal_rate_oos_{m}m"] = out_sample[f"reject_marginal_{m}m"]
+        row[f"marginal_rate_oos_{m}m_se"] = out_sample[f"reject_marginal_{m}m_se"]
+    row["size_cal"] = in_sample["reject_any_look"]
+    row["size_cal_se"] = in_sample["reject_any_look_se"]
+    row["size_oos"] = out_sample["reject_any_look"]
+    row["size_oos_se"] = out_sample["reject_any_look_se"]
+    row["size_uncalibrated_oos"] = naive["reject_any_look"]
+    row["size_uncalibrated_oos_se"] = naive["reject_any_look_se"]
+    row["n_paths_cal"] = cal.shape[0]
+    row["n_paths_oos"] = oos.shape[0]
+    row["n_boot"] = args.n_boot
+    row["block_length"] = BLOCK_LENGTH
+    row["seed_cal"] = SEED
+    row["seed_oos"] = SEED + 1
+    return row
+
+
+def size_check_rows(
+    pool: str,
+    cut: FloatArray,
+    scenarios: dict[str, tuple[float, float]],
+    args: argparse.Namespace,
+) -> list[dict[str, float | str | int]]:
+    """Size of the fixed cutoffs when the true noise differs from the calibrated one."""
+    rows = []
+    for k, (name, (vol, phi)) in enumerate(scenarios.items()):
+        p = simulate_pvalues([0.0], vol, phi, args.n_paths_sens, args.n_boot, SEED + 2 + k)[0]
+        s = rejection_summary(reject_matrix(p, cut))
+        rows.append(
+            {
+                "pool": pool,
+                "scenario": name,
+                "true_monthly_vol": vol,
+                "true_lag1_autocorr": phi,
+                "size": s["reject_any_look"],
+                "size_se": s["reject_any_look_se"],
+                "marginal_12m": s["reject_marginal_12m"],
+                "marginal_24m": s["reject_marginal_24m"],
+                "marginal_36m": s["reject_marginal_36m"],
+                "n_paths": args.n_paths_sens,
+                "n_boot": args.n_boot,
+                "seed": SEED + 2 + k,
+            }
+        )
+    return rows
+
+
+def run_pool(
+    pool: str, out: Path, args: argparse.Namespace
+) -> tuple[list[Row], list[Row], list[Row], list[Row], pd.DataFrame, pd.DataFrame]:
+    """All results of one pool: calibration, cutoffs, size check, power, MDE, per-signal Sharpe."""
+    names = read_pool(out / f"v2_pool_{pool}.csv")
+    per_signal, mean_corr, pool_rows = calibrate(load_wide(names))
+    rule = choose_rule(pool_rows)
+    params = next(r for r in pool_rows if r["kind"] == rule)
+    vol, phi = float(params["monthly_vol"]), float(params["lag1_autocorr"])
+    log.info("pool %s: %d signals, rule %s, vol %.5f, phi %.4f", pool, len(names), rule, vol, phi)
+
+    cal_rows: list[Row] = [
+        {"pool": pool, "kind": "signal", **{str(k): v for k, v in r.items()}}
+        for r in per_signal.to_dict("records")
+    ]
+    for r in pool_rows:
+        cal_rows.append(
+            {
+                "pool": pool,
+                "signal": "POOL",
+                **r,
+                "mean_pairwise_corr": mean_corr,
+                "used_for_simulation": r["kind"] == rule,
+            }
+        )
+
+    cal = simulate_pvalues([0.0], vol, phi, args.n_paths_cal, args.n_boot, SEED)[0]
+    pw = simulate_pvalues(SHARPES, vol, phi, args.n_paths_power, args.n_boot, SEED + 1)
+    cut_row = cutoff_row(pool, rule, params, len(names), cal, pw[0], args)
+    cut = np.asarray([cut_row[f"cutoff_{m}m"] for m in LOOKS], dtype=float)
+
+    other = next(r for r in pool_rows if r["kind"] != rule)
+    se_phi = 1.0 / math.sqrt(float(params["n_months"]))
+    scenarios = {
+        "other_rule_noise": (float(other["monthly_vol"]), float(other["lag1_autocorr"])),
+        "phi_plus_1se": (vol, min(phi + se_phi, 0.95)),
+        "phi_minus_1se": (vol, max(phi - se_phi, -0.95)),
+    }
+    check = size_check_rows(pool, cut, scenarios, args)
+
+    ratio = per_signal_sharpe(SHARPES, vol, float(params["mean_signal_vol"]))
+    power: list[Row] = []
+    for s, sharpe in enumerate(SHARPES):
+        summ = rejection_summary(reject_matrix(pw[s], cut))
+        power.append(
+            {
+                "pool": pool,
+                "annual_sharpe": sharpe,
+                "per_signal_annual_sharpe": float(ratio["per_signal_annual_sharpe"].iloc[s]),
+                "n_paths": args.n_paths_power,
+                **summ,
+                "n_boot": args.n_boot,
+                "cutoff_12m": cut[0],
+                "cutoff_24m": cut[1],
+                "cutoff_36m": cut[2],
+                "pool_monthly_vol": vol,
+                "pool_lag1_autocorr": phi,
+                "seed": SEED + 1,
+            }
+        )
+    mde = pd.DataFrame([{"pool": pool, **analytic_mde(n, vol, phi)} for n in LOOKS])
+    ratio.insert(0, "pool", pool)
+    ratio["pool_monthly_vol"] = vol
+    ratio["mean_signal_vol"] = float(params["mean_signal_vol"])
+    return cal_rows, [cut_row], check, power, mde, ratio
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--n-paths", type=int, default=10_000)
-    ap.add_argument("--n-boot", type=int, default=999)
+    ap.add_argument("--n-paths-cal", type=int, default=20_000)
+    ap.add_argument("--n-paths-power", type=int, default=10_000)
+    ap.add_argument("--n-paths-sens", type=int, default=3_000)
+    ap.add_argument("--n-boot", type=int, default=10_000)
     ap.add_argument("--out-dir", type=Path, default=RESULTS)
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-
-    per_signal, corr, pool = calibrate(load_wide())
     out = Path(args.out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    rows = per_signal.assign(kind="signal").to_dict("records")
-    rows.append(
-        {
-            "signal": "POOL",
-            "kind": "pool",
-            **{k: v for k, v in pool.items() if k not in ("mean_pairwise_corr", "mean_signal_vol")},
-        }
-    )
-    cal = pd.DataFrame(rows)
-    cal["lag1_autocorr"] = cal.get("lag1_autocorr")
-    cal["mean_pairwise_corr"] = np.where(cal["kind"] == "pool", pool["mean_pairwise_corr"], np.nan)
-    corr_df = pd.DataFrame(corr, index=per_signal["signal"], columns=per_signal["signal"])
-    for name in per_signal["signal"]:
-        cal[f"corr_{name}"] = cal["signal"].map(corr_df[name]).astype(float)
-    cal.to_csv(out / "power_v2_calibration.csv", index=False)
+    build_pool_files(out)
 
-    vol, phi = pool["monthly_vol"], pool["lag1_autocorr"]
-    sim = [simulate_rule(s, vol, phi, args.n_paths, args.n_boot) for s in SHARPES]
-    frame = pd.DataFrame(sim)
-    frame["n_boot"] = args.n_boot
-    frame["pool_monthly_vol"] = vol
-    frame["pool_lag1_autocorr"] = phi
-    frame.to_csv(out / "power_v2.csv", index=False)
-
-    mde = pd.DataFrame([analytic_mde(n, vol, phi) for n in LOOKS])
-    mde.to_csv(out / "power_v2_mde.csv", index=False)
-    per_signal_sharpe(SHARPES, vol, pool["mean_signal_vol"]).to_csv(
-        out / "power_v2_per_signal.csv", index=False
+    parts = [run_pool(p, out, args) for p in POOLS]
+    pd.DataFrame([r for part in parts for r in part[0]]).to_csv(
+        out / "power_v2_calibration.csv", index=False
     )
-    print(frame.round(4).to_string(index=False))
-    print(mde.round(4).to_string(index=False))
+    cutoffs = pd.DataFrame([r for part in parts for r in part[1]])
+    cutoffs.to_csv(out / "power_v2_cutoffs.csv", index=False)
+    pd.DataFrame([r for part in parts for r in part[2]]).to_csv(
+        out / "power_v2_size_check.csv", index=False
+    )
+    power = pd.DataFrame([r for part in parts for r in part[3]])
+    power.to_csv(out / "power_v2.csv", index=False)
+    pd.concat([part[4] for part in parts]).to_csv(out / "power_v2_mde.csv", index=False)
+    pd.concat([part[5] for part in parts]).to_csv(out / "power_v2_per_signal.csv", index=False)
+    print(cutoffs.round(4).T.to_string())
+    print(power.round(4).to_string(index=False))
     return 0
 
 

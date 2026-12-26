@@ -1,0 +1,41 @@
+signalname,in_by_pool,last_month,included,reason
+AnalystRevision,True,2025-12,True,data run to 2025-12
+AnnouncementReturn,True,2025-12,True,data run to 2025-12
+AssetGrowth,False,2025-12,True,data run to 2025-12
+BM,False,2025-12,True,data run to 2025-12
+BMdec,False,2025-12,True,data run to 2025-12
+cfp,False,2025-12,True,data run to 2025-12
+ChangeInRecommendation,False,2025-12,True,data run to 2025-12
+CPVolSpread,False,2023-01,False,"data end 2023-01, before 2025-12"
+dVolCall,False,2023-01,False,"data end 2023-01, before 2025-12"
+dCPVolSpread,True,2023-01,False,"data end 2023-01, before 2025-12"
+DivOmit,False,2025-12,True,data run to 2025-12
+DivYieldST,True,2025-12,True,data run to 2025-12
+EarningsStreak,False,2025-12,True,data run to 2025-12
+EarningsSurprise,True,2025-12,True,data run to 2025-12
+ExchSwitch,True,2025-12,True,data run to 2025-12
+FirmAgeMom,False,2025-12,True,data run to 2025-12
+IndRetBig,False,2025-12,True,data run to 2025-12
+Mom6m,False,2025-12,True,data run to 2025-12
+MomSeason16YrPlus,False,2025-12,True,data run to 2025-12
+MS,False,2025-12,True,data run to 2025-12
+NetEquityFinance,False,2025-12,True,data run to 2025-12
+NetPayoutYield,False,2025-12,True,data run to 2025-12
+OScore,False,2025-12,True,data run to 2025-12
+RDIPO,False,2025-12,True,data run to 2025-12
+REV6,False,2025-12,True,data run to 2025-12
+RIO_Volatility,False,2025-12,True,data run to 2025-12
+roaq,False,2025-12,True,data run to 2025-12
+ShareIss1Y,False,2025-12,True,data run to 2025-12
+ShareIss5Y,False,2025-12,True,data run to 2025-12
+SmileSlope,True,2023-01,False,"data end 2023-01, before 2025-12"
+STreversal,True,2025-12,True,data run to 2025-12
+Tax,True,2025-12,True,data run to 2025-12
+XFIN,False,2025-12,True,data run to 2025-12
+DownRecomm,False,2025-12,True,data run to 2025-12
+IO_ShortInterest,False,2025-12,True,data run to 2025-12
+OperProf,False,2025-12,True,data run to 2025-12
+ShortInterest,True,2025-12,True,data run to 2025-12
+SP,False,2025-12,True,data run to 2025-12
+UpRecomm,False,2025-12,True,data run to 2025-12
+VolumeTrend,True,2025-12,True,data run to 2025-12
