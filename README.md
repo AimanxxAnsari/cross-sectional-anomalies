@@ -45,6 +45,18 @@ Each row gives what the registered rule says, then the reading from
 | H4: decay is larger for cheaper-to-trade anomalies | Rejects the null. Slope -0.331, p = 0.048 | Weak. It is only just below 0.05 and loses significance with a validation dummy (p = 0.248) |
 | H5: the survivor keeps a positive return in the holdout | Does not reject the null. 85.19 bps a month net, p = 0.212, 95% CI -116.67 to 274.33 bps | Not significant and inconclusive. One signal over 24 months has little power |
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/decay-dark.png"><img src="docs/img/decay.png" alt="Pooled mean return by period and each anomaly post-publication change" width="100%"></picture>
+
+Pooled means by period, and each anomaly's own post-publication change, sorted.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/survivors-dark.png"><img src="docs/img/survivors.png" alt="Gross survivors with confidence bars and the net ShortInterest holdout" width="100%"></picture>
+
+The BY gross survivors with 95% bars, and the net holdout point for ShortInterest, which is net of costs unlike the rest.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/breakeven-dark.png"><img src="docs/img/breakeven.png" alt="Break-even cost for 60 rebuilt signals against the median cost charged" width="100%"></picture>
+
+Break-even cost for the 60 rebuilt signals, validated and unvalidated, against the median cost charged.
+
 Placebo control: 3 of 113 placebo signals survive BY, where the expectation is close to zero. Many
 placebos are variants of published predictors, so this does not isolate noise. The holdout was
 opened once, on 2026-12-26, and its log is in `logs/holdout_unlocks.jsonl`.

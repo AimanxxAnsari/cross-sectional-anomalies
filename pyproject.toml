@@ -12,6 +12,7 @@ dependencies = [
     "statsmodels>=0.14.4",
     "pyarrow>=18",
     "requests>=2.32",
+    "matplotlib>=3.11.2",
 ]
 
 [dependency-groups]
