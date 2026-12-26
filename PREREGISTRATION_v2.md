@@ -9,7 +9,7 @@ v1 ([PREREGISTRATION.md](PREREGISTRATION.md), results at tag `v1.0.0`) stays fro
 is recomputed, and no v1 result file has changed since `v1.0.0`; later commits only add files.
 Background for every choice is in [docs/v2_feasibility.md](docs/v2_feasibility.md).
 
-**Frozen inputs.** The analysis code is at commit `4a8ee33` on branch `part2-polish`, and the tag
+**Frozen inputs.** The analysis code is at commit `491f14d` on branch `part2-polish`, and the tag
 covers it. These files are frozen with it (sha256):
 
 | File | sha256 |
@@ -20,7 +20,8 @@ covers it. These files are frozen with it (sha256):
 | `results/v2_pool_narrow.csv` | `b11ac1066bdedbd93ce7646a6e0dd23c9e07d24296fa8c02778480e318835a12` |
 | `results/v2_pool_wide.csv` | `0e79cbefb0cc9d19dc66957263e8f51e9b3a0e65bff07ebef79fbeee18ea31ce` |
 
-The code is tested on synthetic data only. Where this text and the code disagree, the text wins:
+The table lists the files the tests depend on; the other `results/` files cited below are fixed by
+the same tag. The code is tested on synthetic data only. Where this text and the code disagree, the text wins:
 the code is fixed, the disagreement is logged as a deviation, and the fix is committed before the
 data it affects are opened.
 
@@ -236,18 +237,23 @@ When a new release appears:
    * it has been renamed or dropped by OSAP.
 
    A signal that leaves never returns. The code is `csa.v2.forward.pool_exits` with
-   `read_forward_extent`, which reports an absent signal as not present instead of stopping. The
-   revision loader still stops on an absent name, so the lead passes signals that already left with
-   `--drop`.
-4. **Recalibrate if the pool shrank.** Run `cutoffs_for_membership` with the registered rule on the
-   reduced pool's v1 balanced post-publication months before 2024. The noise panel is built by
+   `read_forward_extent`, which reports an absent signal as not present instead of stopping.
+   Absent signals are found first, from dates only, and passed with `--drop` before the revision
+   check, because the revision loader stops on an absent name. Each release's membership (release
+   sha256, kept, dropped with reasons, trigger) is written with
+   `scripts/v2_run_look.py membership --membership-out` and committed. `run` refuses unless the
+   current membership matches that file and every earlier dropped signal is in `--drop`.
+4. **Recalibrate if the pool shrank.** Run `scripts/v2_run_look.py calibrate`, once with
+   `--tail upper` and once with `--tail lower` (`csa.v2.lower_tail.calibrate_lower_cutoffs`), with the
+   registered rule on the reduced pool's v1 balanced post-publication months before 2024. The noise panel is built by
    `load_wide` in `scripts/power_v2.py` for the remaining members, and its sha256 is committed with
    the new max counts. The code requires at least 120 balanced months; removing members can only add
    balanced months, so this is a safeguard. The new max counts and the pool are committed before
    step 5. Calibrating on v1 noise and testing a changed pool is accepted, and the report says when
    it happened.
 5. **Open the forward months** with `load_forward_months`. It logs first, and returns exactly the
-   first n balanced months.
+   first n balanced months. The trigger counts months from dates only, so if a month has a row but
+   no valid return, the loader refuses before logging and the look waits; nothing is used up.
 6. **Run F1, F1w, N1, N2 and E1 for this look.** Commit the results with the logs.
 
 ### 4.5 Descriptive net reports (N1, N2)
@@ -337,11 +343,15 @@ of "strong" is labelled "directional", or "not run".
   * F1 never rejected;
   * at the last look that ran, the pool's mean is below zero;
   * the mirrored test rejects at some look. The mirrored test is the procedure of section 4.2 on
-    the negated pool series, run at every look, with its own max counts: 17, 73 and 92 for the
-    narrow pool at looks 1, 2 and 3 (`results/power_v2_cutoffs_lower.csv`). They were set the same
-    way as the upper-tail ones, the strictest of the three nulls on negated paths
-    (`scripts/power_v2_lower_tail.py`); the block-resample null was binding at every look. If the
-    narrow pool shrinks, they are recalibrated with that script alongside the upper-tail ones.
+    the negated pool series, run at every look by `csa.v2.forward.run_look`, with its own max
+    counts: 17, 73 and 92 for the narrow pool at looks 1, 2 and 3
+    (`results/power_v2_cutoffs_lower.csv`). They were set the same way as the upper-tail ones, the
+    strictest of the three nulls on negated paths (`scripts/power_v2_lower_tail.py`); the
+    block-resample null was binding at every look. If the narrow pool shrinks, they are
+    recalibrated as in section 4.4 step 4.
+
+  The positive-block count for the "for" rule is computed by `csa.v2.forward.blocks_positive` and
+  written with each look. The labels themselves are assigned by the lead from these outputs.
 
   If F1 rejected at any look, "against" cannot be declared. If both directions ever reject, the
   result is reported as "mixed".
