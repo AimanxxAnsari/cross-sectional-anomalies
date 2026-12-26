@@ -570,7 +570,7 @@ def _h5_caveat(r: Results, h5: pd.Series) -> str:
     pw = r["power_prereg"]
     pw = pw[(pw["months"] == n_m) & (pw["procedure"] == "by")]
     if len(pw):
-        top = pw.loc[pw["annual_sharpe"].idxmax()]
+        top = pw.iloc[int(pw["annual_sharpe"].to_numpy().argmax())]
         parts.append(
             f"In the family-wide power simulation at {count(n_m)} months, a true annual Sharpe "
             f"ratio of {num(top['annual_sharpe'])} is detected at most "

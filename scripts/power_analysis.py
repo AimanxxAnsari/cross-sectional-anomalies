@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from csa.stats import pooled_mean_bootstrap, simulate_power
+from csa.stats.power import Procedure
 from csa.stats.size import nw_size_study
 
 RESULTS = Path(__file__).resolve().parent.parent / "results"
@@ -47,7 +48,8 @@ def bootstrap_size(n: int, n_sims: int = 1000, n_boot: int = 999) -> dict[str, o
 
 def main() -> None:
     rows = []
-    grid = itertools.product([24, 120, 240], [0.25, 0.5, 1.0], [0.0, 0.3], ["by", "bh"])
+    procedures: list[Procedure] = ["by", "bh"]
+    grid = itertools.product([24, 120, 240], [0.25, 0.5, 1.0], [0.0, 0.3], procedures)
     for months, sharpe, corr, proc in grid:
         r = simulate_power(
             n_months=months,

@@ -12,6 +12,7 @@ import argparse
 import itertools
 import logging
 from pathlib import Path
+from typing import Any, cast
 
 import pandas as pd
 import pyarrow.parquet as pq
@@ -65,7 +66,7 @@ def run_pilot(raw: Path, out: Path) -> None:
         panel = panel.loc[panel["yyyymm"] < LAST_YYYYMM_EXCLUSIVE]  # keep 2024-2025 out
         pub = published_counts(raw / "PredictorPortsFull.parquet", name)
         for lag, ties in itertools.product(LAGS, TIES):
-            row = doc.loc[name].copy()
+            row = cast(pd.Series, doc.loc[name]).copy()
             row["Acronym"] = name
             rules = rules_from_signal_doc(row, signal_lag=lag, ties=ties)
             members = build_membership(panel, rules)
@@ -112,7 +113,8 @@ def run_pilot(raw: Path, out: Path) -> None:
 def _periods(month: pd.Series) -> pd.PeriodIndex:
     """Running month numbers to monthly periods."""
     m = month.astype("int64")
-    return pd.PeriodIndex.from_fields(
+    # from_fields exists at runtime but is missing from the pandas stubs
+    return pd.PeriodIndex.from_fields(  # type: ignore[attr-defined,no-any-return]
         year=(m // 12).to_numpy(), month=(m % 12 + 1).to_numpy(), freq="M"
     )
 
@@ -133,7 +135,9 @@ def _mean(x: pd.Series) -> float:
     return float(x.mean()) if len(x) else float("nan")
 
 
-def _one_signal(name, doc_row, fam_row, ctx):  # type: ignore[no-untyped-def]
+def _one_signal(
+    name: str, doc_row: pd.Series, fam_row: pd.Series, ctx: dict[str, Any]
+) -> dict[str, Any]:
     """Rebuild, validate, and measure turnover and spreads for one signal."""
     rules = rules_from_signal_doc(doc_row, signal_lag=DEFAULT_LAG, ties=DEFAULT_TIES)
     panel = read_signal_panel(ctx["raw"] / "Predictors.parquet", name)
@@ -143,7 +147,13 @@ def _one_signal(name, doc_row, fam_row, ctx):  # type: ignore[no-untyped-def]
     pub = published_counts(ctx["raw"] / "PredictorPortsFull.parquet", name, meta=ctx["meta"])
     res = validate_counts(members, pub)
     sy, py = int(fam_row["sample_end_year"]), int(fam_row["year"])
-    result = {"rules": rules, "res": res, "turnover": None, "spreads": None, "note": ""}
+    result: dict[str, Any] = {
+        "rules": rules,
+        "res": res,
+        "turnover": None,
+        "spreads": None,
+        "note": "",
+    }
     try:
         t = two_sided_turnover(members)
         w = _window_masks(t["month"], sy, py)
@@ -185,14 +195,15 @@ def run_all(raw: Path, out: Path) -> None:
             "value": sp["BidAskSpread"],
         }
     )
-    ctx = {
+    ctx: dict[str, Any] = {
         "raw": raw,
         "meta": read_published_meta(raw / "PredictorPortsFull.parquet"),
         "spread": spread,
     }
     val_rows, turn_rows, spr_rows = [], [], []
-    for name, frow in fam.iterrows():
-        drow = doc.loc[name].copy()
+    for key, frow in fam.iterrows():
+        name = str(key)
+        drow = cast(pd.Series, doc.loc[name]).copy()
         drow["Acronym"] = name
         base = {
             "signalname": name,
@@ -283,8 +294,9 @@ def run_costs(raw: Path, out: Path, interim: Path) -> None:
     doc = pd.read_csv(raw / "SignalDoc.csv").set_index("Acronym")
     spread = _spread_panel(raw)
     frames = []
-    for name, vrow in val.iterrows():
-        drow = doc.loc[name].copy()
+    for key, vrow in val.iterrows():
+        name = str(key)
+        drow = cast(pd.Series, doc.loc[name]).copy()
         drow["Acronym"] = name
         rules = rules_from_signal_doc(drow, signal_lag=DEFAULT_LAG, ties=DEFAULT_TIES)
         panel = read_signal_panel(raw / "Predictors.parquet", name)
@@ -312,13 +324,15 @@ def costs_summary(pre: pd.DataFrame, fam: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for name, g in pre.groupby("signalname"):
         f = fam.loc[name]
-        sample_end, pub = windows_from_years(int(f["sample_end_year"]), int(f["year"]))
+        sample_end, pub = windows_from_years(
+            int(cast(int, f["sample_end_year"])), int(cast(int, f["year"]))
+        )
         per = g["month"].dt.to_period("M")
         masks = {
             "in_sample": per <= sample_end.to_period("M"),
             "post_pub": per > pub.to_period("M"),
         }
-        row = {"signalname": name, "status": g["status"].iloc[0]}
+        row: dict[str, object] = {"signalname": name, "status": g["status"].iloc[0]}
         for k, m in masks.items():
             s = g.loc[m]
             row[f"mean_cost_bps_{k}"] = 1e4 * float(s["cost"].mean()) if len(s) else float("nan")
@@ -334,7 +348,7 @@ def costs_summary(pre: pd.DataFrame, fam: pd.DataFrame) -> pd.DataFrame:
 
 def summarise(v: pd.DataFrame) -> pd.DataFrame:
     """Counts by status, then pass rates by Cat.Data and Portfolio Period."""
-    rows = []
+    rows: list[dict[str, object]] = []
     for s in ("pass", "fail", "unsupported"):
         rows.append({"dimension": "status", "level": s, "n_total": int((v["status"] == s).sum())})
     for dim, col in (("cat_data", "cat_data"), ("portfolio_period", "portfolio_period")):

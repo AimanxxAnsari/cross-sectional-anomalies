@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.figure import Figure
 
 from csa.plotting import Theme, ref_line, save_light_dark, title
 
@@ -52,7 +54,7 @@ def decay_subtitle(f: dict[str, float]) -> str:
     )
 
 
-def draw_decay(results: Path, t: Theme) -> plt.Figure:
+def draw_decay(results: Path, t: Theme) -> Figure:
     """Left: pooled mean by period. Right: each anomaly's post-publication change, sorted.
 
     The pooled bars give the headline. The per-anomaly dots show the fall is broad and not
@@ -152,7 +154,7 @@ def breakeven_subtitle(f: dict[str, float]) -> str:
     )
 
 
-def draw_breakeven(results: Path, t: Theme) -> plt.Figure:
+def draw_breakeven(results: Path, t: Theme) -> Figure:
     df = breakeven_table(results)
     f = breakeven_facts(df)
     fig, ax = plt.subplots(figsize=(9, 6.2))
@@ -225,7 +227,7 @@ def survivors_subtitle(s: pd.DataFrame, h: pd.Series) -> str:
     )
 
 
-def draw_survivors(results: Path, t: Theme) -> plt.Figure:
+def draw_survivors(results: Path, t: Theme) -> Figure:
     s = survivors_table(results)
     h = _read(results, "h5_holdout.csv").iloc[0]
     fig, ax = plt.subplots(figsize=(9, 5.6))
@@ -273,7 +275,7 @@ def draw_survivors(results: Path, t: Theme) -> plt.Figure:
     return fig
 
 
-CHARTS: dict[str, Callable[[Path, Theme], plt.Figure]] = {
+CHARTS: dict[str, Callable[[Path, Theme], Figure]] = {
     "decay": draw_decay,
     "breakeven": draw_breakeven,
     "survivors": draw_survivors,
@@ -285,7 +287,7 @@ def make_charts(results: Path, out_dir: Path) -> list[Path]:
     written: list[Path] = []
     for name, fn in CHARTS.items():
         path = out_dir / f"{name}.png"
-        save_light_dark(lambda th, fn=fn: fn(results, th), path)
+        save_light_dark(partial(fn, results), path)
         written += [path, out_dir / f"{name}-dark.png"]
     return written
 
