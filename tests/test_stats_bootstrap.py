@@ -200,6 +200,17 @@ def test_pooled_mean_bootstrap_errors() -> None:
         pooled_mean_bootstrap(np.random.default_rng(0).normal(size=50), ci_level=1.0)
 
 
+def test_pooled_mean_bootstrap_allows_twelve_months_but_not_eleven() -> None:
+    x = np.random.default_rng(11).normal(0.01, 0.02, 12)
+    res = pooled_mean_bootstrap(x, block_length=3, n_boot=199, rng=1)
+    assert res.n == 12 and 0.0 < res.p_value <= 1.0
+    with pytest.raises(StatsInputError):
+        pooled_mean_bootstrap(x[:11], block_length=3, n_boot=199, rng=1)
+    # romano_wolf keeps its own, stricter minimum of 20 months
+    with pytest.raises(StatsInputError):
+        romano_wolf(np.random.default_rng(0).normal(size=(12, 3)), n_boot=50)
+
+
 def _unbalance(gen: np.random.Generator, x: np.ndarray, min_len: int = 60) -> np.ndarray:
     """Blank out a random head and tail of each column, keeping at least min_len months."""
     out = x.copy()

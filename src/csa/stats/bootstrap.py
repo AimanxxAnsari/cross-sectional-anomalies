@@ -65,6 +65,7 @@ from csa.stats.newey_west import default_lags
 BlockMethod = Literal["stationary", "moving"]
 Studentisation = Literal["iid", "hac"]
 MIN_OBS = 20
+MIN_OBS_POOLED = 12  # one year, the first look of the v2 forward test
 
 
 def default_block_length(n: int) -> int:
@@ -333,13 +334,14 @@ def pooled_mean_bootstrap(
 ) -> PooledMeanBootstrap:
     """Block-bootstrap test of H0: mean = 0 for a single return series (for a pooled portfolio).
 
-    Inputs: returns_1d, periodic returns (decimals, at least 20, no NaNs); block_length (None for
+    Inputs: returns_1d, periodic returns (decimals, at least 12, no NaNs; 12 allows a first look
+    at one year, while the multi-series romano_wolf still needs 20); block_length (None for
     ceil(n^(1/3))); n_boot replications; rng a Generator or integer seed; alternative "greater"
     (default, mean > 0), "less" or "two-sided"; ci_level in (0, 1) for the percentile CI.
     The null distribution comes from the series re-centred to mean zero, studentised by the
     iid standard error in the data and in each replication. p = (1 + count) / (B + 1).
     """
-    x = as_vector(returns_1d, "returns_1d", MIN_OBS)
+    x = as_vector(returns_1d, "returns_1d", MIN_OBS_POOLED)
     level = check_unit_interval(ci_level, "ci_level")
     check_test_options(alternative, "normal")
     n = x.size
