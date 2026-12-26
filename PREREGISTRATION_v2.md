@@ -9,12 +9,13 @@ v1 ([PREREGISTRATION.md](PREREGISTRATION.md), results at tag `v1.0.0`) stays fro
 is recomputed, and no v1 result file has changed since `v1.0.0`; later commits only add files.
 Background for every choice is in [docs/v2_feasibility.md](docs/v2_feasibility.md).
 
-**Frozen inputs.** The analysis code is at commit `acee1ac` on branch `part2-polish`, and the tag
+**Frozen inputs.** The analysis code is at commit `4a8ee33` on branch `part2-polish`, and the tag
 covers it. These files are frozen with it (sha256):
 
 | File | sha256 |
 |---|---|
 | `results/power_v2_cutoffs.csv` | `3b597f3af2f9ab7cc9599fce82970054bba167c955ea2ba8e33f5e7fd5d880e6` |
+| `results/power_v2_cutoffs_lower.csv` | `e6f773d6e682f5ca523912a5f738a5680a50cdb6b6ebeedacd32cea913204dd8` |
 | `results/v2_eb_posteriors.csv` | `43cbd8c3c2b8404d555cc5db7c363a0fa93a6552805e919ff8e71be774d5b5df` |
 | `results/v2_pool_narrow.csv` | `b11ac1066bdedbd93ce7646a6e0dd23c9e07d24296fa8c02778480e318835a12` |
 | `results/v2_pool_wide.csv` | `0e79cbefb0cc9d19dc66957263e8f51e9b3a0e65bff07ebef79fbeee18ea31ce` |
@@ -335,12 +336,15 @@ of "strong" is labelled "directional", or "not run".
 * **Strong evidence against.** All of the following hold:
   * F1 never rejected;
   * at the last look that ran, the pool's mean is below zero;
-  * the mirrored test rejects at some look, with that look's max count. The mirrored test is the
-    procedure of section 4.2 on the negated pool series, and it is run at every look.
+  * the mirrored test rejects at some look. The mirrored test is the procedure of section 4.2 on
+    the negated pool series, run at every look, with its own max counts: 17, 73 and 92 for the
+    narrow pool at looks 1, 2 and 3 (`results/power_v2_cutoffs_lower.csv`). They were set the same
+    way as the upper-tail ones, the strictest of the three nulls on negated paths
+    (`scripts/power_v2_lower_tail.py`); the block-resample null was binding at every look. If the
+    narrow pool shrinks, they are recalibrated with that script alongside the upper-tail ones.
 
-  The max counts were calibrated for the upper tail only, so the mirrored test's false-positive rate
-  has not been checked; "against" is reported with that caveat. If F1 rejected at any look,
-  "against" cannot be declared. If both directions ever reject, the result is reported as "mixed".
+  If F1 rejected at any look, "against" cannot be declared. If both directions ever reject, the
+  result is reported as "mixed".
 * **F1w** can never give strong evidence. If F1 fails and F1w rejects, the result is reported as
   "secondary only, directional".
 * **I1 strong.** All of the following hold:
@@ -376,6 +380,11 @@ Every number here is written to `results/` by `scripts/power_v2.py`.
     is registered.
   * **Without calibration**, the same 3-look rule on raw p-values gave 6.5% and 7.9% under the
     Gaussian null (`results/power_v2_cutoffs_ar1.csv`).
+* **Size of the mirrored test.** With its own max counts, on fresh paths (seed 20261228, 10,000
+  paths), the narrow pool's false-positive rate at any look is 4.2% (block resample), 3.4%
+  (Gaussian AR(1)) and 4.0% (t(4) AR(1)) (`results/power_v2_size_check_lower.csv`). With the
+  upper-tail max counts it would have been 3.9% to 4.7%, and 6.3% for the wide pool under block
+  resampling (`results/power_v2_size_check_lower_upper_cutoffs.csv`).
 * **Power: chance of rejecting at any look** (`results/power_v2.csv`). Each cell gives the range
   over the three noise models:
 
@@ -446,6 +455,14 @@ All of these were decided on 2026-12-26.
 * **D14. Fat tails.** Calibrate on resampled real months, then take the strictest of three noise
   models, because resampling alone reached 6.8% to 7.2% under t(4) noise.
 * **D15. Timestamp.** A GitHub push and release of the `v2-prereg` tag.
+* **D16. Mirrored test.** Its own lower-tail max counts, set by the same strictest-of-three rule,
+  because the upper-tail counts let the wide pool reach 6.3%.
+* **D17. Pool exits.** A signal leaves only for the release-based reasons in section 4.4 step 3,
+  with a 12-month discontinued rule, never because of the look length. This removes a circular rule
+  in the earlier draft.
+* **D18. Trigger.** Counted on the narrow pool, looks in increasing order, F1w at the same look or
+  "not run".
+* **D19. Strong-for timing rule.** Consecutive 12-month blocks instead of calendar years.
 
 ## 11. Deviations log
 
