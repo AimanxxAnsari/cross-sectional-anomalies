@@ -24,7 +24,7 @@ summary quoted or reported the specific text. Short quotes are copied from the t
 4. **Forward test.** OSAP has released once a year since 2024, in October for the last two, and each
    release covers data through the previous December. Calendar 2026 plausibly appears around
    August to October 2027. Nobody has promised it. Two of the 11 gross survivors (SmileSlope,
-   dCPVolSpread) end in December 2022, so the forward pool is at most 9.
+   dCPVolSpread) end in 2023-01 (corrected from December 2022 using results/v2_pool_narrow.csv), so the forward pool is at most 9.
 5. **Power is the real constraint.** One year of data can only detect an annual Sharpe ratio of
    about 1.3 to 2.5 per signal (section 3.3). One year is a sign check, not strong evidence. A
    cumulative multi-release test is the only design that can reach strong evidence.
@@ -292,7 +292,7 @@ Recommended rules (to be fixed in v2):
 
 ### 4.5 Which signals can be in the forward pool
 
-Of the 11 gross survivors, **SmileSlope and dCPVolSpread end in December 2022** (OptionMetrics
+Of the 11 gross survivors, **SmileSlope and dCPVolSpread end in 2023-01** (first written as December 2022; the data say 2023-01) (OptionMetrics
 method change in March 2024) `[V]` (`docs/feasibility.md` section 1.2, from the 2026.10 release
 notes). They cannot be in a 2026 test unless a later release restores them. The pool is therefore
 **9 signals** (DivYieldST, AnnouncementReturn, AnalystRevision, VolumeTrend, ShortInterest,
