@@ -33,9 +33,11 @@ def i1_label(gate_reject: bool, n_reject: int, n_positive: int) -> str:
     return "not supported"
 
 
-def fmt(x: float, nd: int = 1) -> str:
-    """Number with fixed decimals, or 'n/a' for NaN."""
-    return "n/a" if pd.isna(x) else f"{x:.{nd}f}"
+def fmt(x: object, nd: int = 1) -> str:
+    """Number with fixed decimals, or 'n/a' for NaN or a missing value."""
+    if x is None or pd.isna(x):
+        return "n/a"
+    return f"{float(x):.{nd}f}"  # type: ignore[arg-type]
 
 
 def signal_rows(sig: pd.DataFrame) -> list[str]:
