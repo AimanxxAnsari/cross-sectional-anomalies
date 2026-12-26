@@ -33,3 +33,30 @@ def test_shape_matches_upper_tail_counts() -> None:
     up = null_counts(x, n_paths=5, n_boot=n_boot, seed=3, null="block_resample")[0]
     low = lower_tail_counts(x, n_paths=5, n_boot=n_boot, seed=3, null="block_resample", n_jobs=1)
     assert up.shape == low.shape
+
+
+def test_robust_lower_cutoffs_take_the_strictest_null() -> None:
+    """The registered max count at each look is the minimum over the per null max counts."""
+    from power_v2_lower_tail import robust_lower_cutoffs
+
+    from csa.v2.calibration import cutoffs_from_counts
+
+    rng = np.random.default_rng(5)
+    a = rng.integers(1, 1001, size=(4000, 3)).astype(np.int64)
+    b = rng.integers(1, 501, size=(4000, 3)).astype(np.int64)
+    rule = robust_lower_cutoffs({"ar1_normal": a, "ar1_t4": b}, n_boot=1000)
+    own = [
+        cutoffs_from_counts(
+            c,
+            looks=(12, 24, 36),
+            alphas=(0.01, 0.02, 0.02),
+            n_boot=1000,
+            block_length=3,
+            seed=20261225,
+            null="x",
+        ).max_count
+        for c in (a, b)
+    ]
+    assert rule.max_count == tuple(min(o[k] for o in own) for k in range(3))
+    assert rule.n_paths == 4000
+    assert max(rule.achieved_marginal) <= 0.02 + 1e-9
