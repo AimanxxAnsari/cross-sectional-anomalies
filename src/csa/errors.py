@@ -33,3 +33,16 @@ class StatsInputError(CSAError):
 
 class FrequencyError(StatsInputError):
     """The data frequency is missing, unknown, or does not match what the estimator expects."""
+
+
+# v2 forward, revision and international checks
+class AccessLogError(DataError):
+    """A locked v2 loader could not write its audit log line, so it returned nothing."""
+
+
+class InsufficientForwardMonthsError(DataError):
+    """A look asked for more balanced forward months than the file holds. Nothing was logged."""
+
+
+class MissingSignalError(DataError):
+    """A requested signal or factor is not in the file."""

@@ -1,0 +1,305 @@
+"""scripts/v2_run_look.py end to end on synthetic files. Nothing real is read."""
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+from types import ModuleType
+
+import numpy as np
+import pandas as pd
+import pytest
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+SIGNALS = ("A", "B", "ShortInterest", "VolumeTrend")
+
+
+def load_script() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("v2_run_look", SCRIPTS / "v2_run_look.py")
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["v2_run_look"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def make_release(path: Path, end: str = "2026-12", drop_b: bool = False, seed: int = 4) -> None:
+    rows = []
+    for k, s in enumerate(SIGNALS):
+        # Same values for the same month whatever the end date, so two releases can be compared.
+        rng = np.random.default_rng([seed, k])
+        full = rng.normal(0.8, 2.0, (200, 2))
+        dates = pd.period_range("2015-01", end, freq="M")
+        for i, d in enumerate(dates):
+            if drop_b and s == "B" and d >= pd.Period("2026-01", "M"):
+                continue
+            ts = d.to_timestamp() + pd.Timedelta(days=27)
+            rows.append((s, "LS", ts, full[i, 0]))
+            rows.append((s, "01", ts, full[i, 1]))
+    pd.DataFrame(rows, columns=["signalname", "port", "date", "ret"]).to_csv(path, index=False)
+
+
+def make_support(tmp_path: Path) -> dict[str, Path]:
+    pool = tmp_path / "pool.csv"
+    pd.DataFrame({"signalname": list(SIGNALS), "included": True}).to_csv(pool, index=False)
+    rng = np.random.default_rng(9)
+    idx = pd.period_range("2000-01", periods=200, freq="M").to_timestamp(how="end").normalize()
+    noise = pd.DataFrame(rng.normal(0.004, 0.02, (200, 4)), index=idx, columns=list(SIGNALS))
+    noise.index.name = "date"
+    noise_path = tmp_path / "noise.csv"
+    noise.to_csv(noise_path)
+    return {"pool": pool, "noise": noise_path}
+
+
+CAL = ["--n-paths", "60", "--n-boot", "99"]
+
+
+def test_calibrate_then_run_writes_the_look_and_logs(tmp_path: Path) -> None:
+    mod = load_script()
+    rel = tmp_path / "rel.csv"
+    make_release(rel)
+    sup = make_support(tmp_path)
+    cuts = tmp_path / "cuts.json"
+    root = ["--repo-root", str(tmp_path)]
+    assert (
+        mod.main(
+            [
+                *root,
+                "calibrate",
+                "--noise-panel",
+                str(sup["noise"]),
+                "--members",
+                ",".join(SIGNALS),
+                "--out",
+                str(cuts),
+                *CAL,
+            ]
+        )
+        == 0
+    )
+    pd.DataFrame(
+        {
+            "signalname": list(SIGNALS),
+            "v1_sharpe": 0.8,
+            "posterior_mean": 0.5,
+            "posterior_sd": 0.2,
+            "pi_low_12": -1.0,
+            "pi_high_12": 2.0,
+        }
+    ).to_csv(tmp_path / "eb.csv", index=False)
+    idx = pd.period_range("2026-01", periods=12, freq="M").to_timestamp(how="end").normalize()
+    costs = pd.DataFrame(
+        [(s, d, 0.001, 0.5) for s in ("ShortInterest", "VolumeTrend") for d in idx],
+        columns=["signalname", "date", "cost", "turnover"],
+    )
+    costs.to_csv(tmp_path / "costs.csv", index=False)
+    out = tmp_path / "out"
+    code = mod.main(
+        [
+            *root,
+            "run",
+            "--release",
+            str(rel),
+            "--look",
+            "1",
+            "--cutoffs",
+            str(cuts),
+            "--pool",
+            str(sup["pool"]),
+            "--reason",
+            "test look",
+            "--out-dir",
+            str(out),
+            "--eb-posteriors",
+            str(tmp_path / "eb.csv"),
+            "--costs-csv",
+            str(tmp_path / "costs.csv"),
+        ]
+    )
+    assert code == 0
+    row = pd.read_csv(out / "v2_look1.csv").iloc[0]
+    assert row["n_months"] == 12
+    assert row["last_month"] == "2026-12"
+    assert row["seed"] == 20261225
+    assert row["count"] <= 100
+    assert (out / "v2_look1_e1.csv").exists()
+    net = pd.read_csv(out / "v2_look1_net.csv")
+    assert set(net["signal"]) == {"ShortInterest", "VolumeTrend"}
+    assert (net["decision"] == "none (descriptive)").all()
+    log = [
+        json.loads(x)
+        for x in (tmp_path / "logs" / "forward_unlocks.jsonl").read_text().splitlines()
+    ]
+    assert len(log) == 1
+    assert log[0]["look"] == 1
+
+
+def test_run_refuses_before_opening_when_the_pool_shrank(tmp_path: Path) -> None:
+    mod = load_script()
+    rel = tmp_path / "rel.csv"
+    make_release(rel, drop_b=True)  # B has no 2026 months
+    sup = make_support(tmp_path)
+    cuts = tmp_path / "cuts.json"
+    root = ["--repo-root", str(tmp_path)]
+    mod.main(
+        [
+            *root,
+            "calibrate",
+            "--noise-panel",
+            str(sup["noise"]),
+            "--members",
+            ",".join(SIGNALS),
+            "--out",
+            str(cuts),
+            *CAL,
+        ]
+    )
+    code = mod.main(
+        [
+            *root,
+            "run",
+            "--release",
+            str(rel),
+            "--look",
+            "1",
+            "--cutoffs",
+            str(cuts),
+            "--pool",
+            str(sup["pool"]),
+            "--reason",
+            "x",
+            "--out-dir",
+            str(tmp_path / "o"),
+        ]
+    )
+    assert code == 2
+    assert not (tmp_path / "logs" / "forward_unlocks.jsonl").exists()
+    # Recalibrate for the reduced pool, and then it runs.
+    small = tmp_path / "small.json"
+    mod.main(
+        [
+            *root,
+            "calibrate",
+            "--noise-panel",
+            str(sup["noise"]),
+            "--members",
+            "A,ShortInterest,VolumeTrend",
+            "--out",
+            str(small),
+            *CAL,
+        ]
+    )
+    code = mod.main(
+        [
+            *root,
+            "run",
+            "--release",
+            str(rel),
+            "--look",
+            "1",
+            "--cutoffs",
+            str(small),
+            "--pool",
+            str(sup["pool"]),
+            "--reason",
+            "x",
+            "--out-dir",
+            str(tmp_path / "o"),
+        ]
+    )
+    assert code == 0
+    row = pd.read_csv(tmp_path / "o" / "v2_look1.csv").iloc[0]
+    assert row["members"] == "A;ShortInterest;VolumeTrend"
+    assert row["dropped"] == "B"
+
+
+def test_too_few_months_exits_nonzero_and_logs_nothing(tmp_path: Path) -> None:
+    mod = load_script()
+    rel = tmp_path / "rel.csv"
+    make_release(rel, end="2026-08")
+    sup = make_support(tmp_path)
+    cuts = tmp_path / "cuts.json"
+    root = ["--repo-root", str(tmp_path)]
+    mod.main(
+        [
+            *root,
+            "calibrate",
+            "--noise-panel",
+            str(sup["noise"]),
+            "--members",
+            ",".join(SIGNALS),
+            "--out",
+            str(cuts),
+            *CAL,
+        ]
+    )
+    code = mod.main(
+        [
+            *root,
+            "run",
+            "--release",
+            str(rel),
+            "--look",
+            "1",
+            "--cutoffs",
+            str(cuts),
+            "--pool",
+            str(sup["pool"]),
+            "--reason",
+            "x",
+            "--out-dir",
+            str(tmp_path / "o"),
+        ]
+    )
+    # Every signal has 8 forward months, fewer than 12, so all are dropped and the pool differs.
+    assert code == 2
+    assert not (tmp_path / "logs" / "forward_unlocks.jsonl").exists()
+
+
+def test_membership_and_revision_commands(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    mod = load_script()
+    rel = tmp_path / "rel.csv"
+    make_release(rel, drop_b=True)
+    sup = make_support(tmp_path)
+    root = ["--repo-root", str(tmp_path)]
+    assert (
+        mod.main(
+            [*root, "membership", "--release", str(rel), "--look", "1", "--pool", str(sup["pool"])]
+        )
+        == 0
+    )
+    text = capsys.readouterr().out
+    assert "dropped: B" in text
+    assert not (tmp_path / "logs").exists()  # dates only, nothing logged
+    fam = pd.DataFrame({"signalname": list(SIGNALS), "year": 2016})
+    fam.to_csv(tmp_path / "family.csv", index=False)
+    old = tmp_path / "old.csv"
+    make_release(old, end="2025-12")
+    new = tmp_path / "new.csv"
+    make_release(new, drop_b=False)
+    out = tmp_path / "rev.csv"
+    code = mod.main(
+        [
+            *root,
+            "revision",
+            "--new",
+            str(new),
+            "--old",
+            str(old),
+            "--reason",
+            "rev",
+            "--family",
+            str(tmp_path / "family.csv"),
+            "--pool",
+            str(sup["pool"]),
+            "--out",
+            str(out),
+        ]
+    )
+    assert code == 0
+    tab = pd.read_csv(out)
+    assert (tab["r2"] > 0.999).all()
+    assert not tab["changed"].any()
+    assert len((tmp_path / "logs" / "v2_revision_checks.jsonl").read_text().splitlines()) == 2
