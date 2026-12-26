@@ -1,0 +1,9 @@
+label,grouping,group,n,survivors_by,n_p_below_q,share_p_below_q,mean_bps
+EXPLORATORY (not pre-registered),all,all_placebos,113,3,20,0.17699115044247787,12.36572027708879
+EXPLORATORY (not pre-registered),variant_group,other_placebo,57,0,5,0.08771929824561403,-0.3708093979052476
+EXPLORATORY (not pre-registered),variant_group,variant_of_predictor,56,3,15,0.26785714285714285,25.329687981993434
+EXPLORATORY (not pre-registered),predictability_in_op,4_not,14,0,0,0.0,-8.74568539958403
+EXPLORATORY (not pre-registered),predictability_in_op,indirect,99,3,20,0.20202020202020202,15.351171584901108
+EXPLORATORY (not pre-registered),quarterly,not_quarterly,78,0,9,0.11538461538461539,2.355435697195949
+EXPLORATORY (not pre-registered),quarterly,quarterly,35,3,11,0.3142857142857143,34.67435448370713
+EXPLORATORY (not pre-registered),published_predictors,h2_family,208,11,72,0.34615384615384615,33.081114874210854

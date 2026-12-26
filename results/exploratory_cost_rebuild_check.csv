@@ -1,0 +1,3 @@
+label,signalname,max_abs_cost_diff,n_months
+EXPLORATORY (not pre-registered),AbnormalAccruals,0.0,617
+EXPLORATORY (not pre-registered),AccrualsBM,0.0,713
