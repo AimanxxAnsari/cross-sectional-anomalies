@@ -312,15 +312,21 @@ def run_i2(
     """Descriptive I2: ex-US mean before publication minus after, beside the US figures.
 
     Inputs: ex-US months-by-signal returns (decimals), publication and sample end years per
-    signal, and the v1 table results/h1_decay_per_anomaly.csv (columns signalname, post_sample,
-    post_publication, monthly means in decimals). Output columns: signal, n_pre, n_post,
+    signal, and the v1 table results/h1_decay_per_anomaly.csv (columns signalname,
+    in_sample_mean, post_sample, post_publication, in decimals). In that table post_sample and
+    post_publication are regression coefficients, the change from the in-sample mean, so the US
+    window means are in_sample_mean plus each coefficient. Output columns: signal, n_pre, n_post,
     exus_pre_bps, exus_post_bps, exus_diff_bps (pre minus post, NaN with exus_reason when the
     pre window has fewer than min_pre_months months), us_pre_bps, us_post_bps, us_diff_bps,
     source. No test is run.
     """
+    # Only these numeric columns are needed; the v1 table also has text columns.
+    us_cols = us_table.set_index("signalname")[
+        ["in_sample_mean", "post_sample", "post_publication"]
+    ]
     us_rec = {
         str(k): {str(c): float(v) for c, v in row.items()}
-        for k, row in us_table.set_index("signalname").to_dict("index").items()
+        for k, row in us_cols.to_dict("index").items()
     }
     rows = []
     for name in returns.columns:
@@ -343,8 +349,10 @@ def run_i2(
         post_bps = float(post.mean()) * BPS if len(post) else np.nan
         us_pre = us_post = np.nan
         if name in us_rec:
-            us_pre = us_rec[name]["post_sample"] * BPS
-            us_post = us_rec[name]["post_publication"] * BPS
+            rec = us_rec[name]
+            # Coefficients are changes from the in-sample mean, not means themselves.
+            us_pre = (rec["in_sample_mean"] + rec["post_sample"]) * BPS
+            us_post = (rec["in_sample_mean"] + rec["post_publication"]) * BPS
         rows.append(
             {
                 "signal": name,

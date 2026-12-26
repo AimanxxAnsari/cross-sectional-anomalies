@@ -193,8 +193,10 @@ def test_i2_pre_minus_post_and_short_pre_window() -> None:
     us = pd.DataFrame(
         {
             "signalname": ["STreversal", "Tax"],
+            "in_sample_mean": [0.03, 0.004],
             "post_sample": [0.02, 0.001],
             "post_publication": [0.005, 0.0005],
+            "alternative": ["less", "less"],
         }
     )
     out = run_i2(
@@ -212,6 +214,9 @@ def test_i2_pre_minus_post_and_short_pre_window() -> None:
     assert np.isnan(out.loc["Tax", "exus_diff_bps"])
     assert "12 months" in out.loc["Tax", "exus_reason"]
     assert out.loc["Tax", "us_diff_bps"] == pytest.approx(5.0)
+    # The v1 coefficients are changes from the in-sample mean, so the US means add it back.
+    assert out.loc["STreversal", "us_pre_bps"] == pytest.approx(500.0)
+    assert out.loc["STreversal", "us_post_bps"] == pytest.approx(350.0)
 
 
 def test_wide_by_osap_orders_and_renames(tmp_path: Path) -> None:

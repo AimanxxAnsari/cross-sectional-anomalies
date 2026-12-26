@@ -480,6 +480,7 @@ All of these were decided on 2026-12-26.
 |---|---|---|---|---|
 | 2026-12-26 | 5 | Compared with the research memo (docs/v2_feasibility.md section 7.1): I1 moved from primary to secondary (D1, D2); the memo's pre-publication window and pooled sign test were replaced by the gate-then-Holm order | One coherent secondary family, as the review asked | Before any data |
 | 2026-12-26 | 2, 5 | The JKP loader's column names were changed to match the real file: one `n_countries` column instead of `n_stocks` and `n_stocks_min` (unused in the analysis). Direction checked: `ret` is already signed, used as given (docs/jkp_direction_check.md) | File-format adapter fix allowed by section 11 | Before any JKP return was read |
+| 2026-12-26 | 5 | First I1/I2 run (logged 2026-12-26T23:45:56Z) crashed before printing or writing anything, while reading the v1 US table for I2. Fixed two bugs in `run_i2`: it now reads only the numeric columns it needs, and it computes the US window means as `in_sample_mean` plus the `post_sample` or `post_publication` coefficient (it had used the coefficients as means). I1 code unchanged | Bug fix in a descriptive measure; the JKP file was opened once, no result was seen | After the JKP file was opened, before any result was seen |
 
 **Allowed changes after registration.** Bug fixes in loaders and file-format adapters are allowed,
 and so is an extension under D8. Each is logged here with its reason before the data it affects are

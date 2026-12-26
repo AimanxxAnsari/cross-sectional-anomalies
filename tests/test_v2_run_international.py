@@ -58,7 +58,13 @@ def write_inputs(tmp_path: Path) -> Path:
         }
     ).to_csv(tmp_path / "family.csv", index=False)
     pd.DataFrame(
-        {"signalname": list(FACTORS), "post_sample": 0.01, "post_publication": 0.004}
+        {
+            "signalname": list(FACTORS),
+            "in_sample_mean": 0.012,
+            "post_sample": 0.01,
+            "post_publication": 0.004,
+            "alternative": "less",
+        }
     ).to_csv(tmp_path / "us.csv", index=False)
     return path
 
