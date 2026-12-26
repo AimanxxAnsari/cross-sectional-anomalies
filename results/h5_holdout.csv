@@ -1,0 +1,2 @@
+basis,net,signals,n_signals,first_month,last_month,n_months,n_missing_months,mean_bps,mean_gross_bps,mean_cost_bps,t_iid,p_one_sided,ci_low_bps,ci_high_bps,ci_level,block_length,n_boot,seed,alpha,reject_null
+h3_primary_net,True,ShortInterest,1,2024-01,2025-12,24,0,85.18837313795396,146.3332778379705,61.144904700016546,0.882415578546641,0.21207879212078792,-116.66646912258746,274.3251163050416,0.95,3,10000,20261225,0.05,False
