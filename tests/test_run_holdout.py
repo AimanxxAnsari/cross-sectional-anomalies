@@ -13,7 +13,7 @@ import pytest
 
 from csa import pipeline
 from csa.data import DataConfig
-from csa.errors import HoldoutLockedError
+from csa.errors import HoldoutLockedError, StatsInputError
 from csa.registered import REGISTERED
 
 _spec = importlib.util.spec_from_file_location(
@@ -143,12 +143,32 @@ def test_refuses_a_second_unlock(setup) -> None:
     assert len(cfg.holdout_log_path.read_text().strip().splitlines()) == 1
 
 
-def test_missing_cost_month_is_reported_not_filled(setup) -> None:
+def test_missing_cost_month_refuses_before_the_unlock(setup) -> None:
     paths, cfg = setup
     c = make_costs()
     c = c[~((c.signalname == "A") & (c.month == pd.Timestamp("2024-06-30")))]
     c.to_parquet(paths["costs"], index=False)
+    with pytest.raises(StatsInputError, match="missing months"):
+        rh.run(paths, cfg, require_clean_tree=False)
+    assert not cfg.holdout_log_path.exists()
+
+
+def test_missing_return_month_is_reported_not_filled(setup) -> None:
+    paths, cfg = setup
+    ports = pd.read_parquet(paths["returns"])
+    drop = (ports.signalname == "A") & (ports.date == pd.Timestamp("2024-06-30"))
+    ports[~drop].to_parquet(paths["returns"], index=False)
     summary, panel = rh.run(paths, cfg, require_clean_tree=False)
     assert summary.iloc[0]["n_months"] == 23
     assert summary.iloc[0]["n_missing_months"] == 1
     assert not panel.loc[panel["month"] == "2024-06", "complete"].item()
+
+
+def test_survives_column_mismatch_refuses_before_the_unlock(setup) -> None:
+    paths, cfg = setup
+    h3 = pd.read_csv(paths["h3_primary"])
+    h3["survives"] = [False, True, False]
+    h3.to_csv(paths["h3_primary"], index=False)
+    with pytest.raises(StatsInputError, match="differ"):
+        rh.run(paths, cfg, require_clean_tree=False)
+    assert not cfg.holdout_log_path.exists()

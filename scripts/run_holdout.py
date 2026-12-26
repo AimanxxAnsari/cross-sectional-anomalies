@@ -70,7 +70,12 @@ def survivors(frame: pd.DataFrame, q: float) -> list[str]:
 
 def select(paths: dict[str, Path], spec: RegisteredSpec) -> Selection:
     """Apply the registered fallback chain: H3 primary, then H2 gross, then all predictors."""
-    h3 = survivors(pd.read_csv(paths["h3_primary"]), spec.fdr_q)
+    h3_frame = pd.read_csv(paths["h3_primary"])
+    h3 = survivors(h3_frame, spec.fdr_q)
+    if "survives" in h3_frame:
+        stored = h3_frame.loc[h3_frame["survives"].astype(bool), SIGNAL].tolist()
+        if stored != h3:
+            raise StatsInputError(f"H3 survivors {h3} differ from the survives column {stored}")
     if h3:
         return Selection(h3, "h3_primary_net", net=True)
     h2 = survivors(pd.read_csv(paths["h2_gross"]), spec.fdr_q)
@@ -98,27 +103,44 @@ def check_clean_tree(repo_root: Path) -> None:
         raise HoldoutLockedError("commit or stash changes before opening the holdout")
 
 
-def holdout_panel(
-    returns: pd.DataFrame, costs: pd.DataFrame, sel: Selection, spec: RegisteredSpec
-) -> pd.DataFrame:
-    """Monthly gross, cost and net of the equal-weighted portfolio over the 24 holdout months.
+def holdout_months(spec: RegisteredSpec) -> pd.PeriodIndex:
+    return pd.period_range(spec.first_holdout_month, spec.last_holdout_month, freq="M")
 
-    A month is used only if every selected signal has a return (and a cost, for a net test), so
-    the portfolio weights never change silently. Missing months are reported, not filled.
-    """
-    months = pd.period_range(spec.first_holdout_month, spec.last_holdout_month, freq="M")
-    r = returns.loc[returns[SIGNAL].isin(sel.names)].copy()
-    r["month"] = pd.PeriodIndex(pd.to_datetime(r["date"]), freq="M")
-    gross = r.pivot_table(index="month", columns=SIGNAL, values="ret", aggfunc="first")
-    gross = gross.reindex(index=months, columns=sel.names)
+
+def cost_panel(costs: pd.DataFrame, sel: Selection, spec: RegisteredSpec) -> pd.DataFrame:
+    """Months x signals cost (decimals). Zero for a gross basis. Reads no returns."""
+    months = holdout_months(spec)
+    if not sel.net:
+        return pd.DataFrame(0.0, index=months, columns=sel.names)
     c = costs.loc[costs[SIGNAL].isin(sel.names)].copy()
     c["month"] = pd.PeriodIndex(pd.to_datetime(c["month"]), freq="M")
     if c.duplicated([SIGNAL, "month"]).any():
         raise StatsInputError("holdout costs have duplicate (signal, month) rows")
     cost = c.pivot_table(index="month", columns=SIGNAL, values="cost", aggfunc="first")
-    cost = cost.reindex(index=months, columns=sel.names)
-    if not sel.net:
-        cost = cost.fillna(0.0) * 0.0
+    return cost.reindex(index=months, columns=sel.names)
+
+
+def check_costs_complete(cost: pd.DataFrame) -> None:
+    """Refuse before the unlock if any selected signal lacks a cost in a holdout month."""
+    missing = cost.isna()
+    if missing.any().any():
+        gaps = {str(k): int(v) for k, v in missing.sum().items() if v}
+        raise StatsInputError(f"holdout costs are missing months: {gaps}")
+
+
+def holdout_panel(
+    returns: pd.DataFrame, cost: pd.DataFrame, sel: Selection, spec: RegisteredSpec
+) -> pd.DataFrame:
+    """Monthly gross, cost and net of the equal-weighted portfolio over the holdout months.
+
+    A month is used only if every selected signal has a return and a cost, so the portfolio
+    weights never change silently. Missing months are reported, not filled.
+    """
+    months = holdout_months(spec)
+    r = returns.loc[returns[SIGNAL].isin(sel.names)].copy()
+    r["month"] = pd.PeriodIndex(pd.to_datetime(r["date"]), freq="M")
+    gross = r.pivot_table(index="month", columns=SIGNAL, values="ret", aggfunc="first")
+    gross = gross.reindex(index=months, columns=sel.names)
     complete = gross.notna().all(axis=1) & cost.notna().all(axis=1)
     out = pd.DataFrame(
         {
@@ -177,12 +199,14 @@ def run(
         check_clean_tree(cfg.repo_root)
     sel = select(paths, spec)
     log.info("H5 basis %s on %d signal(s): %s", sel.basis, len(sel.names), sel.names)
-    costs = pd.read_parquet(paths["costs"])
-    returns = load_holdout_returns(Path(paths["returns"]), reason=REASON, data_config=cfg)
-    panel = holdout_panel(returns, costs, sel, spec)
-    summary = summarise(panel, sel, spec)
+    cost = cost_panel(pd.read_parquet(paths["costs"]), sel, spec)
+    check_costs_complete(cost)
     out_dir = Path(paths["out_dir"])
     out_dir.mkdir(parents=True, exist_ok=True)
+    # Everything above reads no returns. The next line writes the unlock log entry.
+    returns = load_holdout_returns(Path(paths["returns"]), reason=REASON, data_config=cfg)
+    panel = holdout_panel(returns, cost, sel, spec)
+    summary = summarise(panel, sel, spec)
     summary.to_csv(out_dir / "h5_holdout.csv", index=False)
     monthly = panel.assign(
         gross_bps=panel["gross"] * BPS, cost_bps=panel["cost"] * BPS, net_bps=panel["net"] * BPS
