@@ -106,6 +106,8 @@ def test_calibrate_then_run_writes_the_look_and_logs(tmp_path: Path) -> None:
             str(cuts),
             "--pool",
             str(sup["pool"]),
+            "--narrow-pool",
+            str(sup["pool"]),
             "--reason",
             "test look",
             "--out-dir",
@@ -166,6 +168,8 @@ def test_run_refuses_before_opening_when_the_pool_shrank(tmp_path: Path) -> None
             str(cuts),
             "--pool",
             str(sup["pool"]),
+            "--narrow-pool",
+            str(sup["pool"]),
             "--reason",
             "x",
             "--out-dir",
@@ -200,6 +204,8 @@ def test_run_refuses_before_opening_when_the_pool_shrank(tmp_path: Path) -> None
             "--cutoffs",
             str(small),
             "--pool",
+            str(sup["pool"]),
+            "--narrow-pool",
             str(sup["pool"]),
             "--reason",
             "x",
@@ -245,6 +251,8 @@ def test_too_few_months_exits_nonzero_and_logs_nothing(tmp_path: Path) -> None:
             str(cuts),
             "--pool",
             str(sup["pool"]),
+            "--narrow-pool",
+            str(sup["pool"]),
             "--reason",
             "x",
             "--out-dir",
@@ -264,7 +272,21 @@ def test_membership_and_revision_commands(
     make_release(rel, drop_b=True)
     sup = make_support(tmp_path)
     root = ["--repo-root", str(tmp_path)]
-    assert mod.main([*root, "membership", "--release", str(rel), "--pool", str(sup["pool"])]) == 0
+    assert (
+        mod.main(
+            [
+                *root,
+                "membership",
+                "--release",
+                str(rel),
+                "--pool",
+                str(sup["pool"]),
+                "--narrow-pool",
+                str(sup["pool"]),
+            ]
+        )
+        == 0
+    )
     text = capsys.readouterr().out
     assert "dropped: B (ended before 2026-01)" in text
     assert "triggers look 1" in text
@@ -312,7 +334,18 @@ def test_run_refuses_a_look_that_is_not_the_triggered_one(tmp_path: Path) -> Non
         [*root, "calibrate", "--noise-panel", str(sup["noise"]), "--members",
          ",".join(SIGNALS), "--out", str(cuts), *CAL]
     )  # fmt: skip
-    base = [*root, "run", "--release", str(rel), "--cutoffs", str(cuts), "--pool", str(sup["pool"])]
+    base = [
+        *root,
+        "run",
+        "--release",
+        str(rel),
+        "--cutoffs",
+        str(cuts),
+        "--pool",
+        str(sup["pool"]),
+        "--narrow-pool",
+        str(sup["pool"]),
+    ]
     base += ["--reason", "x", "--out-dir", str(tmp_path / "o")]
     assert mod.main([*base, "--look", "2"]) == 2
     assert mod.main([*base, "--look", "1", "--looks-run", "1"]) == 2
@@ -327,8 +360,105 @@ def test_membership_applies_changed_list(
     make_release(rel)
     sup = make_support(tmp_path)
     args = ["--repo-root", str(tmp_path), "membership", "--release", str(rel)]
-    args += ["--pool", str(sup["pool"]), "--changed", "A"]
+    args += ["--pool", str(sup["pool"]), "--narrow-pool", str(sup["pool"]), "--changed", "A"]
     assert mod.main(args) == 0
     text = capsys.readouterr().out
     assert "dropped: A (definition changed)" in text
     assert "triggers look 1" in text
+
+
+def add_short_wide_member(release: Path, name: str = "W", months: int = 10) -> None:
+    """Append a signal that has only some forward months, so it breaks the wide balance."""
+    frame = pd.read_csv(release, parse_dates=["date"])
+    dates = pd.period_range("2026-01", periods=months, freq="M")
+    rows = [(name, "LS", d.to_timestamp() + pd.Timedelta(days=27), 0.5) for d in dates]
+    extra = pd.DataFrame(rows, columns=["signalname", "port", "date", "ret"])
+    pd.concat([frame, extra]).to_csv(release, index=False)
+
+
+def make_wide_pool(tmp_path: Path, extra: str = "W") -> Path:
+    wide = tmp_path / "wide.csv"
+    pd.DataFrame({"signalname": [*SIGNALS, extra], "included": True}).to_csv(wide, index=False)
+    return wide
+
+
+def run_args(
+    tmp_path: Path, rel: Path, cuts: Path, pool: Path, narrow: Path, look: str
+) -> list[str]:
+    return [
+        "--repo-root", str(tmp_path), "run", "--release", str(rel), "--look", look,
+        "--cutoffs", str(cuts), "--pool", str(pool), "--narrow-pool", str(narrow),
+        "--reason", "x", "--out-dir", str(tmp_path / "o"),
+    ]  # fmt: skip
+
+
+def test_wide_run_below_the_narrow_trigger_is_refused(tmp_path: Path) -> None:
+    mod = load_script()
+    rel = tmp_path / "rel.csv"
+    make_release(rel, end="2027-12")  # 24 balanced months: narrow triggers look 2
+    sup = make_support(tmp_path)
+    wide = make_wide_pool(tmp_path, extra="B")  # same members, the wide file just differs
+    cuts = tmp_path / "cuts.json"
+    mod.main(
+        ["--repo-root", str(tmp_path), "calibrate", "--noise-panel", str(sup["noise"]),
+         "--members", ",".join(SIGNALS), "--out", str(cuts), *CAL]
+    )  # fmt: skip
+    code = mod.main(run_args(tmp_path, rel, cuts, wide, sup["pool"], "1"))
+    assert code == 2
+    assert not (tmp_path / "logs" / "forward_unlocks.jsonl").exists()
+    assert not (tmp_path / "o").exists()
+
+
+def test_wide_pool_short_of_balanced_months_is_not_run(tmp_path: Path) -> None:
+    mod = load_script()
+    rel = tmp_path / "rel.csv"
+    make_release(rel)  # narrow has 12 balanced months, look 1
+    add_short_wide_member(rel, "W", months=10)  # wide has only 10 balanced months
+    sup = make_support(tmp_path)
+    wide = make_wide_pool(tmp_path)
+    cuts = tmp_path / "cuts.json"
+    mod.main(
+        ["--repo-root", str(tmp_path), "calibrate", "--noise-panel", str(sup["noise"]),
+         "--members", ",".join(SIGNALS), "--out", str(cuts), *CAL]
+    )  # fmt: skip
+    code = mod.main(run_args(tmp_path, rel, cuts, wide, sup["pool"], "1"))
+    assert code == 0
+    assert not (tmp_path / "logs").exists()  # nothing logged, no returns opened
+    row = pd.read_csv(tmp_path / "o" / "v2_look1_wide.csv").iloc[0]
+    assert row["status"] == "not run"
+    assert "10 balanced months, need 12" in row["reason"]
+    assert not (tmp_path / "o" / "v2_look1.csv").exists()
+
+
+def test_membership_reports_whether_the_wide_pool_can_run(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    mod = load_script()
+    rel = tmp_path / "rel.csv"
+    make_release(rel)
+    add_short_wide_member(rel, "W", months=10)
+    sup = make_support(tmp_path)
+    wide = make_wide_pool(tmp_path)
+    args = ["--repo-root", str(tmp_path), "membership", "--release", str(rel)]
+    assert mod.main([*args, "--pool", str(wide), "--narrow-pool", str(sup["pool"])]) == 0
+    text = capsys.readouterr().out
+    assert "narrow pool triggers look 1" in text
+    assert "not run (10 balanced months, need 12)" in text
+
+
+def test_narrow_run_is_unchanged_with_a_separate_wide_pool_present(tmp_path: Path) -> None:
+    mod = load_script()
+    rel = tmp_path / "rel.csv"
+    make_release(rel)
+    add_short_wide_member(rel, "W", months=10)
+    sup = make_support(tmp_path)
+    cuts = tmp_path / "cuts.json"
+    mod.main(
+        ["--repo-root", str(tmp_path), "calibrate", "--noise-panel", str(sup["noise"]),
+         "--members", ",".join(SIGNALS), "--out", str(cuts), *CAL]
+    )  # fmt: skip
+    code = mod.main(run_args(tmp_path, rel, cuts, sup["pool"], sup["pool"], "1"))
+    assert code == 0
+    row = pd.read_csv(tmp_path / "o" / "v2_look1.csv").iloc[0]
+    assert row["n_months"] == 12
+    assert row["members"] == ";".join(SIGNALS)

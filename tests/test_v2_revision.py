@@ -110,3 +110,46 @@ def test_revision_table_rows(rng: np.random.Generator) -> None:
     assert tab.set_index("signal").loc["A", "changed"] == False  # noqa: E712
     assert tab.set_index("signal").loc["B", "changed"] == True  # noqa: E712
     assert tab.set_index("signal").loc["B", "corr2"] == pytest.approx(1.0)
+
+
+def test_revision_table_marks_undefined_r2_as_changed(rng: np.random.Generator) -> None:
+    noisy = series(rng.normal(0.0, 0.02, 80))
+    short = series(rng.normal(0.0, 0.02, 8))
+    flat = series(np.full(40, 0.01))
+    rows_old, rows_new = [], []
+    for name, s in (("OK", noisy), ("SHORT", short), ("FLAT", flat)):
+        for d, v in s.items():
+            rows_old.append((name, d, v))
+            rows_new.append((name, d, v))
+    old_long = pd.DataFrame(rows_old, columns=["signalname", "date", "ret"])
+    new_long = pd.DataFrame(rows_new, columns=["signalname", "date", "ret"])
+    first = {"OK": "2010-01", "SHORT": "2010-01", "FLAT": "2010-01"}
+    tab = revision_table(new_long, old_long, first).set_index("signal")
+    assert not tab.loc["OK", "changed"]
+    assert tab.loc["OK", "reason"] == ""
+    for name, why in (("SHORT", "too few common months"), ("FLAT", "constant old series")):
+        assert tab.loc[name, "changed"]
+        assert np.isnan(tab.loc[name, "r2"]) and np.isnan(tab.loc[name, "corr2"])
+        assert tab.loc[name, "reason"] == why
+
+
+def test_revision_table_reasons_for_computed_rows(rng: np.random.Generator) -> None:
+    old = series(rng.normal(0.0, 0.02, 80))
+    old_long = pd.DataFrame(
+        [(n, d, v) for n in ("S", "M") for d, v in old.items()],
+        columns=["signalname", "date", "ret"],
+    )
+    new_long = old_long.copy()
+    new_long.loc[new_long["signalname"] == "S", "ret"] *= 2.0
+    new_long = new_long.drop(new_long.index[(new_long["signalname"] == "M")][-1])
+    tab = revision_table(new_long, old_long, {"S": "2010-01", "M": "2010-01"}).set_index("signal")
+    assert tab.loc["S", "reason"] == "r2 below 0.95"
+    assert tab.loc["M", "reason"] == "missing month"
+
+
+def test_revision_r2_still_raises_when_undefined() -> None:
+    with pytest.raises(StatsInputError):
+        revision_r2(
+            pd.Series([1.0] * 20, index=pd.period_range("2010-01", periods=20, freq="M")),
+            pd.Series([1.0] * 20, index=pd.period_range("2010-01", periods=20, freq="M")),
+        )

@@ -29,6 +29,19 @@ MIN_COMMON = 12
 REVISION_END = pd.Period("2025-12", "M")
 
 
+class RevisionUndefinedError(StatsInputError):
+    """R2 cannot be computed: too few shared months, or a constant old series.
+
+    Under PREREGISTRATION_v2.md section 4.4 step 2 this means the signal is "definition changed".
+    ``reason`` is a short label for the results table, ``n_common`` the shared months found.
+    """
+
+    def __init__(self, message: str, reason: str, n_common: int = 0) -> None:
+        super().__init__(message)
+        self.reason = reason
+        self.n_common = n_common
+
+
 @dataclass(frozen=True)
 class RevisionResult:
     """Revision statistics for one signal.
@@ -83,8 +96,8 @@ def revision_r2(
     Inputs: new and old, monthly return Series (same unit); first_month, the first
     post-publication month (None keeps all months); last_month, the last month used (default
     2025-12, never later); threshold for the registered flag. Output: a RevisionResult.
-    NaN counts as missing. Raises StatsInputError if fewer than 12 shared months remain or the
-    old series is constant (SST is zero).
+    NaN counts as missing. Raises RevisionUndefinedError (a StatsInputError) if fewer than 12
+    shared months remain or the old series is constant (SST is zero).
     """
     a = _to_period_series(new, "new").dropna()
     b = _to_period_series(old, "old").dropna()
@@ -102,14 +115,20 @@ def revision_r2(
     only_new = tuple(str(m) for m in a.index.difference(b.index).sort_values())
     only_old = tuple(str(m) for m in b.index.difference(a.index).sort_values())
     if len(common) < MIN_COMMON:
-        raise StatsInputError(
-            f"{signal or 'series'}: only {len(common)} shared months, need at least {MIN_COMMON}"
+        raise RevisionUndefinedError(
+            f"{signal or 'series'}: only {len(common)} shared months, need at least {MIN_COMMON}",
+            "too few common months",
+            len(common),
         )
     x = a.loc[common].to_numpy()
     y = b.loc[common].to_numpy()
     sst = float(np.sum((y - y.mean()) ** 2))
     if sst <= 0.0:
-        raise StatsInputError(f"{signal or 'old series'} is constant, R2 is undefined")
+        raise RevisionUndefinedError(
+            f"{signal or 'old series'} is constant, R2 is undefined",
+            "constant old series",
+            len(common),
+        )
     sse = float(np.sum((x - y) ** 2))
     r2 = 1.0 - sse / sst
     x_sd = float(x.std())
@@ -145,7 +164,9 @@ def revision_table(
     Inputs: two long frames (signal, date, ret) in the same unit, and a mapping from each
     signal to its first post-publication month (January after the US publication year).
     Output columns: signal, n_common, r2, corr2, threshold, changed, r2_below_threshold,
-    n_only_new, n_only_old, only_new, only_old (semicolon-joined months).
+    n_only_new, n_only_old, only_new, only_old (semicolon-joined months), reason.
+    A signal whose R2 cannot be computed (RevisionUndefinedError) gets r2 and corr2 NaN,
+    changed True and its reason, as section 4.4 step 2 says. Other errors still propagate.
     """
     rows = []
     for name, first in first_post_month.items():
@@ -155,7 +176,13 @@ def revision_table(
             if sub.empty:
                 raise StatsInputError(f"{name} has no rows in one of the releases")
             series.append(pd.Series(sub[ret_col].to_numpy(), index=pd.DatetimeIndex(sub[date_col])))
-        res = revision_r2(series[0], series[1], first_month=first, threshold=threshold, signal=name)
+        try:
+            res = revision_r2(
+                series[0], series[1], first_month=first, threshold=threshold, signal=name
+            )
+        except RevisionUndefinedError as exc:
+            rows.append(_undefined_row(name, threshold, exc.reason, exc.n_common))
+            continue
         rows.append(
             {
                 "signal": name,
@@ -169,6 +196,35 @@ def revision_table(
                 "n_only_old": len(res.months_only_old),
                 "only_new": ";".join(res.months_only_new),
                 "only_old": ";".join(res.months_only_old),
+                "reason": _reason(res),
             }
         )
     return pd.DataFrame(rows)
+
+
+def _reason(res: RevisionResult) -> str:
+    """Why a computed row is "changed": the failed R2 check, a missing month, both, or empty."""
+    parts = []
+    if res.r2_below_threshold:
+        parts.append(f"r2 below {res.threshold:g}")
+    if res.months_only_new or res.months_only_old:
+        parts.append("missing month")
+    return "; ".join(parts)
+
+
+def _undefined_row(name: str, threshold: float, reason: str, n_common: int) -> dict[str, object]:
+    """Table row for a signal whose R2 is undefined: NaN statistics, changed True."""
+    return {
+        "signal": name,
+        "n_common": n_common,
+        "r2": float("nan"),
+        "corr2": float("nan"),
+        "threshold": threshold,
+        "r2_below_threshold": False,
+        "changed": True,
+        "n_only_new": 0,
+        "n_only_old": 0,
+        "only_new": "",
+        "only_old": "",
+        "reason": reason,
+    }

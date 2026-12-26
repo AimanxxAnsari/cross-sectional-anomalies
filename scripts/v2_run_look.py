@@ -12,6 +12,11 @@ then calibrate if the pool shrank and commit the cutoffs file, then run. ``run``
 any forward month if the cutoffs file was calibrated for a different pool than the one that
 remains after the membership rule.
 
+The trigger is always the narrow pool's (--narrow-pool, --narrow-drop). A run for another pool
+(the wide one, with its own --pool) must use that same look. If that pool lacks n balanced months
+it is "not run": ``run`` writes a status row, logs nothing, opens no returns, and exits 0.
+Files for a non-narrow pool carry a _wide suffix, for example v2_look1_wide.csv.
+
 ``run`` writes results/v2_look<N>.csv (F1), and with --eb-posteriors also v2_look<N>_e1.csv, and
 with --costs-csv (columns signalname, date, cost, turnover; decimals) a descriptive net report
 v2_look<N>_net.csv for ShortInterest and VolumeTrend. The net report makes no test decision.
@@ -70,30 +75,79 @@ def split(text: str) -> list[str]:
     return [t.strip() for t in text.split(",") if t.strip()]
 
 
-def fix_pool(args: argparse.Namespace) -> tuple[list[str], dict[str, str], int | None]:
-    """Apply the pool exits, then the look trigger. Reads dates only and logs nothing.
+@dataclasses.dataclass(frozen=True)
+class PoolFix:
+    """Result of the pool exits and the look trigger for one release.
 
-    Returns (kept, dropped with reasons, triggered look number or None).
+    kept and dropped are for the pool in --pool. trigger is the look the NARROW pool triggers
+    (None if none). n_balanced is the balanced forward month count of the kept --pool members.
+    is_narrow is True when --pool is the narrow pool itself.
     """
-    previous = pool_members(args.pool, split(args.drop))
+
+    kept: list[str]
+    dropped: dict[str, str]
+    trigger: int | None
+    n_balanced: int
+    is_narrow: bool
+
+
+def _exits(pool: Path, drop: str, args: argparse.Namespace) -> tuple[list[str], dict[str, str]]:
+    """Members of a pool after the section 4.4 step 3 exits. Reads dates only."""
+    previous = pool_members(pool, split(drop))
     ext = read_forward_extent(args.release, signals=previous)
     kept, dropped = pool_exits(
         previous, ext, release_last_month(args.release), changed=split(args.changed)
     )
-    n_balanced = balanced_month_count(args.release, signals=list(kept)) if kept else 0
-    return list(kept), dropped, trigger_look(n_balanced, args.looks_run)
+    return list(kept), dropped
+
+
+def _balanced(args: argparse.Namespace, kept: list[str]) -> int:
+    """Balanced forward months of the kept members, 0 for an empty pool."""
+    return balanced_month_count(args.release, signals=kept) if kept else 0
+
+
+def fix_pool(args: argparse.Namespace) -> PoolFix:
+    """Apply the pool exits, then the look trigger. Reads dates only and logs nothing.
+
+    The trigger always comes from the narrow pool's remaining members (section 4.3), using
+    --narrow-pool and --narrow-drop. When --pool is the same file, it is the narrow pool and
+    --drop applies to both.
+    """
+    is_narrow = Path(args.pool).resolve() == Path(args.narrow_pool).resolve()
+    kept, dropped = _exits(args.pool, args.drop, args)
+    n_balanced = _balanced(args, kept)
+    if is_narrow:
+        narrow_balanced = n_balanced
+    else:
+        narrow_kept, _ = _exits(args.narrow_pool, args.narrow_drop, args)
+        narrow_balanced = _balanced(args, narrow_kept)
+    trigger = trigger_look(narrow_balanced, args.looks_run)
+    return PoolFix(kept, dropped, trigger, n_balanced, is_narrow)
+
+
+def wide_runnable(fix: PoolFix, look: int) -> tuple[bool, str]:
+    """Whether the --pool pool can run at this look: it needs n balanced months of its own."""
+    need = LOOK_MONTHS[look - 1]
+    if not fix.kept:
+        return False, "no remaining members"
+    if fix.n_balanced < need:
+        return False, f"{fix.n_balanced} balanced months, need {need}"
+    return True, ""
 
 
 def cmd_membership(args: argparse.Namespace) -> int:
     """Print the pool exits and the look this release triggers. Dates only, logs nothing."""
-    kept, dropped, look = fix_pool(args)
-    print("kept:", ",".join(kept))
-    print("dropped:", ", ".join(f"{k} ({v})" for k, v in dropped.items()) or "none")
-    if look is None:
+    fix = fix_pool(args)
+    print("kept:", ",".join(fix.kept))
+    print("dropped:", ", ".join(f"{k} ({v})" for k, v in fix.dropped.items()) or "none")
+    if fix.trigger is None:
         print(f"no look triggered (looks run so far: {args.looks_run})")
     else:
-        print(f"triggers look {look} ({LOOK_MONTHS[look - 1]} balanced months)")
-    if dropped:
+        print(f"narrow pool triggers look {fix.trigger} ({LOOK_MONTHS[fix.trigger - 1]} months)")
+        if not fix.is_narrow:
+            ok, why = wide_runnable(fix, fix.trigger)
+            print(f"this pool at look {fix.trigger}: " + ("can run" if ok else f"not run ({why})"))
+    if fix.dropped:
         print("recalibrate the cutoffs for the kept pool and commit them before `run`")
     return 0
 
@@ -139,14 +193,25 @@ def read_costs(path: Path) -> pd.DataFrame:
 def cmd_run(args: argparse.Namespace) -> int:
     """Open the look's forward months and run F1 (and the optional E1 and net reports)."""
     n = LOOK_MONTHS[args.look - 1]
-    cutoffs, cut_members = load_cutoffs(args.cutoffs)
-    kept, dropped, triggered = fix_pool(args)
-    if triggered != args.look:
+    fix = fix_pool(args)
+    kept, dropped = fix.kept, fix.dropped
+    if fix.trigger != args.look:
         raise StatsInputError(
-            f"look {args.look} was requested but this release triggers "
-            f"{'no look' if triggered is None else f'look {triggered}'} "
+            f"look {args.look} was requested but the narrow pool triggers "
+            f"{'no look' if fix.trigger is None else f'look {fix.trigger}'} "
             f"(looks run so far: {args.looks_run})"
         )
+    out_dir = args.out_dir
+    tag = "" if fix.is_narrow else "_wide"
+    ok, why = wide_runnable(fix, args.look)
+    if not ok:
+        # Section 4.3: no balanced months for this pool, so it is "not run". Nothing is opened.
+        out_dir.mkdir(parents=True, exist_ok=True)
+        row = {"look": args.look, "status": "not run", "reason": why, "members": ";".join(kept)}
+        pd.DataFrame([row]).to_csv(out_dir / f"v2_look{args.look}{tag}.csv", index=False)
+        print(f"look {args.look}: not run for this pool ({why})")
+        return 0
+    cutoffs, cut_members = load_cutoffs(args.cutoffs)
     if set(kept) != set(cut_members):
         raise StatsInputError(
             f"cutoffs were calibrated for {sorted(cut_members)} but the pool for this look is "
@@ -157,12 +222,11 @@ def cmd_run(args: argparse.Namespace) -> int:
         args.release, signals=list(kept), n_months=n, reason=args.reason, data_config=cfg
     )
     res = run_look(months, args.look - 1, cutoffs, members=kept)
-    out_dir = args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     row = dataclasses.asdict(res)
     row["members"] = ";".join(res.members)
     row["dropped"] = ";".join(f"{k}:{v}" for k, v in dropped.items())
-    pd.DataFrame([row]).to_csv(out_dir / f"v2_look{args.look}.csv", index=False)
+    pd.DataFrame([row]).to_csv(out_dir / f"v2_look{args.look}{tag}.csv", index=False)
     print(
         f"F1 look {args.look}: mean {res.mean_bps:.1f} bps, count {res.count}, "
         f"max_count {res.max_count}, reject {res.reject}"
@@ -171,10 +235,10 @@ def cmd_run(args: argparse.Namespace) -> int:
         pred = pd.read_csv(args.eb_posteriors)
         pred = pred.loc[pred["signalname"].isin(kept)].reset_index(drop=True)
         scored, n_in, n_tot = score_predictions(pred, forward_sharpes(months), n)
-        scored.to_csv(out_dir / f"v2_look{args.look}_e1.csv", index=False)
+        scored.to_csv(out_dir / f"v2_look{args.look}{tag}_e1.csv", index=False)
         print(f"E1: {n_in} of {n_tot} forward Sharpe ratios inside the predictive interval")
     if args.costs_csv is not None:
-        write_net(months, read_costs(args.costs_csv), out_dir / f"v2_look{args.look}_net.csv")
+        write_net(months, read_costs(args.costs_csv), out_dir / f"v2_look{args.look}{tag}_net.csv")
     return 0
 
 
@@ -202,6 +266,17 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--look", type=int, choices=(1, 2, 3), required=(name == "run"))
         p.add_argument("--pool", type=Path, default=RESULTS / "v2_pool_narrow.csv")
         p.add_argument("--drop", default="", help="comma list of signals that already left")
+        p.add_argument(
+            "--narrow-pool",
+            type=Path,
+            default=RESULTS / "v2_pool_narrow.csv",
+            help="narrow pool file, used for the look trigger",
+        )
+        p.add_argument(
+            "--narrow-drop",
+            default="",
+            help="comma list of narrow pool signals that already left (trigger only)",
+        )
         p.add_argument(
             "--changed",
             default="",
