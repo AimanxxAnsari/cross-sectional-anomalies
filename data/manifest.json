@@ -7,7 +7,7 @@
       "sha256": "76599d94beab94cc8973d8a126e8efbed98ee79f677738c55b2389f17387ba96",
       "size_bytes": 18651119,
       "release": "2026.10",
-      "retrieved_at": null,
+      "retrieved_at": "2026-12-25T20:25:20Z",
       "licence": "CC BY 4.0 (cite Chen and Zimmermann 2022)"
     },
     {
@@ -16,7 +16,7 @@
       "sha256": "fc01df25d4383153cb3ae9e0dd730cc34b6d15a5207abeff09f34beda45bca58",
       "size_bytes": 1439671,
       "release": "2026.10",
-      "retrieved_at": null,
+      "retrieved_at": "2026-12-25T20:25:20Z",
       "licence": "CC BY 4.0 (cite Chen and Zimmermann 2022)"
     },
     {
@@ -25,7 +25,7 @@
       "sha256": "8dc456ba220c4baf41d087a6997a1706fea8426bdfb1a10e035023828a2e1911",
       "size_bytes": 7936539,
       "release": "2026.10",
-      "retrieved_at": null,
+      "retrieved_at": "2026-12-25T20:25:20Z",
       "licence": "CC BY 4.0 (cite Chen and Zimmermann 2022)"
     },
     {
@@ -34,7 +34,7 @@
       "sha256": "0ceb11020c2138c2477b732948beaac2e67ccaad8428753e3a79af2bb5ea0178",
       "size_bytes": 183100,
       "release": "2026.10",
-      "retrieved_at": null,
+      "retrieved_at": "2026-12-25T20:25:20Z",
       "licence": "CC BY 4.0 (cite Chen and Zimmermann 2022)"
     },
     {
@@ -43,7 +43,7 @@
       "sha256": "8ed1aae86e820bfe0233dcc49d8bee057e087c64afabd3a15dbe016d96171edd",
       "size_bytes": 1934347395,
       "release": "2026.10",
-      "retrieved_at": null,
+      "retrieved_at": "2026-12-25T20:25:20Z",
       "licence": "CC BY 4.0 (cite Chen and Zimmermann 2022)"
     }
   ]

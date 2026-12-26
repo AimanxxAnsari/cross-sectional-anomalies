@@ -1,0 +1,13 @@
+item,value
+family_size,113.0
+n_approximate_below_120_months,14.0
+n_positive_mean,69.0
+mean_of_means_bps,12.36572027708879
+median_mean_bps,9.292086394677533
+n_uncorrected_p_below_q,20.0
+survivors_by,3.0
+survivors_bh,8.0
+survivors_holm,3.0
+survivors_romano_wolf,3.0
+n_placebos_in_signaldoc,114.0
+n_placebos_excluded_short,1.0

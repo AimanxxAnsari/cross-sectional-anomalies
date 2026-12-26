@@ -24,6 +24,21 @@ Studentisation (se_k), the same rule for the data and for every replication:
     Slower (one HAC pass per replication) but pivotal under serial dependence, which is what
     the bootstrap theory wants. Use it when the returns are autocorrelated.
 Bootstrap p-values use the (1 + count) / (B + 1) convention, so they are never exactly zero.
+
+Unbalanced panels (NaN = not observed, for example before an anomaly's first month or after its
+last): each anomaly's mean and standard error use only its own observed months. The bootstrap
+resamples calendar months (one index row, shared by every anomaly, so cross-anomaly dependence
+and the common shocks are kept), re-centres each anomaly on its own observed mean (the null),
+and computes each resampled statistic from the anomaly's observed months inside the resampled
+calendar. The HAC autocovariance at lag l sums products only over month pairs (t, t - l) in
+the resampled calendar where both months are observed, divided by the anomaly's own count of
+observed months n_k (for a series with no gaps this is the ordinary Newey-West estimate on its
+own sample). Each anomaly keeps one lag count for the data and for every replication: hac_lags
+if given, else floor(4 (n_k / 100) ^ (2 / 9)) from its own n_k, capped at n_k - 1. A replication
+in which an anomaly has too few observed months (fewer than lags + 2) or zero variance gets
+score -inf for that anomaly, so it can never count as extreme; the data itself must be
+estimable or an error is raised. A panel without NaN gives exactly the results of the
+complete-panel code.
 """
 
 from __future__ import annotations
@@ -39,14 +54,13 @@ from csa.errors import StatsInputError
 from csa.stats._checks import (
     Alternative,
     FloatArray,
-    as_matrix,
     as_vector,
     check_positive_int,
     check_test_options,
     check_unit_interval,
     make_rng,
 )
-from csa.stats.newey_west import newey_west_matrix
+from csa.stats.newey_west import default_lags
 
 BlockMethod = Literal["stationary", "moving"]
 Studentisation = Literal["iid", "hac"]
@@ -110,7 +124,9 @@ class RomanoWolfResult:
     means are per period (decimals). t_stats are signed. pvalues_adjusted are familywise
     adjusted p-values for the stated alternative; reject is True where pvalues_adjusted <= alpha.
     alternative, studentisation and hac_lags record how the test was run (hac_lags is None for
-    iid studentisation).
+    iid studentisation; with HAC it is the largest per-anomaly lag count). n is the number of
+    calendar months in the panel, n_obs the observed months of each anomaly, and
+    hac_lags_by_anomaly the lag count each anomaly used (None for iid).
     """
 
     means: FloatArray
@@ -126,32 +142,87 @@ class RomanoWolfResult:
     alternative: str
     studentisation: str
     hac_lags: int | None
+    n_obs: NDArray[np.int64]
+    hac_lags_by_anomaly: NDArray[np.int64] | None
 
 
-def _t_stats(sample: FloatArray, studentisation: str, hac_lags: int | None) -> FloatArray:
-    """Signed t-statistics of the column means of sample under the chosen studentisation."""
-    n = sample.shape[0]
-    if studentisation == "hac":
-        means, ses, _ = newey_west_matrix(sample, hac_lags)
-        out: FloatArray = means / ses
-        return out
-    sd = sample.std(axis=0, ddof=1)
-    if np.any(sd <= 0.0):
-        raise StatsInputError("a series has zero variance, the t-statistic is undefined")
-    out = sample.mean(axis=0) / (sd / math.sqrt(n))
+def _as_panel(returns: ArrayLike) -> FloatArray:
+    """(T, K) float panel; NaN marks months an anomaly is not observed. Rejects +-inf."""
+    arr = np.asarray(returns, dtype=np.float64)
+    if arr.ndim != 2:
+        raise StatsInputError(f"returns must be two-dimensional (T x K), got shape {arr.shape}")
+    if arr.shape[0] == 0 or arr.shape[1] == 0:
+        raise StatsInputError(f"returns is empty, shape {arr.shape}")
+    if np.any(np.isinf(arr)):
+        raise StatsInputError("returns contains infinite values")
+    if arr.shape[0] < MIN_OBS:
+        raise StatsInputError(f"returns has {arr.shape[0]} rows, need at least {MIN_OBS}")
+    n_obs = np.isfinite(arr).sum(axis=0)
+    if np.any(n_obs < MIN_OBS):
+        bad = np.flatnonzero(n_obs < MIN_OBS)[:5].tolist()
+        raise StatsInputError(
+            f"every column needs at least {MIN_OBS} non-missing months, columns {bad} have fewer"
+        )
+    return arr
+
+
+def _column_lags(n_obs: NDArray[np.int64], hac_lags: int | None) -> NDArray[np.int64]:
+    """Newey-West lags per anomaly: hac_lags or the default rule from its own n_k, capped."""
+    if hac_lags is not None:
+        if isinstance(hac_lags, bool) or not isinstance(hac_lags, int | np.integer) or hac_lags < 0:
+            raise StatsInputError(f"hac_lags must be an integer >= 0, got {hac_lags!r}")
+        base = np.full(n_obs.shape, hac_lags, dtype=np.int64)
+    else:
+        base = np.array([default_lags(int(n)) for n in n_obs], dtype=np.int64)
+    out: NDArray[np.int64] = np.minimum(base, n_obs - 1)
     return out
+
+
+def _masked_t_stats(
+    values: FloatArray,
+    mask: FloatArray,
+    lags: NDArray[np.int64],
+    studentisation: str,
+) -> tuple[FloatArray, NDArray[np.bool_]]:
+    """Signed t-stats of the column means over observed entries, and whether each is estimable.
+
+    values are zero where mask is 0 (mask is 1.0 where observed). The lag weights are per
+    column, so each anomaly keeps its own Bartlett window. Not estimable: fewer than lags + 2
+    observed months or a zero variance estimate (t is NaN there).
+    """
+    n = mask.sum(axis=0)
+    safe_n = np.maximum(n, 1.0)
+    d = (values - values.sum(axis=0) / safe_n) * mask
+    # A constant series leaves rounding noise in d, so compare against the scale of the data.
+    floor = (1e-12 * np.abs(values).max(axis=0)) ** 2
+    if studentisation == "hac":
+        lrv = (d * d).sum(axis=0) / safe_n
+        for lag in range(1, int(lags.max()) + 1):
+            weight = np.where(lags >= lag, 1.0 - lag / (lags + 1.0), 0.0)
+            lrv += 2.0 * weight * (d[lag:] * d[:-lag]).sum(axis=0) / safe_n
+        var_mean = lrv / safe_n
+        ok = (n >= lags + 2) & (lrv > floor)
+    else:
+        var_mean = (d * d).sum(axis=0) / (np.maximum(n - 1.0, 1.0) * safe_n)
+        ok = (n >= 3.0) & (var_mean > floor)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = np.where(ok, (values.sum(axis=0) / safe_n) / np.sqrt(var_mean), np.nan)
+    return t, ok
 
 
 def _bootstrap_scores(
     centred: FloatArray,
+    mask: FloatArray,
     idx: NDArray[np.int64],
     alternative: str,
     studentisation: str,
-    hac_lags: int | None,
+    lags: NDArray[np.int64],
 ) -> FloatArray:
+    """Replicated scores, shape (B, K). Non-estimable (replication, anomaly) cells get -inf."""
     out = np.empty((idx.shape[0], centred.shape[1]))
     for b in range(idx.shape[0]):
-        out[b] = _score(_t_stats(centred[idx[b]], studentisation, hac_lags), alternative)
+        t, ok = _masked_t_stats(centred[idx[b]], mask[idx[b]], lags, studentisation)
+        out[b] = np.where(ok, _score(np.where(ok, t, 0.0), alternative), -np.inf)
     return out
 
 
@@ -169,7 +240,9 @@ def romano_wolf(
 ) -> RomanoWolfResult:
     """Max-t multiple-testing bootstrap for the means of K return series (H0: every mean is zero).
 
-    Inputs: returns, a (T, K) array of periodic returns (decimals, at least 20 rows, no NaNs);
+    Inputs: returns, a (T, K) array of periodic returns (decimals, at least 20 rows; NaN allowed
+    for months an anomaly is not observed, at least 20 observed months per column, see the module
+    docstring for how unbalanced panels are handled);
     alpha, the familywise level in (0, 1); n_boot replications; block_length (None for
     ceil(T^(1/3))); rng a Generator or integer seed; stepdown False gives the single-step
     max-t test (White's reality check style); alternative "two-sided" (default, kept for
@@ -177,7 +250,7 @@ def romano_wolf(
     "iid" or "hac" with hac_lags Newey-West lags (see module docstring). Output:
     RomanoWolfResult. Controls the familywise error rate, which is stricter than FDR control.
     """
-    x = as_matrix(returns, "returns", MIN_OBS)
+    x = _as_panel(returns)
     level = check_unit_interval(alpha, "alpha")
     check_test_options(alternative, "normal")
     if studentisation not in ("iid", "hac"):
@@ -185,10 +258,19 @@ def romano_wolf(
     n, k = x.shape
     length = default_block_length(n) if block_length is None else block_length
     idx = block_bootstrap_indices(n, n_boot, length, rng, block_method)
-    t_stats = _t_stats(x, studentisation, hac_lags)
-    means = x.mean(axis=0)
+    mask = np.isfinite(x).astype(np.float64)
+    n_obs = mask.sum(axis=0).astype(np.int64)
+    lags = _column_lags(n_obs, hac_lags)
+    values = np.where(mask > 0.0, x, 0.0)
+    t_stats, estimable = _masked_t_stats(values, mask, lags, studentisation)
+    if not np.all(estimable):
+        raise StatsInputError(
+            "a series has zero variance or too few observations, the t-statistic is undefined"
+        )
+    means = values.sum(axis=0) / n_obs
     score = _score(t_stats, alternative)
-    boot = _bootstrap_scores(x - means, idx, alternative, studentisation, hac_lags)
+    centred = (values - means) * mask
+    boot = _bootstrap_scores(centred, mask, idx, alternative, studentisation, lags)
     unadjusted = (1.0 + (boot >= score).sum(axis=0)) / (n_boot + 1.0)
     order = np.argsort(-score, kind="stable")
     # Max over the hypotheses ranked j..K in every replication, for each rank j.
@@ -199,9 +281,7 @@ def romano_wolf(
     ranked = np.minimum(np.maximum.accumulate(ranked), 1.0)
     adjusted = np.empty(k)
     adjusted[order] = ranked
-    used_lags = None
-    if studentisation == "hac":
-        used_lags = newey_west_matrix(x, hac_lags)[2]
+    used_lags = int(lags.max()) if studentisation == "hac" else None
     return RomanoWolfResult(
         means=means,
         t_stats=t_stats,
@@ -216,6 +296,8 @@ def romano_wolf(
         alternative=alternative,
         studentisation=studentisation,
         hac_lags=used_lags,
+        n_obs=n_obs,
+        hac_lags_by_anomaly=lags if studentisation == "hac" else None,
     )
 
 

@@ -1,0 +1,17 @@
+setting,value,registered_value,differs_from_registered
+periods_per_year,12,12,False
+alternative,greater,greater,False
+distribution,t,t,False
+fdr_q,0.05,0.05,False
+primary_correction,by,by,False
+min_post_publication_months,60,60,False
+approximate_below_months,120,120,False
+romano_wolf_n_boot,10000,10000,False
+holdout_n_boot,10000,10000,False
+holdout_block_length,3,3,False
+seed,20261225,20261225,False
+decay_min_obs,12,12,False
+h4_cov_type,HC3,HC3,False
+first_holdout_month,2024-01,2024-01,False
+last_holdout_month,2025-12,2025-12,False
+distribution_of_nw_pvalues,t,t,False

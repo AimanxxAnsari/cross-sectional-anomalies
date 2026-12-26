@@ -1,0 +1,4 @@
+label,variant,slope,se,t,p_less,n,cov_type,note
+EXPLORATORY (not pre-registered),all_rebuilt,-0.33082014002608173,0.19603157497217782,-1.6875859925781551,0.048430999021047874,60.0,HC3,as registered
+EXPLORATORY (not pre-registered),validated_only,-0.034830644080183604,0.49788149097569123,-0.06995770019874908,0.47246105104284525,22.0,HC3,signals that passed the turnover check
+EXPLORATORY (not pre-registered),without_highest_leverage,-0.4489526893192308,0.24697065089607434,-1.8178382236525379,0.037268462177150415,57.0,HC3,dropped: AnalystRevision;DelBreadth;AbnormalAccruals

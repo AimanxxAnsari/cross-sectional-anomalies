@@ -1,0 +1,16 @@
+dimension,level,n_total,n_pass,n_fail,n_unsupported,pass_rate_of_rebuilt,pass_rate_of_all
+status,pass,22,,,,,
+status,fail,38,,,,,
+status,unsupported,121,,,,,
+cat_data,13F,6,0.0,1.0,5.0,0.0,0.0
+cat_data,Accounting,90,2.0,26.0,62.0,0.07142857142857142,0.022222222222222223
+cat_data,Analyst,16,4.0,0.0,12.0,1.0,0.25
+cat_data,Event,7,1.0,0.0,6.0,1.0,0.14285714285714285
+cat_data,Options,7,5.0,0.0,2.0,1.0,0.7142857142857143
+cat_data,Other,8,3.0,1.0,4.0,0.75,0.375
+cat_data,Price,34,5.0,8.0,21.0,0.38461538461538464,0.14705882352941177
+cat_data,Trading,13,2.0,2.0,9.0,0.5,0.15384615384615385
+portfolio_period,1.0,91,22.0,3.0,66.0,0.88,0.24175824175824176
+portfolio_period,3.0,7,0.0,4.0,3.0,0.0,0.0
+portfolio_period,6.0,2,0.0,2.0,0.0,0.0,0.0
+portfolio_period,12.0,80,0.0,29.0,51.0,0.0,0.0
