@@ -2,9 +2,14 @@
 
 Run: uv run python scripts/power_v2.py [--n-paths-cal 20000] [--n-paths-power 10000]
                                        [--n-boot 10000] [--n-paths-sens 3000]
+     uv run python scripts/power_v2.py --iid-sensitivity   (size table of the iid draft)
 
 F1 pools the forward signals with an equal-weighted portfolio and tests its mean with the
-registered one-sided stationary block bootstrap (mean block 3, seed 20261225). It is looked at
+registered one-sided stationary block bootstrap (mean block 3, seed 20261225), studentised with
+the Newey-West (HAC) standard error: studentise="hac" in csa.stats.pooled_mean_bootstrap, lags
+floor(4 (T/100)^(2/9)) = 2, 2, 3 at 12, 24 and 36 months. The first draft used the iid standard
+error and its calibrated size drifted above 5% when the true autocorrelation was higher than
+estimated, so the owner chose HAC; the iid results are kept in the *_iid.csv files. It is looked at
 cumulatively after 12, 24 and 36 months with alpha spent 0.01, 0.02 and 0.02.
 
 Two pools are handled: the narrow pool (Benjamini-Yekutieli gross survivors with a positive mean
@@ -26,14 +31,16 @@ The rule "reject if p_k < c_k at any look" then has size at most the sum of the 
 The t-statistic is scale free, so the cutoffs depend on the autocorrelation only, not on the
 volatility.
 
-Speed. A shift in the true mean moves the observed t-statistic but not the bootstrap null
-distribution (it is built from the re-centred series), so each path's bootstrap is drawn once and
+Speed. A shift in the true mean moves the observed t-statistic but not its standard error nor the
+bootstrap null distribution (both are built from deviations from the mean), so each path's
+bootstrap is drawn once and
 reused for every Sharpe level. The result is the same as running pooled_mean_bootstrap per level
 with the same random stream (a test checks the p-values agree).
 
 Outputs, all in results/: v2_pool_narrow.csv, v2_pool_wide.csv, power_v2_calibration.csv,
-power_v2_cutoffs.csv, power_v2_size_check.csv, power_v2.csv, power_v2_mde.csv,
-power_v2_per_signal.csv.
+power_v2_cutoffs.csv, power_v2_size_check.csv, power_v2.csv (these three carry a studentise
+column), power_v2_mde.csv, power_v2_per_signal.csv, and for the iid draft power_v2_cutoffs_iid.csv,
+power_v2_size_check_iid.csv and power_v2_iid.csv.
 """
 
 from __future__ import annotations
@@ -59,7 +66,7 @@ from csa.data import load_returns, read_signal_extent
 from csa.data.config import REPO_ROOT
 from csa.data.holdout import HOLDOUT
 from csa.errors import StatsInputError
-from csa.stats import block_bootstrap_indices
+from csa.stats import block_bootstrap_indices, newey_west_matrix
 
 log = logging.getLogger("power_v2")
 
@@ -68,6 +75,8 @@ ALPHAS = (0.01, 0.02, 0.02)
 SHARPES = (0.0, 0.25, 0.5, 0.75, 1.0, 1.5)
 BLOCK_LENGTH = 3
 SEED = 20261225
+STUDENTISE = "hac"
+PHI_HIGH = 0.3
 PERIODS = 12
 POWER_TARGET = 0.80
 MDE_LEVEL = 0.05
@@ -263,26 +272,40 @@ def simulate_pool(
     return x + monthly_mean
 
 
+def _null_se(rows: FloatArray, studentise: str) -> FloatArray:
+    """Standard error of the mean of each row of a (B, n) array, iid or Newey-West."""
+    if studentise == "hac":
+        return newey_west_matrix(rows.T)[1]
+    if studentise != "iid":
+        raise StatsInputError(f"studentise must be 'iid' or 'hac', got {studentise!r}")
+    sd = rows.std(axis=1, ddof=1)
+    if np.any(sd <= 0.0):
+        raise StatsInputError("returns have zero variance, the t-statistic is undefined")
+    out: FloatArray = sd / math.sqrt(rows.shape[1])
+    return out
+
+
 def bootstrap_null_t(
-    x: FloatArray, n_boot: int, rng: np.random.Generator, block_length: int = BLOCK_LENGTH
+    x: FloatArray,
+    n_boot: int,
+    rng: np.random.Generator,
+    block_length: int = BLOCK_LENGTH,
+    studentise: str = STUDENTISE,
 ) -> tuple[float, FloatArray]:
-    """Standard deviation of x and the bootstrap null t-statistics.
+    """Standard error of the mean of x and the bootstrap null t-statistics.
 
     The null series is x re-centred to mean zero, resampled with the stationary block bootstrap
-    and studentised by the iid standard error in each replication, exactly as in
-    csa.stats.pooled_mean_bootstrap (same indices for the same rng). The null does not depend on
-    the mean of x, so one draw serves every shift of the mean.
+    and studentised in each replication with the same standard error as the data (iid, or
+    Newey-West), exactly as in csa.stats.pooled_mean_bootstrap (same indices for the same rng).
+    The null and the standard error do not depend on the mean of x, so one draw serves every
+    shift of the mean: t_obs = (mean + shift) / se.
     """
     n = x.size
-    sd = float(x.std(ddof=1))
-    if sd <= 0.0:
-        raise StatsInputError("returns have zero variance, the t-statistic is undefined")
+    se = float(_null_se(x[None, :], studentise)[0])
     idx = block_bootstrap_indices(n, n_boot, block_length, rng, "stationary")
     centred = (x - x.mean())[idx]
-    sd_b = centred.std(axis=1, ddof=1)
-    if np.any(sd_b <= 0.0):
-        raise StatsInputError("a bootstrap replication had zero variance")
-    return sd, centred.mean(axis=1) / (sd_b / math.sqrt(n))
+    t_boot: FloatArray = centred.mean(axis=1) / _null_se(centred, studentise)
+    return se, t_boot
 
 
 def simulate_pvalues(
@@ -293,6 +316,7 @@ def simulate_pvalues(
     n_boot: int,
     seed: int,
     looks: Sequence[int] = LOOKS,
+    studentise: str = STUDENTISE,
 ) -> FloatArray:
     """One-sided bootstrap p-values, array (n_sharpes, n_paths, n_looks).
 
@@ -300,6 +324,7 @@ def simulate_pvalues(
     S the series is shifted by S * vol / sqrt(12), and the p-value at a look uses the first
     `look` months, p = (1 + #{t_boot >= t_obs}) / (n_boot + 1). All Sharpe levels share the
     paths and the bootstrap draws, so p-values fall as Sharpe rises and power is monotone.
+    studentise is "hac" (registered for v2) or "iid" (first draft).
     """
     if n_paths < 1 or n_boot < 1 or not looks:
         raise StatsInputError("n_paths, n_boot and looks must be positive")
@@ -309,8 +334,8 @@ def simulate_pvalues(
     for i in range(n_paths):
         noise = simulate_pool(rng, max(looks), monthly_vol, phi, 0.0)
         for j, n in enumerate(looks):
-            sd, t_boot = bootstrap_null_t(noise[:n], n_boot, rng)
-            t_obs = (noise[:n].mean() + shifts) / (sd / math.sqrt(n))
+            se, t_boot = bootstrap_null_t(noise[:n], n_boot, rng, studentise=studentise)
+            t_obs = (noise[:n].mean() + shifts) / se
             count = (t_boot[:, None] >= t_obs[None, :]).sum(axis=0)
             out[:, i, j] = (1.0 + count) / (n_boot + 1.0)
     return out
@@ -425,6 +450,7 @@ def cutoff_row(
     cal: FloatArray,
     oos: FloatArray,
     args: argparse.Namespace,
+    studentise: str = STUDENTISE,
 ) -> dict[str, float | str | int]:
     """One cutoffs row: cutoffs, their MC error, realised rates and size (in and out of sample)."""
     cut = find_cutoffs(cal)
@@ -434,6 +460,7 @@ def cutoff_row(
     naive = rejection_summary(reject_matrix(oos, ALPHAS))
     row: dict[str, float | str | int] = {
         "pool": pool,
+        "studentise": studentise,
         "n_signals": n_pool,
         "calibration_rule": rule,
         "pool_monthly_vol": float(params["monthly_vol"]),
@@ -467,15 +494,19 @@ def size_check_rows(
     cut: FloatArray,
     scenarios: dict[str, tuple[float, float]],
     args: argparse.Namespace,
+    studentise: str = STUDENTISE,
 ) -> list[dict[str, float | str | int]]:
     """Size of the fixed cutoffs when the true noise differs from the calibrated one."""
     rows = []
     for k, (name, (vol, phi)) in enumerate(scenarios.items()):
-        p = simulate_pvalues([0.0], vol, phi, args.n_paths_sens, args.n_boot, SEED + 2 + k)[0]
+        p = simulate_pvalues(
+            [0.0], vol, phi, args.n_paths_sens, args.n_boot, SEED + 2 + k, studentise=studentise
+        )[0]
         s = rejection_summary(reject_matrix(p, cut))
         rows.append(
             {
                 "pool": pool,
+                "studentise": studentise,
                 "scenario": name,
                 "true_monthly_vol": vol,
                 "true_lag1_autocorr": phi,
@@ -490,6 +521,44 @@ def size_check_rows(
             }
         )
     return rows
+
+
+def size_scenarios(
+    pool_rows: Sequence[dict[str, float | str]], rule: str
+) -> dict[str, tuple[float, float]]:
+    """(volatility, lag-1 autocorrelation) of the true noise in each size-check scenario.
+
+    The estimated autocorrelation is wrong by about 1 / sqrt(n_months) (its standard error for
+    white noise), so it is moved by plus and minus one standard error; the other pooling rule
+    gives a second plausible noise; phi = PHI_HIGH (0.3) is a clearly stronger positive
+    autocorrelation than either pool shows, to see how far the size can drift.
+    """
+    params = next(r for r in pool_rows if r["kind"] == rule)
+    other = next(r for r in pool_rows if r["kind"] != rule)
+    vol, phi = float(params["monthly_vol"]), float(params["lag1_autocorr"])
+    se_phi = 1.0 / math.sqrt(float(params["n_months"]))
+    return {
+        "other_rule_noise": (float(other["monthly_vol"]), float(other["lag1_autocorr"])),
+        "phi_plus_1se": (vol, min(phi + se_phi, 0.95)),
+        "phi_minus_1se": (vol, max(phi - se_phi, -0.95)),
+        "phi_plus_0.3": (vol, PHI_HIGH),
+    }
+
+
+def run_iid_sensitivity(out: Path, args: argparse.Namespace) -> pd.DataFrame:
+    """Size of the iid-draft cutoffs (power_v2_cutoffs_iid.csv) under the same scenarios.
+
+    Same scenarios, seeds and numbers of paths as the HAC table, so the two are comparable.
+    """
+    cuts = pd.read_csv(out / "power_v2_cutoffs_iid.csv").set_index("pool")
+    rows: list[Row] = []
+    for pool in POOLS:
+        names = read_pool(out / f"v2_pool_{pool}.csv")
+        pool_rows = calibrate(load_wide(names))[2]
+        rule = choose_rule(pool_rows)
+        cut = np.asarray([cuts.loc[pool, f"cutoff_{m}m"] for m in LOOKS], dtype=float)
+        rows += size_check_rows(pool, cut, size_scenarios(pool_rows, rule), args, "iid")
+    return pd.DataFrame(rows)
 
 
 def run_pool(
@@ -523,14 +592,7 @@ def run_pool(
     cut_row = cutoff_row(pool, rule, params, len(names), cal, pw[0], args)
     cut = np.asarray([cut_row[f"cutoff_{m}m"] for m in LOOKS], dtype=float)
 
-    other = next(r for r in pool_rows if r["kind"] != rule)
-    se_phi = 1.0 / math.sqrt(float(params["n_months"]))
-    scenarios = {
-        "other_rule_noise": (float(other["monthly_vol"]), float(other["lag1_autocorr"])),
-        "phi_plus_1se": (vol, min(phi + se_phi, 0.95)),
-        "phi_minus_1se": (vol, max(phi - se_phi, -0.95)),
-    }
-    check = size_check_rows(pool, cut, scenarios, args)
+    check = size_check_rows(pool, cut, size_scenarios(pool_rows, rule), args)
 
     ratio = per_signal_sharpe(SHARPES, vol, float(params["mean_signal_vol"]))
     power: list[Row] = []
@@ -539,6 +601,7 @@ def run_pool(
         power.append(
             {
                 "pool": pool,
+                "studentise": STUDENTISE,
                 "annual_sharpe": sharpe,
                 "per_signal_annual_sharpe": float(ratio["per_signal_annual_sharpe"].iloc[s]),
                 "n_paths": args.n_paths_power,
@@ -566,9 +629,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--n-paths-sens", type=int, default=3_000)
     ap.add_argument("--n-boot", type=int, default=10_000)
     ap.add_argument("--out-dir", type=Path, default=RESULTS)
+    ap.add_argument(
+        "--iid-sensitivity",
+        action="store_true",
+        help="only write power_v2_size_check_iid.csv from the iid cutoffs file",
+    )
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     out = Path(args.out_dir)
+    if args.iid_sensitivity:
+        table = run_iid_sensitivity(out, args)
+        table.to_csv(out / "power_v2_size_check_iid.csv", index=False)
+        print(table.round(4).to_string(index=False))
+        return 0
     build_pool_files(out)
 
     parts = [run_pool(p, out, args) for p in POOLS]

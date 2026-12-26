@@ -33,13 +33,13 @@ N_BOOT = 199
 
 
 def test_calibrated_cutoffs_give_nominal_size_on_iid_data() -> None:
-    cal = pv2.simulate_pvalues([0.0], 0.01, 0.0, 3000, 499, seed=1)[0]
+    cal = pv2.simulate_pvalues([0.0], 0.01, 0.0, 3000, 999, seed=1)[0]
     cut = pv2.find_cutoffs(cal)
     marginal = (cal < cut).mean(axis=0)
     for rate, alpha in zip(marginal, pv2.ALPHAS, strict=True):
-        # p-values sit on a 1/500 grid, so ties can leave the rate a little under alpha
+        # p-values sit on a 1/1000 grid, so ties can leave the rate a little under alpha
         assert rate <= alpha + 1e-12 and rate > alpha - 0.007
-    fresh = pv2.simulate_pvalues([0.0], 0.01, 0.0, 3000, 499, seed=2)[0]
+    fresh = pv2.simulate_pvalues([0.0], 0.01, 0.0, 3000, 999, seed=2)[0]
     res = pv2.rejection_summary(pv2.reject_matrix(fresh, cut))
     # union bound is 0.05; allow 3 Monte Carlo errors on the out-of-sample size
     assert res["reject_any_look"] <= 0.05 + 3 * res["reject_any_look_se"]
@@ -78,30 +78,42 @@ def test_shared_bootstrap_matches_registered_function() -> None:
     # 12 months is the first look, 36 the last; the registered test must give the same p-value
     for n in (12, 36):
         x = np.random.default_rng(3).normal(0.001, 0.01, n)
-        sd, t_boot = pv2.bootstrap_null_t(x, 499, np.random.default_rng(4))
-        t_obs = x.mean() / (sd / math.sqrt(n))
-        mine = (1.0 + (t_boot >= t_obs).sum()) / 500.0
-        ref = pooled_mean_bootstrap(
-            x, block_length=3, n_boot=499, rng=np.random.default_rng(4), alternative="greater"
-        ).p_value
-        assert mine == pytest.approx(ref)
+        for kind in ("iid", "hac"):
+            se, t_boot = pv2.bootstrap_null_t(x, 499, np.random.default_rng(4), studentise=kind)
+            t_obs = x.mean() / se
+            mine = (1.0 + (t_boot >= t_obs).sum()) / 500.0
+            ref = pooled_mean_bootstrap(
+                x,
+                block_length=3,
+                n_boot=499,
+                rng=np.random.default_rng(4),
+                alternative="greater",
+                studentise=kind,
+            ).p_value
+            assert mine == pytest.approx(ref)
 
 
 def test_pvalues_equal_registered_function_on_a_simulated_path() -> None:
     # shifting the mean after the draw must equal drawing the shifted path, same random stream
     vol, phi, sharpe = 0.02, 0.2, 1.0
-    p = pv2.simulate_pvalues([sharpe], vol, phi, 1, 299, seed=7)[0, 0]
-    rng = np.random.default_rng(7)
-    noise = pv2.simulate_pool(rng, 36, vol, phi, 0.0)
-    shifted = noise + sharpe * vol / math.sqrt(12)
-    ref = []
-    for n in pv2.LOOKS:
-        ref.append(
-            pooled_mean_bootstrap(
-                shifted[:n], block_length=3, n_boot=299, rng=rng, alternative="greater"
-            ).p_value
-        )
-    assert p == pytest.approx(ref)
+    for kind in ("iid", "hac"):
+        p = pv2.simulate_pvalues([sharpe], vol, phi, 1, 299, seed=7, studentise=kind)[0, 0]
+        rng = np.random.default_rng(7)
+        noise = pv2.simulate_pool(rng, 36, vol, phi, 0.0)
+        shifted = noise + sharpe * vol / math.sqrt(12)
+        ref = []
+        for n in pv2.LOOKS:
+            ref.append(
+                pooled_mean_bootstrap(
+                    shifted[:n],
+                    block_length=3,
+                    n_boot=299,
+                    rng=rng,
+                    alternative="greater",
+                    studentise=kind,
+                ).p_value
+            )
+        assert p == pytest.approx(ref)
 
 
 def test_analytic_mde_known_answer() -> None:
@@ -217,3 +229,40 @@ def test_bad_inputs_raise() -> None:
         pv2.calibrate(pd.DataFrame({"a": [0.1, 0.2], "b": [0.1, 0.3]}))
     with pytest.raises(StatsInputError):
         pv2.simulate_pvalues([0.0], 0.01, 0.0, 0, 99, seed=0)
+
+
+def test_size_scenarios_known_answer() -> None:
+    rows = [
+        {"kind": "pool_balanced", "monthly_vol": 0.01, "lag1_autocorr": 0.1, "n_months": 100.0},
+        {"kind": "pool_available", "monthly_vol": 0.02, "lag1_autocorr": 0.2, "n_months": 400.0},
+    ]
+    sc = pv2.size_scenarios(rows, "pool_balanced")
+    assert list(sc) == ["other_rule_noise", "phi_plus_1se", "phi_minus_1se", "phi_plus_0.3"]
+    assert sc["other_rule_noise"] == (0.02, 0.2)
+    assert sc["phi_plus_1se"] == pytest.approx((0.01, 0.2))
+    assert sc["phi_minus_1se"] == pytest.approx((0.01, 0.0))
+    assert sc["phi_plus_0.3"] == (0.01, 0.3)
+
+
+def test_hac_null_t_does_not_depend_on_the_mean() -> None:
+    x = np.random.default_rng(8).normal(0.0, 0.01, 24)
+    a = pv2.bootstrap_null_t(x, 99, np.random.default_rng(1))
+    b = pv2.bootstrap_null_t(x + 0.05, 99, np.random.default_rng(1))
+    assert a[0] == pytest.approx(b[0])
+    assert a[1] == pytest.approx(b[1])
+
+
+def test_unknown_studentisation_raises() -> None:
+    with pytest.raises(StatsInputError):
+        pv2.bootstrap_null_t(np.arange(12.0), 9, np.random.default_rng(0), studentise="robust")
+
+
+def test_hac_cutoffs_hold_size_under_stronger_autocorrelation() -> None:
+    # calibrate at phi = 0 and test at phi = 0.3, HAC should drift less than iid
+    sizes = {}
+    for kind in ("iid", "hac"):
+        cal = pv2.simulate_pvalues([0.0], 0.01, 0.0, 3000, 999, seed=5, studentise=kind)[0]
+        cut = pv2.find_cutoffs(cal)
+        hi = pv2.simulate_pvalues([0.0], 0.01, 0.3, 3000, 999, seed=6, studentise=kind)[0]
+        sizes[kind] = pv2.rejection_summary(pv2.reject_matrix(hi, cut))["reject_any_look"]
+    assert sizes["hac"] < sizes["iid"]
