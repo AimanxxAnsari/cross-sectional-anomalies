@@ -211,15 +211,35 @@ def test_written_pool_files_follow_the_rules() -> None:
 
 def test_written_results_are_consistent() -> None:
     cut = pd.read_csv(RESULTS / "power_v2_cutoffs.csv")
+    size = pd.read_csv(RESULTS / "power_v2_size_check.csv")
     power = pd.read_csv(RESULTS / "power_v2.csv")
-    assert set(cut["pool"]) == set(power["pool"]) == {"narrow", "wide"}
+    assert set(cut["pool"]) == set(size["pool"]) == set(power["pool"]) == {"narrow", "wide"}
+    assert set(size["null"]) == {"block_resample", "ar1_normal", "ar1_t4"}
     for _, r in cut.iterrows():
-        assert r["size_cal"] <= 0.05 and r["size_oos"] <= 0.05 + 3 * r["size_oos_se"]
-        assert r["n_paths_cal"] >= 20_000
+        assert r["null"] == "block_resample" and r["n_paths"] >= 20_000
+        assert r["achieved_marginal"] <= r["alpha"] + 1e-12
+        assert r["achieved_any_look"] <= 0.05 + 1e-12
+        # the stored p-value is the count threshold on the bootstrap grid
+        assert r["equivalent_p"] == pytest.approx(r["max_count"] / (r["n_boot"] + 1))
+    for _, g in cut.groupby("pool"):
+        assert g["look_months"].tolist() == [12, 24, 36]
+        assert g["max_count"].is_monotonic_increasing
+    for _, r in size.iterrows():
+        assert r["seed"] == 20261226 and r["n_paths"] >= 10_000
     for _, g in power.groupby("pool"):
         assert g["reject_any_look"].is_monotonic_increasing
         assert g["annual_sharpe"].is_monotonic_increasing
         assert g["per_signal_annual_sharpe"].is_monotonic_increasing
+
+
+def test_net_descriptive_scales_with_the_square_root_of_months() -> None:
+    table = pd.read_csv(RESULTS / "power_v2_net_descriptive.csv")
+    assert set(table["signal"]) == {"ShortInterest", "VolumeTrend"}
+    for _, g in table.groupby("signal"):
+        assert g["forward_months"].tolist() == [12, 24, 36]
+        half = g["ci_halfwidth_bps_normal"].to_numpy()
+        assert half[0] / half[2] == pytest.approx(math.sqrt(3.0))
+        assert (g["ci_halfwidth_bps_t"] > g["ci_halfwidth_bps_normal"]).all()
 
 
 def test_bad_inputs_raise() -> None:

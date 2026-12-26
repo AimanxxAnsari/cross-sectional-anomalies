@@ -1,46 +1,42 @@
-"""Pools, calibrated cutoffs and power for the v2 pre-registration primary test F1.
+"""Pools, calibrated rejection rule and power for the v2 pre-registration primary test F1.
 
-Run: uv run python scripts/power_v2.py [--n-paths-cal 20000] [--n-paths-power 10000]
-                                       [--n-boot 10000] [--n-paths-sens 3000]
+Run: uv run python scripts/power_v2.py [--n-paths-cal 20000] [--n-paths-oos 10000]
+                                       [--n-paths-power 10000] [--n-boot 10000] [--n-jobs 8]
+     uv run python scripts/power_v2.py --legacy-ar1        (rewrite the *_ar1.csv comparison files)
      uv run python scripts/power_v2.py --iid-sensitivity   (size table of the iid draft)
 
 F1 pools the forward signals with an equal-weighted portfolio and tests its mean with the
-registered one-sided stationary block bootstrap (mean block 3, seed 20261225), studentised with
-the Newey-West (HAC) standard error: studentise="hac" in csa.stats.pooled_mean_bootstrap, lags
-floor(4 (T/100)^(2/9)) = 2, 2, 3 at 12, 24 and 36 months. The first draft used the iid standard
-error and its calibrated size drifted above 5% when the true autocorrelation was higher than
-estimated, so the owner chose HAC; the iid results are kept in the *_iid.csv files. It is looked at
-cumulatively after 12, 24 and 36 months with alpha spent 0.01, 0.02 and 0.02.
+registered one-sided stationary block bootstrap (mean block 3, 10,000 draws, seed 20261225),
+studentised with the Newey-West (HAC) standard error (studentise="hac" in
+csa.stats.pooled_mean_bootstrap). It is looked at cumulatively after 12, 24 and 36 balanced months
+with target marginal null rejection rates 0.01, 0.02 and 0.02.
 
-Two pools are handled: the narrow pool (Benjamini-Yekutieli gross survivors with a positive mean
-and data to 2025-12, 9 signals) and the wide pool (Benjamini-Hochberg survivors, same rules, 36
-signals). The membership comes from results/h2_gross.csv and the signal date coverage of the
-returns file (dates only, no return values are read for 2024 or 2025), and is written to
-results/v2_pool_narrow.csv and results/v2_pool_wide.csv.
+Registered rule (csa.v2.calibration). The bootstrap p-value lives on the grid (1 + count) / (B + 1),
+so the rule is written on the integer c = 1 + #{t_boot >= t_obs}: reject at look k iff
+c <= max_count[k]. max_count[k] is the largest integer for which the share of null paths with
+c <= max_count[k] is at most alpha_k. The null paths are block resamples of the pool's own
+demeaned balanced months before 2024 (mean block 3), which keeps fat tails, volatility clustering
+and the real autocorrelation. The first draft calibrated on Gaussian AR(1) noise; those files are
+kept as power_v2_cutoffs_ar1.csv, power_v2_size_check_ar1.csv and power_v2_ar1.csv, and the iid
+draft as *_iid.csv.
 
-Only noise comes from data: the pool's monthly volatility and lag-1 autocorrelation, from
-post-publication months before 2024 read through the locked loader. Two ways of building the pool
-series are reported (balanced months, or the average of the signals observed each month); the
-simulation uses the balanced one, see choose_rule. The in-sample means are context only.
+Checks with fresh paths (seed 20261226): the registered rule under three nulls (block resample,
+Gaussian AR(1), AR(1) with t(4) innovations). Power uses another seed (20261227): a constant mean
+is added to the resampled null paths for each pool Sharpe.
 
-Calibrated cutoffs. The bootstrap with 12 months is liberal, so using p < alpha at each look
-gives a size above 5% (6.3% in the first draft). Each look's cutoff c_k is instead the empirical
-quantile of the null p-values (true Sharpe 0, simulated AR(1) pool, the exact registered
-bootstrap with the registered number of replications), so that P(p_k < c_k) is at most alpha_k.
-The rule "reject if p_k < c_k at any look" then has size at most the sum of the alphas, 0.05.
-The t-statistic is scale free, so the cutoffs depend on the autocorrelation only, not on the
-volatility.
+Two pools: the narrow pool (Benjamini-Yekutieli gross survivors with a positive mean and data to
+2025-12, 9 signals) and the wide pool (Benjamini-Hochberg survivors, same rules, 36 signals). The
+membership comes from results/h2_gross.csv and the signal date coverage of the returns file
+(dates only, no return values are read for 2024 or 2025), and is written to
+results/v2_pool_narrow.csv and results/v2_pool_wide.csv. Return values come only from
+csa.data.load_returns (before 2024). The in-sample means are context only.
 
-Speed. A shift in the true mean moves the observed t-statistic but not its standard error nor the
-bootstrap null distribution (both are built from deviations from the mean), so each path's
-bootstrap is drawn once and
-reused for every Sharpe level. The result is the same as running pooled_mean_bootstrap per level
-with the same random stream (a test checks the p-values agree).
+Also written: power_v2_net_descriptive.csv, how wide a 95% interval on the net mean of
+ShortInterest and VolumeTrend would be after 12, 24 and 36 forward months.
 
 Outputs, all in results/: v2_pool_narrow.csv, v2_pool_wide.csv, power_v2_calibration.csv,
-power_v2_cutoffs.csv, power_v2_size_check.csv, power_v2.csv (these three carry a studentise
-column), power_v2_mde.csv, power_v2_per_signal.csv, and for the iid draft power_v2_cutoffs_iid.csv,
-power_v2_size_check_iid.csv and power_v2_iid.csv.
+power_v2_cutoffs.csv, power_v2_size_check.csv, power_v2.csv, power_v2_mde.csv,
+power_v2_per_signal.csv, power_v2_net_descriptive.csv.
 """
 
 from __future__ import annotations
@@ -48,7 +44,9 @@ from __future__ import annotations
 import argparse
 import logging
 import math
+import os
 import sys
+import time
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -60,13 +58,20 @@ from scipy import stats as sps
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from run_registered import post_publication_wide, to_long, windows_for
+from run_registered import (
+    net_and_gross_wide,
+    post_publication_wide,
+    read_costs,
+    to_long,
+    windows_for,
+)
 
 from csa.data import load_returns, read_signal_extent
 from csa.data.config import REPO_ROOT
 from csa.data.holdout import HOLDOUT
 from csa.errors import StatsInputError
-from csa.stats import block_bootstrap_indices, newey_west_matrix
+from csa.stats import block_bootstrap_indices, newey_west_matrix, newey_west_mean
+from csa.v2.calibration import CalibratedCutoffs, cutoffs_from_counts, look_rejects, null_counts
 
 log = logging.getLogger("power_v2")
 
@@ -86,8 +91,15 @@ RETURNS = REPO_ROOT / "data" / "raw" / "PredictorPortsFull.parquet"
 FAMILY = RESULTS / "family.csv"
 GROSS = RESULTS / "h2_gross.csv"
 POOLS = ("narrow", "wide")
+SEED_OOS = SEED + 1
+SEED_POWER = SEED + 2
+SIZE_NULLS = ("block_resample", "ar1_normal", "ar1_t4")
+COSTS = REPO_ROOT / "data" / "interim" / "costs_monthly.parquet"
+NET_SIGNALS = ("ShortInterest", "VolumeTrend")
+Z_95 = float(sps.norm.ppf(0.975))
 FloatArray = NDArray[np.float64]
 Row = dict[str, Any]
+IntArray = NDArray[np.int64]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -561,78 +573,285 @@ def run_iid_sensitivity(out: Path, args: argparse.Namespace) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def run_pool(
-    pool: str, out: Path, args: argparse.Namespace
-) -> tuple[list[Row], list[Row], list[Row], list[Row], pd.DataFrame, pd.DataFrame]:
-    """All results of one pool: calibration, cutoffs, size check, power, MDE, per-signal Sharpe."""
-    names = read_pool(out / f"v2_pool_{pool}.csv")
-    per_signal, mean_corr, pool_rows = calibrate(load_wide(names))
-    rule = choose_rule(pool_rows)
-    params = next(r for r in pool_rows if r["kind"] == rule)
-    vol, phi = float(params["monthly_vol"]), float(params["lag1_autocorr"])
-    log.info("pool %s: %d signals, rule %s, vol %.5f, phi %.4f", pool, len(names), rule, vol, phi)
+class PoolContext:
+    """Everything one pool needs: names, noise parameters, the chosen rule and the noise series."""
 
-    cal_rows: list[Row] = [
-        {"pool": pool, "kind": "signal", **{str(k): v for k, v in r.items()}}
-        for r in per_signal.to_dict("records")
-    ]
-    for r in pool_rows:
-        cal_rows.append(
-            {
-                "pool": pool,
-                "signal": "POOL",
-                **r,
-                "mean_pairwise_corr": mean_corr,
-                "used_for_simulation": r["kind"] == rule,
-            }
+    def __init__(self, pool: str, out: Path) -> None:
+        self.pool = pool
+        self.names = read_pool(out / f"v2_pool_{pool}.csv")
+        wide = load_wide(self.names)
+        self.per_signal, self.mean_corr, self.pool_rows = calibrate(wide)
+        self.rule = choose_rule(self.pool_rows)
+        self.params = next(r for r in self.pool_rows if r["kind"] == self.rule)
+        self.vol = float(self.params["monthly_vol"])
+        self.phi = float(self.params["lag1_autocorr"])
+        self.series = pool_series(wide, self.rule)
+
+    def calibration_rows(self) -> list[Row]:
+        rows: list[Row] = [
+            {"pool": self.pool, "kind": "signal", **{str(k): v for k, v in r.items()}}
+            for r in self.per_signal.to_dict("records")
+        ]
+        for r in self.pool_rows:
+            rows.append(
+                {
+                    "pool": self.pool,
+                    "signal": "POOL",
+                    **r,
+                    "mean_pairwise_corr": self.mean_corr,
+                    "used_for_simulation": r["kind"] == self.rule,
+                }
+            )
+        return rows
+
+    def mde_and_ratio(self) -> tuple[pd.DataFrame, pd.DataFrame]:
+        mde = pd.DataFrame(
+            [{"pool": self.pool, **analytic_mde(n, self.vol, self.phi)} for n in LOOKS]
         )
+        ratio = per_signal_sharpe(SHARPES, self.vol, float(self.params["mean_signal_vol"]))
+        ratio.insert(0, "pool", self.pool)
+        ratio["pool_monthly_vol"] = self.vol
+        ratio["mean_signal_vol"] = float(self.params["mean_signal_vol"])
+        return mde, ratio
 
-    cal = simulate_pvalues([0.0], vol, phi, args.n_paths_cal, args.n_boot, SEED)[0]
-    pw = simulate_pvalues(SHARPES, vol, phi, args.n_paths_power, args.n_boot, SEED + 1)
-    cut_row = cutoff_row(pool, rule, params, len(names), cal, pw[0], args)
+
+def pool_series(wide: pd.DataFrame, rule: str) -> FloatArray:
+    """The pool's monthly returns the null is built from: balanced months, or availability mean."""
+    if rule == "pool_balanced":
+        return wide.dropna().mean(axis=1).to_numpy(dtype=float)
+    avail = wide.mean(axis=1).where(wide.notna().any(axis=1)).dropna()
+    return avail.to_numpy(dtype=float)
+
+
+def run_pool_ar1(
+    pool: str, out: Path, args: argparse.Namespace
+) -> tuple[list[Row], list[Row], list[Row], list[Row]]:
+    """Legacy Gaussian AR(1) calibration (cutoffs, size check, power), for the *_ar1 files."""
+    ctx = PoolContext(pool, out)
+    log.info("pool %s (ar1): rule %s, vol %.5f, phi %.4f", pool, ctx.rule, ctx.vol, ctx.phi)
+    cal = simulate_pvalues([0.0], ctx.vol, ctx.phi, args.n_paths_cal, args.n_boot, SEED)[0]
+    pw = simulate_pvalues(SHARPES, ctx.vol, ctx.phi, args.n_paths_ar1_power, args.n_boot, SEED + 1)
+    cut_row = cutoff_row(pool, ctx.rule, ctx.params, len(ctx.names), cal, pw[0], args)
     cut = np.asarray([cut_row[f"cutoff_{m}m"] for m in LOOKS], dtype=float)
-
-    check = size_check_rows(pool, cut, size_scenarios(pool_rows, rule), args)
-
-    ratio = per_signal_sharpe(SHARPES, vol, float(params["mean_signal_vol"]))
+    check = size_check_rows(pool, cut, size_scenarios(ctx.pool_rows, ctx.rule), args)
+    ratio = per_signal_sharpe(SHARPES, ctx.vol, float(ctx.params["mean_signal_vol"]))
     power: list[Row] = []
-    for s, sharpe in enumerate(SHARPES):
-        summ = rejection_summary(reject_matrix(pw[s], cut))
+    for s_i, sharpe in enumerate(SHARPES):
+        summ = rejection_summary(reject_matrix(pw[s_i], cut))
         power.append(
             {
                 "pool": pool,
                 "studentise": STUDENTISE,
                 "annual_sharpe": sharpe,
-                "per_signal_annual_sharpe": float(ratio["per_signal_annual_sharpe"].iloc[s]),
-                "n_paths": args.n_paths_power,
+                "per_signal_annual_sharpe": float(ratio["per_signal_annual_sharpe"].iloc[s_i]),
+                "n_paths": args.n_paths_ar1_power,
                 **summ,
                 "n_boot": args.n_boot,
                 "cutoff_12m": cut[0],
                 "cutoff_24m": cut[1],
                 "cutoff_36m": cut[2],
-                "pool_monthly_vol": vol,
-                "pool_lag1_autocorr": phi,
+                "pool_monthly_vol": ctx.vol,
+                "pool_lag1_autocorr": ctx.phi,
                 "seed": SEED + 1,
             }
         )
-    mde = pd.DataFrame([{"pool": pool, **analytic_mde(n, vol, phi)} for n in LOOKS])
-    ratio.insert(0, "pool", pool)
-    ratio["pool_monthly_vol"] = vol
-    ratio["mean_signal_vol"] = float(params["mean_signal_vol"])
-    return cal_rows, [cut_row], check, power, mde, ratio
+    return [], [cut_row], check, power
+
+
+def _excess_kurtosis(x: FloatArray) -> float:
+    c = x - x.mean()
+    return float((c**4).mean() / (c**2).mean() ** 2 - 3.0)
+
+
+def _se(v: float, n: int) -> float:
+    return math.sqrt(max(v * (1.0 - v), 0.0) / n)
+
+
+def rule_rates(counts: IntArray, rule: CalibratedCutoffs) -> dict[str, float]:
+    """Marginal, any-look and first-rejection rates of the registered rule on (n_paths, n_looks)."""
+    thr = np.asarray(rule.max_count)
+    rej = counts <= thr
+    # the vectorised rule must be look_rejects; spot check the first path in every call
+    assert all(look_rejects(int(counts[0, k]), k, rule) == bool(rej[0, k]) for k in range(len(thr)))
+    return rejection_summary(rej, rule.looks)
+
+
+def run_pool_v2(
+    pool: str, out: Path, args: argparse.Namespace
+) -> tuple[list[Row], list[Row], list[Row], list[Row], pd.DataFrame, pd.DataFrame]:
+    """Registered calibration, size under three nulls, power, MDE and per-signal Sharpe."""
+    ctx = PoolContext(pool, out)
+    x = ctx.series
+    log.info(
+        "pool %s: %d signals, %d noise months, vol %.5f, phi %.4f",
+        pool,
+        len(ctx.names),
+        x.size,
+        ctx.vol,
+        ctx.phi,
+    )
+    common = {
+        "looks": LOOKS,
+        "n_boot": args.n_boot,
+        "block_length": BLOCK_LENGTH,
+        "n_jobs": args.n_jobs,
+    }
+
+    t0 = time.perf_counter()
+    cal = null_counts(x, n_paths=args.n_paths_cal, seed=SEED, null="block_resample", **common)[0]
+    rule = cutoffs_from_counts(
+        cal,
+        looks=LOOKS,
+        alphas=ALPHAS,
+        n_boot=args.n_boot,
+        block_length=BLOCK_LENGTH,
+        seed=SEED,
+        null="block_resample",
+    )
+    log.info(
+        "pool %s calibration %.0fs, max_count %s", pool, time.perf_counter() - t0, rule.max_count
+    )
+    cut_rows: list[Row] = []
+    for k, m in enumerate(LOOKS):
+        a = rule.achieved_marginal[k]
+        cut_rows.append(
+            {
+                "pool": pool,
+                "look_months": m,
+                "alpha": ALPHAS[k],
+                "max_count": rule.max_count[k],
+                "equivalent_p": rule.max_count[k] / (args.n_boot + 1),
+                "achieved_marginal": a,
+                "achieved_marginal_se": _se(a, rule.n_paths),
+                "achieved_any_look": rule.achieved_any_look,
+                "achieved_any_look_se": _se(rule.achieved_any_look, rule.n_paths),
+                "null": rule.null,
+                "seed": SEED,
+                "n_paths": rule.n_paths,
+                "n_boot": args.n_boot,
+                "block_length": BLOCK_LENGTH,
+                "n_signals": len(ctx.names),
+                "noise_months": x.size,
+                "calibration_rule": ctx.rule,
+                "pool_monthly_vol": ctx.vol,
+                "pool_lag1_autocorr": ctx.phi,
+                "pool_excess_kurtosis": _excess_kurtosis(x),
+            }
+        )
+
+    size_rows: list[Row] = []
+    for null in SIZE_NULLS:
+        t0 = time.perf_counter()
+        c = null_counts(x, n_paths=args.n_paths_oos, seed=SEED_OOS, null=null, **common)[0]
+        rates = rule_rates(c, rule)
+        log.info(
+            "pool %s size under %s: %.4f (%.0fs)",
+            pool,
+            null,
+            rates["reject_any_look"],
+            time.perf_counter() - t0,
+        )
+        size_rows.append(
+            {
+                "pool": pool,
+                "null": null,
+                "size_any_look": rates["reject_any_look"],
+                "size_any_look_se": rates["reject_any_look_se"],
+                **{f"marginal_{m}m": rates[f"reject_marginal_{m}m"] for m in LOOKS},
+                **{f"marginal_{m}m_se": rates[f"reject_marginal_{m}m_se"] for m in LOOKS},
+                **{f"max_count_{m}m": rule.max_count[k] for k, m in enumerate(LOOKS)},
+                "n_paths": args.n_paths_oos,
+                "n_boot": args.n_boot,
+                "seed": SEED_OOS,
+            }
+        )
+
+    t0 = time.perf_counter()
+    pw = null_counts(
+        x,
+        n_paths=args.n_paths_power,
+        seed=SEED_POWER,
+        null="block_resample",
+        sharpes=SHARPES,
+        **common,
+    )
+    log.info("pool %s power %.0fs", pool, time.perf_counter() - t0)
+    mde, ratio = ctx.mde_and_ratio()
+    power: list[Row] = []
+    for s_i, sharpe in enumerate(SHARPES):
+        summ = rule_rates(pw[s_i], rule)
+        power.append(
+            {
+                "pool": pool,
+                "null": "block_resample",
+                "annual_sharpe": sharpe,
+                "per_signal_annual_sharpe": float(ratio["per_signal_annual_sharpe"].iloc[s_i]),
+                "n_paths": args.n_paths_power,
+                **summ,
+                "n_boot": args.n_boot,
+                **{f"max_count_{m}m": rule.max_count[k] for k, m in enumerate(LOOKS)},
+                "pool_monthly_vol": ctx.vol,
+                "seed": SEED_POWER,
+            }
+        )
+    return ctx.calibration_rows(), cut_rows, size_rows, power, mde, ratio
+
+
+def net_descriptive(
+    costs_path: Path = COSTS, family_path: Path = FAMILY, looks: Sequence[int] = LOOKS
+) -> pd.DataFrame:
+    """Half-width of a 95% interval on the net mean after 12, 24 and 36 forward months, in bps.
+
+    Uses each signal's v1 post-publication net series (gross minus the v1 cost, months before
+    2024 with a cost). The Newey-West standard error of that series is scaled to n forward
+    months, se_n = se * sqrt(n_v1 / n), which assumes the forward net series is as noisy as v1.
+    Half-widths use the normal 1.96 and the Student t with n - 1 degrees of freedom (the F2/F3
+    reference). Only a rough guide to how informative a descriptive report can be.
+    """
+    wide = load_wide(list(NET_SIGNALS))
+    net, _, _, _ = net_and_gross_wide(wide, read_costs(costs_path))
+    rows: list[Row] = []
+    for name in NET_SIGNALS:
+        series = net[name].dropna()
+        nw = newey_west_mean(series.to_numpy(), PERIODS)
+        for n in looks:
+            se_n = nw.se * math.sqrt(nw.n / n) * 1e4
+            t_crit = float(sps.t.ppf(0.975, n - 1))
+            rows.append(
+                {
+                    "signal": name,
+                    "forward_months": n,
+                    "v1_net_months": nw.n,
+                    "v1_net_mean_bps": nw.mean * 1e4,
+                    "v1_nw_se_bps": nw.se * 1e4,
+                    "v1_nw_lags": nw.lags,
+                    "scaled_se_bps": se_n,
+                    "ci_halfwidth_bps_normal": Z_95 * se_n,
+                    "ci_halfwidth_bps_t": t_crit * se_n,
+                }
+            )
+    return pd.DataFrame(rows)
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--n-paths-cal", type=int, default=20_000)
+    ap.add_argument("--n-paths-oos", type=int, default=10_000)
     ap.add_argument("--n-paths-power", type=int, default=10_000)
     ap.add_argument("--n-paths-sens", type=int, default=3_000)
+    ap.add_argument("--n-paths-ar1-power", type=int, default=10_000)
     ap.add_argument("--n-boot", type=int, default=10_000)
+    ap.add_argument("--n-jobs", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--out-dir", type=Path, default=RESULTS)
     ap.add_argument(
         "--iid-sensitivity",
         action="store_true",
         help="only write power_v2_size_check_iid.csv from the iid cutoffs file",
+    )
+    ap.add_argument(
+        "--legacy-ar1",
+        action="store_true",
+        help="only write the Gaussian AR(1) comparison files power_v2_*_ar1.csv",
     )
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -642,23 +861,40 @@ def main(argv: list[str] | None = None) -> int:
         table.to_csv(out / "power_v2_size_check_iid.csv", index=False)
         print(table.round(4).to_string(index=False))
         return 0
+    if args.legacy_ar1:
+        ar1 = [run_pool_ar1(p, out, args) for p in POOLS]
+        pd.DataFrame([r for part in ar1 for r in part[1]]).to_csv(
+            out / "power_v2_cutoffs_ar1.csv", index=False
+        )
+        pd.DataFrame([r for part in ar1 for r in part[2]]).to_csv(
+            out / "power_v2_size_check_ar1.csv", index=False
+        )
+        pd.DataFrame([r for part in ar1 for r in part[3]]).to_csv(
+            out / "power_v2_ar1.csv", index=False
+        )
+        return 0
     build_pool_files(out)
 
-    parts = [run_pool(p, out, args) for p in POOLS]
+    start = time.perf_counter()
+    parts = [run_pool_v2(p, out, args) for p in POOLS]
     pd.DataFrame([r for part in parts for r in part[0]]).to_csv(
         out / "power_v2_calibration.csv", index=False
     )
     cutoffs = pd.DataFrame([r for part in parts for r in part[1]])
     cutoffs.to_csv(out / "power_v2_cutoffs.csv", index=False)
-    pd.DataFrame([r for part in parts for r in part[2]]).to_csv(
-        out / "power_v2_size_check.csv", index=False
-    )
+    size = pd.DataFrame([r for part in parts for r in part[2]])
+    size.to_csv(out / "power_v2_size_check.csv", index=False)
     power = pd.DataFrame([r for part in parts for r in part[3]])
     power.to_csv(out / "power_v2.csv", index=False)
     pd.concat([part[4] for part in parts]).to_csv(out / "power_v2_mde.csv", index=False)
     pd.concat([part[5] for part in parts]).to_csv(out / "power_v2_per_signal.csv", index=False)
-    print(cutoffs.round(4).T.to_string())
+    net = net_descriptive()
+    net.to_csv(out / "power_v2_net_descriptive.csv", index=False)
+    print(cutoffs.round(4).to_string(index=False))
+    print(size.round(4).to_string(index=False))
     print(power.round(4).to_string(index=False))
+    print(net.round(2).to_string(index=False))
+    print(f"total {time.perf_counter() - start:.0f}s")
     return 0
 
 
