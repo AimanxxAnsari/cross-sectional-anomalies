@@ -45,6 +45,7 @@ from csa.stats.sharpe import (
     probabilistic_sharpe_ratio,
     sharpe_ratio,
 )
+from csa.stats.shrinkage import ShrinkageResult, fit_hyperparameters, shrink
 from csa.stats.size import SizeResult, nw_size_study
 
 __all__ = [
@@ -58,6 +59,7 @@ __all__ = [
     "PowerResult",
     "RomanoWolfResult",
     "SharpeRatio",
+    "ShrinkageResult",
     "SizeResult",
     "adjust_pvalues",
     "annualise_sharpe",
@@ -71,6 +73,7 @@ __all__ = [
     "estimate_decay",
     "expected_max_sharpe",
     "factor_alpha",
+    "fit_hyperparameters",
     "holm",
     "label_windows",
     "newey_west_matrix",
@@ -80,6 +83,7 @@ __all__ = [
     "probabilistic_sharpe_ratio",
     "romano_wolf",
     "sharpe_ratio",
+    "shrink",
     "simulate_power",
     "windows_frame",
     "windows_from_years",

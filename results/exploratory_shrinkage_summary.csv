@@ -1,0 +1,4 @@
+family,n_signals,mu0_bps,tau_bps,n_prob_above_0.95,mean_weight,label,n_by_survivors,n_by_survivors_prob_above_0.95
+gross,208,25.652757759176616,19.60948103274329,105,0.4283381856771888,EXPLORATORY (not pre-registered),11,11
+net_primary,22,-76.25007618424173,68.94277278546964,1,0.8602486678831565,EXPLORATORY (not pre-registered),,
+net_secondary,38,8.975157024924966,14.233268637015794,1,0.26717445112608507,EXPLORATORY (not pre-registered),,
