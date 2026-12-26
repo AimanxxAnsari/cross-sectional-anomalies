@@ -68,7 +68,8 @@ Full results, limitations and exploratory analyses (labelled as such) are in
 
 ```bash
 uv sync
-uv run python scripts/build_family.py        # test family, downloads and verifies the pinned data
+uv run python scripts/download_data.py       # all pinned public files, checksums verified (about 2 GB)
+uv run python scripts/build_family.py        # test family
 uv run python scripts/build_costs.py --all   # turnover rebuild and validation
 uv run python scripts/build_costs.py --costs # monthly cost series
 uv run python scripts/run_registered.py      # H1 to H4 and the placebo control
