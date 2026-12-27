@@ -171,7 +171,108 @@ against the publisher or arXiv page only. Unchecked entries are left out and lis
 * **W2 ShortInterest signal lags** were not done. A lagged long-short return needs stock-level
   returns, which this repo does not have.
 
+## Amendment 1 (2026-12-27): additions fixed before they are run
+
+The plan above was written from a shortened version of the owner's brief. The full brief asks for
+more. This amendment lists the additions and the specification curve. It was committed and pushed
+before any of them was run. Wave 1 results above were already known when it was written.
+
+### What was already seen
+
+* **Seen in the external review before any run here:** R1 (decay), R2 (risk adjustment), R3
+  (ShortInterest), R4 (recent samples), R5 (costs) and parts of R6 (power). These are checks of
+  known numbers, not blind tests.
+* **Not seen in the review:** R7, the value-weighted and liquidity-screened portfolios. Its files,
+  family and decision rule were fixed above before download. Its main results have been seen since.
+* **R8** combines choices whose separate results are now mostly known. Its grid is fixed here
+  before it is run, but it was designed with that knowledge.
+
+### R1 additions (W1)
+
+1. **Break years with anomaly fixed effects.** Anomaly fixed effects plus a dummy for months after
+   December of Y, for every Y from 1995 to 2010 (16 more models, clustered by month).
+2. **Same month, relative to own in-sample mean.** Each return has its anomaly's own in-sample mean
+   subtracted. Each month, the published average minus the not-yet-published average, with a
+   Newey-West t, for both control groups of item 7 and by era. In-sample controls average near zero
+   by construction, so the group past its sample end is the more informative one.
+3. **Permutation of date pairs.** The (sample end, publication year) pairs are shuffled together
+   across anomalies, 1,000 times, seed 20261227. Each draw refits the model with anomaly and month
+   fixed effects. Result: the share of draws at or below the actual coefficient, and the +1
+   corrected p-value. The earlier permutation (item 8) shuffled publication years only, in the
+   pooled model. Both are reported, because they test different things.
+4. **Means split at the end of 2003,** by window. 2003 is the review's year, not one chosen here;
+   the full break-year curve is the main evidence.
+
+Reference (seen): two-way clustering t -4.21; anomaly fixed effects -26.4 (t -4.70); in-sample mean
+59.8 to 2003 and 32.6 after; post-publication 64.0 and 29.6; 0 of 300 permutations as negative.
+
+### R3 additions (W2)
+
+The "signal lags" in W2 item 5 were a misreading: the review meant **Newey-West lags**.
+
+1. ShortInterest net raw return with 0, 2, 4, 8, 12 and 18 Newey-West lags applied to all 22 primary
+   signals, with BY over the 22. The registered lag rule is shown beside them.
+2. ShortInterest net raw and net CAPM without its six highest-return months. This is a sensitivity
+   check that is biased against the signal by design. The same with the six lowest months removed is
+   reported beside it.
+3. Break-even borrow fee: 12 times the net mean, and 12 times the net CAPM alpha.
+4. The CAPM borrow-fee result is stated for the 22-signal BY family first, and as a single test second.
+
+Reference (seen): BY p 0.396, 0.117, 0.045, 0.026, 0.025, 0.012; break-even 7.9% and 12.9% a year.
+
+### R5 and R6 additions (W3)
+
+1. **Membership agreement.** For each of the 22 validated signals and each leg, the share of months
+   in which the rebuilt leg's average signal is within 5% of the published `signallag`. A signal
+   agrees if this holds in at least 96% of months for both legs, with a one-month signal lag. Months
+   that cannot be compared are counted and explained, in particular for AnalystRevision and
+   ForecastDispersion.
+2. **Months needed** for 80% power for the holdout test at the in-sample effect, by normal
+   approximation, and simulated power with the registered bootstrap at that length.
+3. **Part 1, detectable outperformance over the index.** The standard error of the baseline
+   strategy's active return over the S&P 500 proxy, 2010 to 2023, and the smallest annual
+   outperformance found with 80% power by a one-sided 5% test. This replaces the quintile-spread
+   figure as the answer to that question; the spread figure stays, with its own label.
+4. **US momentum factor, 2003 to 2023.** The mean is computed from this repo's pinned French file and
+   from Part 1's pinned factor file, to see if the data vintage explains the mismatch.
+
+Reference (seen): 20 of 22 agree; about 241 months; about 7.6% a year; momentum 0.13% a year (t 0.04).
+
+### R7 additions (W4)
+
+The signals that survive in each file but are not among the registered 11, by name, and the
+anomaly-fixed-effects model on both primary files. All 16 break years, pooled, on both primary files.
+
+### Literature additions (W5)
+
+Full texts are read where a legal free copy exists, and each quoted number gets a page or table
+reference. The mapping of DivYieldST to its source paper is checked in the OSAP documentation.
+
+### R8 specification curve (wave 2)
+
+Gross post-publication returns of the 208-anomaly family, one-sided tests, 5% level. The grid is the
+full product of:
+
+| Choice | Values | Registered |
+|---|---|---|
+| Return measure | raw, CAPM alpha, six-factor alpha | raw |
+| Weighting and universe | original, value-weighted deciles, size above NYSE 20th percentile, price above $5, NYSE only, forced value weighting | original |
+| Window start | publication year +0, +1, +2, +3 | +0 |
+| Sample period | all months, from 2006-01, from 2014-01 | all months |
+| Newey-West lags | 0, registered rule, 12 | registered rule |
+| Correction | BY, BH, Holm | BY |
+
+That is 3 x 6 x 4 x 3 x 3 x 3 = 1,944 combinations. All are reported. The minimum of 60 months applies
+to each. The correction runs over the signals tested in that combination, and the number tested is
+reported because the value-weighted decile file lacks 31 signals. Reported: survivors per
+combination, how many of the registered 11 are among them, each anomaly's survival share over the
+combinations in which it was tested, and the median and range of the count for each value of each
+choice. The combinations overlap heavily, so the curve describes sensitivity. It is not a joint test
+and the shares are not probabilities. Net returns are outside the grid, because only 22 signals have
+validated costs. The registered combination must return exactly the registered 11.
+
 ## Wave 2
 
-Wave 2 starts only after the lead has accepted wave 1. Its specification is added here before
-it starts.
+Wave 2 starts only after the lead has accepted wave 1, including amendment 1. It runs R8 as fixed
+above, corrects the claims in both repos, and builds the figures, tables and text in `paper/pack/`.
+Wave 3 builds `numbers.json` and has the pack checked by two AI review agents.

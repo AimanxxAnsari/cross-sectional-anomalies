@@ -137,3 +137,22 @@ def test_windows_and_post_publication_with_a_shift() -> None:
     assert shifted.index[0] == pd.Period("2003-01", freq="M")
     with pytest.raises(StatsInputError):
         windows_for(["A"], family, publication_shift_years=-1)
+
+
+def test_lags_default_is_the_registered_rule_and_can_be_overridden() -> None:
+    from csa.stats.newey_west import default_lags
+
+    rng = np.random.default_rng(7)
+    idx = pd.period_range("2000-01", periods=200, freq="M")
+    shocks = rng.normal(0.002, 0.03, 201)
+    y = pd.Series(shocks[1:] + 0.6 * shocks[:-1], index=idx)
+    f = pd.DataFrame({"Mkt-RF": rng.normal(0.005, 0.04, 200)}, index=idx)
+    rule = default_lags(200)
+    assert mean_row(y) == mean_row(y, lags=rule)
+    assert alpha_row(y, f) == alpha_row(y, f, lags=rule)
+    # with zero lags the standard error is the plain sd (divisor n) over root n
+    plain = float(y.std(ddof=0)) / np.sqrt(200) * 1e4
+    assert np.isclose(mean_row(y, lags=0)["se_bps"], plain)
+    # positive autocorrelation means more lags give a larger standard error here
+    assert mean_row(y, lags=4)["se_bps"] > mean_row(y, lags=0)["se_bps"]
+    assert alpha_row(y, f, lags=0)["estimate_bps"] == alpha_row(y, f)["estimate_bps"]

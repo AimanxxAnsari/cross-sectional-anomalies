@@ -35,10 +35,14 @@ def add_corrections(table: pd.DataFrame, q: float = REGISTERED.fdr_q) -> pd.Data
     return out
 
 
-def mean_row(series: pd.Series) -> dict[str, float]:
-    """One-sided (greater) Newey-West test of a monthly decimal series' mean."""
+def mean_row(series: pd.Series, *, lags: int | None = None) -> dict[str, float]:
+    """One-sided (greater) Newey-West test of a monthly decimal series' mean.
+
+    lags: Bartlett lag count; None uses the registered rule floor(4 (T/100)^(2/9)).
+    """
     res = newey_west_mean(
         series.dropna().to_numpy(dtype=float),
+        lags=lags,
         periods_per_year=REGISTERED.periods_per_year,
         alternative=REGISTERED.alternative,
         distribution=REGISTERED.distribution,
@@ -52,15 +56,19 @@ def mean_row(series: pd.Series) -> dict[str, float]:
     }
 
 
-def alpha_row(series: pd.Series, factors: pd.DataFrame) -> dict[str, float]:
+def alpha_row(
+    series: pd.Series, factors: pd.DataFrame, *, lags: int | None = None
+) -> dict[str, float]:
     """One-sided (greater) Newey-West test of the alpha of a monthly series on ``factors``.
 
     series and factors are indexed by monthly Period; months missing in either are dropped.
+    lags: Bartlett lag count; None uses the registered rule.
     """
     joined = pd.concat([series.rename("y"), factors], axis=1, join="inner").dropna()
     fit = factor_alpha(
         joined["y"],
         joined[list(factors.columns)],
+        lags=lags,
         periods_per_year=REGISTERED.periods_per_year,
         alternative=REGISTERED.alternative,
         distribution=REGISTERED.distribution,
