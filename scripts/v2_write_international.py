@@ -33,6 +33,24 @@ def i1_label(gate_reject: bool, n_reject: int, n_positive: int) -> str:
     return "not supported"
 
 
+APPROXIMATE_SIGNAL = "DivYieldST"
+
+
+def label_sentence(label: str, n_reject: int, n_signals: int, approximate: str) -> str:
+    """One sentence that gives the registered label with its two limits in the same breath."""
+    if label == "strong":
+        return (
+            f'The I1 result met the registered label "strong", but only {n_reject} of '
+            f"{n_signals} signals passed Holm and {approximate} is only an approximate match "
+            "(docs/v2_feasibility.md)."
+        )
+    return (
+        f'The I1 result gets the registered label "{label}"; {n_reject} of {n_signals} '
+        f"signals passed Holm and {approximate} is only an approximate match "
+        "(docs/v2_feasibility.md)."
+    )
+
+
 def fmt(x: object, nd: int = 1) -> str:
     """Number with fixed decimals, or 'n/a' for NaN or a missing value."""
     if x is None or pd.isna(x):
@@ -66,6 +84,8 @@ def i2_rows(i2: pd.DataFrame) -> list[str]:
 
 def build(pool: pd.Series, sig: pd.DataFrame, i2: pd.DataFrame) -> str:
     """The findings document as markdown text."""
+    if APPROXIMATE_SIGNAL not in set(sig["signal"]):
+        raise ValueError(f"{APPROXIMATE_SIGNAL} is not in the I1 signal table")
     label = i1_label(bool(pool["gate_reject"]), int(pool["n_reject"]), int(pool["n_positive"]))
     rejected = ", ".join(sig.loc[sig["reject"].astype(bool), "signal"]) or "none"
     lines = [
@@ -83,7 +103,7 @@ def build(pool: pd.Series, sig: pd.DataFrame, i2: pd.DataFrame) -> str:
         "result was printed or written, and the fix is logged in section 11 of the",
         "pre-registration.",
         "",
-        f"**I1 label under the registered rule: {label}.**",
+        f"**{label_sentence(label, int(pool['n_reject']), len(sig), APPROXIMATE_SIGNAL)}**",
         "",
         f"- Gate: the equal-weighted pool of the 4 signals over {int(pool['n_months'])} common "
         f"months earned {fmt(pool['mean_bps'])} bps a month, Newey-West t "
@@ -101,7 +121,8 @@ def build(pool: pd.Series, sig: pd.DataFrame, i2: pd.DataFrame) -> str:
         "- I1 is a secondary test. Ex-US returns are correlated with US returns, so it is weaker",
         "  evidence than its sample size suggests.",
         "- DivYieldST is mapped to `div12m_me`, which follows the same paper with a different",
-        "  construction, so its result is approximate.",
+        "  construction (a trailing 12-month dividend over market equity, where the OSAP signal",
+        "  is a predicted dividend yield for the next month), so its result is approximate.",
         "- I1 says nothing about net-of-cost returns (H3), the cost-decay link (H4) or the",
         "  2024-2025 holdout (H5).",
         "",

@@ -1,9 +1,9 @@
 """Write docs/findings.md from results/*.csv. Every number comes from a CSV value, by code.
 
 Run: uv run python scripts/write_findings.py
-The text around the numbers is fixed, and the choice between "supported", "weak" and "not
-supported" is made by the functions below from the p-values, never typed by hand. The
-exploratory section is built from results/exploratory_*.csv and is kept apart and labelled.
+The text around the numbers is fixed. Each registered result is stated first, as the registered
+rule gives it, and the post-registration checks (results/revision_*.csv) come after it, labelled.
+The exploratory section is built from results/exploratory_*.csv and is kept apart and labelled.
 Nothing here reads returns or touches the holdout.
 """
 
@@ -29,6 +29,24 @@ EXPLORATORY_FILES = (
     "exploratory_cost_rebuild_check",
     "exploratory_h4_robustness",
 )
+REVISION_FILES = (
+    "revision_decay_models",
+    "revision_decay_split_2003",
+    "revision_decay_permutation",
+    "revision_decay_permutation_pairs",
+    "revision_survivors_specs",
+    "revision_survivors_nw_lags",
+    "revision_survivors_shortinterest",
+    "revision_tiny_counts",
+    "revision_tiny_survivors",
+    "revision_costs_h4",
+    "revision_costs_power",
+    "revision_spec_curve_summary",
+    "revision_spec_curve_by_choice",
+    "revision_spec_curve_by_signal",
+)
+COST_PHRASE = "an upward-biased estimate of the bid-ask spread only"
+COST_LEFT_OUT = "It leaves out borrow fees, price impact and drift rebalancing."
 CORE_FILES = (
     "run_settings",
     "family_summary",
@@ -55,22 +73,22 @@ log = logging.getLogger("write_findings")
 # ---------------------------------------------------------------------------------------------
 
 
-def num(x: float, digits: int = 2) -> str:
+def num(x: Any, digits: int = 2) -> str:
     """Format a number with a fixed count of decimals."""
     return f"{float(x):.{digits}f}"
 
 
-def count(x: float) -> str:
+def count(x: Any) -> str:
     """Format a whole number."""
     return f"{round(float(x))}"
 
 
-def pct(share: float, digits: int = 0) -> str:
+def pct(share: Any, digits: int = 0) -> str:
     """Format a share in [0, 1] as a percent."""
     return f"{100.0 * float(share):.{digits}f}%"
 
 
-def pval(p: float) -> str:
+def pval(p: Any) -> str:
     """Format a p-value: three decimals, or in scientific form when tiny."""
     return f"{float(p):.3f}" if float(p) >= 0.001 else f"{float(p):.1e}"
 
@@ -110,7 +128,7 @@ class Results:
     def __init__(self, directory: Path) -> None:
         self.dir = directory
         self.frames: dict[str, pd.DataFrame] = {}
-        for stem in (*CORE_FILES, *EXPLORATORY_FILES):
+        for stem in (*CORE_FILES, *EXPLORATORY_FILES, *REVISION_FILES):
             path = directory / f"{stem}.csv"
             if path.exists():
                 self.frames[stem] = pd.read_csv(path)
@@ -171,18 +189,138 @@ def section_h1(r: Results) -> str:
     p = r["h1_decay_pooled"].iloc[0]
     per = r["h1_decay_per_anomaly"]
     alpha = float(r.setting("fdr_q"))
-    v = verdict(float(p["post_publication_p"]), alpha)
     neg = int((per["post_publication"] < 0).sum())
     sig = int((per["post_publication_p"] < alpha).sum())
+    outcome = registered_outcome(float(p["post_publication_p"]), alpha).capitalize()
     return f"""## H1: do anomaly returns decay after publication?
 
-**Result: {v}.** The pooled post-publication coefficient is {num(p["post_publication_bps"])} bps a
-month (t = {num(p["post_publication_t"])}, one-sided p = {pval(p["post_publication_p"])}),
-against a mean in-sample return of {num(p["in_sample_mean_bps"])} bps a month. That is a fall of
-{pct(p["decay_fraction"])} of the in-sample mean. Standard errors are clustered by month.
+**Registered result.** {outcome}. The pooled post-publication coefficient is
+{num(p["post_publication_bps"])} bps a month (t = {num(p["post_publication_t"])}, one-sided
+p = {pval(p["post_publication_p"])}), against a mean in-sample return of
+{num(p["in_sample_mean_bps"])} bps a month. That is a fall of {pct(p["decay_fraction"])} of the
+in-sample mean. Standard errors are clustered by month.
 
 Across the {count(len(per))} anomalies, {count(neg)} have a negative post-publication coefficient
 and {count(sig)} are individually significant at the one-sided {pct(alpha)} level.
+
+{post_h1(r)}"""
+
+
+def _model(models: pd.DataFrame, model_id: str) -> pd.Series:
+    return models[models["model_id"].astype(str) == model_id].iloc[0]
+
+
+def _break_range(models: pd.DataFrame, prefix: str) -> tuple[pd.Series, pd.Series, int]:
+    """Rows with the smallest and largest coefficient over the break years, and how many break."""
+    rows = models[models["model_id"].astype(str).str.startswith(prefix)]
+    if rows.empty:
+        raise ValueError(f"no break-year models with prefix {prefix}")
+    lo = rows.iloc[int(rows["coef_bps"].to_numpy().argmin())]
+    hi = rows.iloc[int(rows["coef_bps"].to_numpy().argmax())]
+    not_sig = int((rows["p_less"] >= 0.05).sum())
+    return lo, hi, not_sig
+
+
+def post_h1(r: Results) -> str:
+    """Post-registration decay checks, or an empty string if their results are not there."""
+    need = (
+        "revision_decay_models",
+        "revision_decay_split_2003",
+        "revision_decay_permutation",
+        "revision_decay_permutation_pairs",
+    )
+    if not all(r.has(s) for s in need):
+        return ""
+    m = r["revision_decay_models"]
+    rows = [
+        ("Registered (common intercept, month clusters)", "1"),
+        ("Registered, month and anomaly clusters", "2b"),
+        ("Anomaly fixed effects", "3a1"),
+        ("Month fixed effects", "3b1"),
+        ("Anomaly and month fixed effects", "3c1"),
+    ]
+    table = md_table(
+        pd.DataFrame(
+            {
+                "Model": [lab for lab, _ in rows],
+                "Post-publication coefficient (bps a month)": [
+                    num(_model(m, i)["coef_bps"]) for _, i in rows
+                ],
+                "t": [num(_model(m, i)["t"]) for _, i in rows],
+            }
+        )
+    )
+    n_break = int(m["model_id"].astype(str).str.startswith("4_").sum())
+    lo, hi, n_ns = _break_range(m, "4_")
+    lo_fe, hi_fe, n_ns_fe = _break_range(m, "4fe_")
+    sp = r["revision_decay_split_2003"].set_index(["period", "window"])
+    diff = "post_publication_minus_in_sample"
+    pairs = r["revision_decay_permutation_pairs"]
+    ps = pairs[pairs["row_type"] == "summary"].set_index("item")["value"]
+    pooled = r["revision_decay_permutation"]
+    pooled_s = pooled[pooled["row_type"] == "summary"].set_index("item")["value"]
+    n_perm = int(ps["n_perm"])
+    k = round(float(ps["share_at_or_below"]) * n_perm)
+    split = md_table(
+        pd.DataFrame(
+            {
+                "Period": ["Up to 2003", "After 2003"],
+                "In-sample mean": [
+                    num(sp.loc[("up_to_2003", "in_sample"), "mean_bps"]),
+                    num(sp.loc[("after_2003", "in_sample"), "mean_bps"]),
+                ],
+                "Post-publication mean": [
+                    num(sp.loc[("up_to_2003", "post_publication"), "mean_bps"]),
+                    num(sp.loc[("after_2003", "post_publication"), "mean_bps"]),
+                ],
+                "Post-publication minus in-sample": [
+                    num(sp.loc[("up_to_2003", diff), "mean_bps"]),
+                    num(sp.loc[("after_2003", diff), "mean_bps"]),
+                ],
+                "t": [
+                    num(sp.loc[("up_to_2003", diff), "t"]),
+                    num(sp.loc[("after_2003", diff), "t"]),
+                ],
+            }
+        )
+    )
+    dates_matter = (
+        float(ps["share_at_or_below"]) < 0.05 <= float(ps["diag_years_only_fe_share_at_or_below"])
+    )
+    reading = (
+        " Read together: each anomaly's own pair of dates matters, but the publication year "
+        "adds little beyond the end of the original sample."
+        if dates_matter
+        else ""
+    )
+    return f"""### H1 post-registration checks (post-registration)
+
+Everything in this subsection was run after the registered result was known. It does not
+replace it. Returns fell after publication, but how much of the fall is due to publication
+rather than to the calendar era depends on the model.
+
+{table}
+
+Adding a dummy for months after December of year Y, for each of the {n_break}
+break years from 1995 to 2010, the post-publication coefficient runs from
+{num(lo["coef_bps"])} (break after {count(lo["break_year"])}) to {num(hi["coef_bps"])} (break
+after {count(hi["break_year"])}) with common intercept, and from {num(lo_fe["coef_bps"])} to
+{num(hi_fe["coef_bps"])} with anomaly fixed effects. It is not significant at the one-sided 5%
+level in {count(n_ns)} of the {n_break} pooled models and {count(n_ns_fe)} of the {n_break}
+fixed-effect ones. Every one of these models is in `results/revision_decay_models.csv`.
+
+Splitting the sample at the end of 2003 (the year comes from an external review of this repo, not
+from these results):
+
+{split}
+
+Two permutation tests, which test different things and must be read together. Shuffling the
+(sample end, publication year) pairs across anomalies, with anomaly and month fixed effects,
+gives {count(k)} of {n_perm:,} draws at or below the actual coefficient of
+{num(ps["actual_coef_bps"])}. Shuffling only the publication years, with the same fixed effects,
+gives {pct(ps["diag_years_only_fe_share_at_or_below"], 1)} at or below it. Shuffling publication
+years in the pooled model of the registered test gives
+{pct(pooled_s["share_at_or_below"], 1)}.{reading}
 """
 
 
@@ -210,12 +348,13 @@ def section_h2(r: Results) -> str:
     alpha = float(r.setting("fdr_q"))
     n_by = float(item(s, "survivors_by"))
     best_p = r["h2_gross"]["p_by"].min()
-    v = verdict(best_p, alpha)
+    outcome = registered_outcome(float(best_p), alpha).capitalize()
     table = survivors_table(r["h2_gross"])
     head = "Survivors under the primary correction:" if n_by else "No anomaly survives."
     return f"""## H2: do some anomalies still earn positive gross returns after publication?
 
-**Result: {v}.** Of {count(item(s, "family_size"))} anomalies, the number of survivors is
+**Registered result.** {outcome}. Of {count(item(s, "family_size"))} anomalies, the number of
+survivors under the registered raw-return test is
 {count(item(s, "survivors_by"))} under Benjamini-Yekutieli (primary),
 {count(item(s, "survivors_bh"))} under Benjamini-Hochberg, {count(item(s, "survivors_holm"))} under
 Holm and {count(item(s, "survivors_romano_wolf"))} under the Romano-Wolf stepdown. Without any
@@ -234,6 +373,156 @@ annualised Sharpe ratio of {num(float(item(s, "best_sharpe_annualised")))}. Its 
 ratio with {count(item(s, "dsr_n_trials"))} trials is {num(float(item(s, "dsr_deflated")), 3)}
 (the Sharpe ratio expected from luck alone for the best of that many trials is
 {num(float(item(s, "dsr_expected_max_sharpe_annualised")))}).
+
+{post_h2(r)}"""
+
+
+SPEC_NAMES = {"raw": "raw return", "capm": "CAPM alpha", "six": "six-factor alpha"}
+
+
+def _gross_specs(r: Results) -> pd.DataFrame:
+    sp = r["revision_survivors_specs"]
+    return sp[sp["return_kind"] == "gross"]
+
+
+def _spec_label(row: pd.Series) -> str:
+    start = (
+        "all post-publication months"
+        if row["sample_start"] == "post-publication"
+        else (f"from {row['sample_start']}")
+    )
+    shift = (
+        f", publication date +{count(row['publication_shift_years'])} years"
+        if int(row["publication_shift_years"])
+        else ""
+    )
+    return f"{SPEC_NAMES[row['measure']]}, {start}{shift}"
+
+
+def post_h2(r: Results) -> str:
+    """Post-registration survivor checks: specifications, recent samples, other portfolios."""
+    need = ("revision_survivors_specs", "revision_tiny_counts")
+    if not all(r.has(s) for s in need):
+        return ""
+    g = _gross_specs(r)
+    base = g[(g["measure"] == "raw") & (g["sample_start"] == "post-publication")]
+    raw = base[base["publication_shift_years"] == 0].iloc[0]
+    rec06 = g[(g["measure"] == "raw") & (g["sample_start"] == "2006-01")].iloc[0]
+    rec14 = g[(g["measure"] == "raw") & (g["sample_start"] == "2014-01")].iloc[0]
+    table = md_table(
+        pd.DataFrame(
+            {
+                "Specification (gross, BY at 5%)": [_spec_label(x) for _, x in g.iterrows()],
+                "Signals tested": g["n_tested"].map(count),
+                "BY survivors": g["n_by"].map(count),
+                "BH survivors": g["n_bh"].map(count),
+                "Holm survivors": g["n_holm"].map(count),
+            }
+        )
+    )
+    t = r["revision_tiny_counts"]
+    t = t[t["role"] != "reference_main"].copy()
+    names = t["file"].str.replace("PredictorAltPorts_", "").str.replace(".parquet", "")
+    names = names.str.replace(
+        "PredictorPortsFull restricted to the", "original portfolios, only the"
+    )
+    files = md_table(
+        pd.DataFrame(
+            {
+                "Portfolio file": names,
+                "Signals tested": t["n_tested"].map(count),
+                "BY survivors": t["n_by_survivors"].map(count),
+                "Of the registered": t["registered_survive"].map(count),
+                "Registered, testable": t["registered_testable"].map(count),
+                "Registered, missing from file": t["registered_missing"].map(count),
+            }
+        )
+    )
+    return f"""### H2 post-registration checks (post-registration)
+
+Everything in this subsection was run after the registered result was known. It does not
+replace it. The count of {count(raw["n_by"])} is the count under the registered raw-return test.
+Across the {count(len(g))} gross specifications below it ranges from {count(g["n_by"].min())} to
+{count(g["n_by"].max())}, and few anomalies pass in recent data: {count(rec06["n_by"])} from
+{rec06["sample_start"][:4]} and {count(rec14["n_by"])} from {rec14["sample_start"][:4]}, on raw
+returns. A fall in the count is not a finding that the anomalies are gone: the power to detect a
+modest anomaly in a short sample is low.
+
+{table}
+
+Other portfolio files, built from the same signals (value-weighted deciles and liquidity
+screens). A signal that is missing from a file is not a failure, and not detected does not mean
+gone. The "Of the registered" column counts the registered survivors that also survive BY within
+that file.
+
+{files}
+
+{post_spec_curve(r)}"""
+
+
+CHOICE_NAMES = {
+    "measure": "Return measure",
+    "weighting": "Weighting and universe",
+    "publication_shift_years": "Window start (years after publication)",
+    "sample_start": "Sample period",
+    "lag_setting": "Newey-West lags",
+    "correction": "Multiple-testing correction",
+}
+
+
+def post_spec_curve(r: Results) -> str:
+    """Specification curve summary, if the three result files exist."""
+    need = (
+        "revision_spec_curve_summary",
+        "revision_spec_curve_by_choice",
+        "revision_spec_curve_by_signal",
+    )
+    if not all(r.has(s) for s in need):
+        return ""
+    sm = r["revision_spec_curve_summary"]
+    bc = r["revision_spec_curve_by_choice"]
+    bs = r["revision_spec_curve_by_signal"]
+    marg = bc[bc["block"] == "marginal"]
+    table = md_table(
+        pd.DataFrame(
+            {
+                "Choice": marg["choice"].map(CHOICE_NAMES),
+                "Value": marg["value"].astype(str)
+                + marg["is_registered_value"].map(lambda b: " (registered)" if bool(b) else ""),
+                "Combinations": marg["n_specs"].map(count),
+                "Median survivors": marg["median"].map(lambda x: num(x, 1)),
+                "Range": marg["min"].map(count) + " to " + marg["max"].map(count),
+            }
+        )
+    )
+    reg_n = count(item(sm, "registered_n_survivors"))
+    one = bc[(bc["block"] == "one_at_a_time") & bc["is_registered_value"].astype(bool)]
+    if set(one["min"].astype(int)) != {int(item(sm, "registered_n_survivors"))}:
+        raise ValueError("the registered combination does not return the registered survivor count")
+    never = int(((bs["n_specs_tested"] > 0) & (bs["n_specs_survive"] == 0)).sum())
+    return f"""### H2 specification curve (post-registration)
+
+The grid crosses return measure, weighting and universe, window start, sample period,
+Newey-West lags and correction: {int(item(sm, "n_specs")):,} combinations, all reported in
+`results/revision_spec_curve.csv`. The registered combination returns the registered
+{reg_n}. Across all combinations the number of survivors has a median of
+{count(item(sm, "median"))} and runs from {count(item(sm, "min"))} to {count(item(sm, "max"))}
+(quartiles {count(item(sm, "p25"))} and {count(item(sm, "p75"))}). With BY only, the median is
+{count(item(sm, "by_only_median"))} and the range is {count(item(sm, "by_only_min"))} to
+{count(item(sm, "by_only_max"))}. {pct(item(sm, "share_fewer_than_registered"))} of the
+combinations give fewer survivors than {reg_n}, {pct(item(sm, "share_equal_to_registered"))}
+give exactly {reg_n} and {pct(item(sm, "share_more_than_registered"))} give more.
+{count(never)} of {count(len(bs))} signals never survive in any combination, and
+{count(item(sm, "n_signals_survive_ge_50pct_of_specs"))} survive in at least half of the
+combinations in which they are tested. In {count(item(sm, "n_specs_zero_survivors"))}
+combinations nothing survives.
+
+The combinations overlap heavily. The curve describes sensitivity. It is not a joint test, and
+the shares are not probabilities. Net returns are outside the grid, because only 22 signals have
+validated costs. The median and range of the survivor count for each value of each choice, with
+the other choices varying:
+
+{table}
 """
 
 
@@ -243,15 +532,20 @@ def h3_section_for(r: Results, label: str, stem: str) -> str:
     s = summary[summary["family"] == label].set_index("item")["value"]
     alpha = float(r.setting("fdr_q"))
     n_by = float(s["survivors_by"])
-    v = verdict(res["p_by"].min(), alpha)
+    best_p = float(res["p_by"].min())
     table = survivors_table(res, ["break_even_cost_bps"])
     table = table.replace("break_even_cost_bps", "Break-even cost (bps per unit traded)")
     head = "No signal survives." if not n_by else "Survivors under the primary correction:"
     tag = "" if label == "primary" else " (unvalidated turnover)"
-    outcome = registered_outcome(float(res["p_by"].min()), alpha)
+    outcome = registered_outcome(best_p, alpha).capitalize()
+    narrow = (
+        f" It passes only narrowly: the best adjusted p is {pval(best_p)} against {num(alpha)}."
+        if verdict(best_p, alpha) == "weak"
+        else ""
+    )
     return f"""### H3 {label}
 
-**Result: {v}{tag}.** Under the primary correction {outcome}.
+**Registered result{tag}.** {outcome}.{narrow}
 Of {count(s["family_size"])} signals, the number of net survivors is
 {count(n_by)} under Benjamini-Yekutieli, {count(s["survivors_bh"])} under Benjamini-Hochberg and
 {count(s["survivors_romano_wolf"])} under Romano-Wolf. {count(s["n_positive_mean"])} have a
@@ -265,6 +559,80 @@ is {num(s["median_break_even_cost_bps"])} bps per unit traded.
 """
 
 
+def post_h3(r: Results) -> str:
+    """Post-registration checks of the one net survivor, or an empty string."""
+    need = (
+        "revision_survivors_nw_lags",
+        "revision_survivors_shortinterest",
+        "revision_tiny_survivors",
+        "revision_survivors_specs",
+    )
+    if not all(r.has(s) for s in need):
+        return ""
+    lags = r["revision_survivors_nw_lags"]
+    si = lags[lags["signalname"] == "ShortInterest"]
+    si = si[si["lag_setting"].astype(str) != "registered"]
+    reg = lags[(lags["signalname"] == "ShortInterest") & (lags["lag_setting"] == "registered")]
+    table = md_table(
+        pd.DataFrame(
+            {
+                "Newey-West lags": si["lag_setting"].astype(str),
+                "t": si["t"].map(num),
+                "BY p (22 signals)": si["p_by"].map(pval),
+                "Rejects at 5%": si["reject_by"].map(lambda b: "yes" if bool(b) else "no"),
+            }
+        )
+    )
+    x = r["revision_survivors_shortinterest"]
+    be = x[x["block"] == "break_even"].set_index("item")
+    fee = x[x["block"] == "fee_failure"].set_index("item")["borrow_fee_per_year"]
+    capm = x[(x["block"] == "fee_grid") & (x["borrow_fee_per_year"] == 0)]
+    capm_single = capm[capm["item"] == "net_capm_single"].iloc[0]
+    trim = x[(x["block"] == "trim") & (x["item"] == "drop_top6") & (x["measure"] == "raw")].iloc[0]
+    tiny = r["revision_tiny_survivors"]
+    alt = tiny[
+        (tiny["signalname"] == "ShortInterest") & (tiny["file"] != "PredictorPortsFull.parquet")
+    ]
+    n_alt = len(alt)
+    n_alt_fail = int((alt["status"] == "no").sum())
+    sp = r["revision_survivors_specs"]
+    net = sp[sp["return_kind"] == "net"]
+    return f"""### H3 post-registration checks (post-registration)
+
+Everything in this subsection was run after the registered result was known. It does not
+replace it. ShortInterest passes the registered rule only narrowly. The result depends on the
+choice of Newey-West lags, on the market adjustment, and on borrow fees that are not observed
+here.
+
+**Lag choice.** The registered rule uses {count(reg["lags_used"].iloc[0])} lags. The adjusted p is
+{pval(reg["p_by"].iloc[0])} there, and the other lag choices give:
+
+{table}
+
+**Market adjustment and borrow fees.** After the CAPM adjustment the net alpha is
+{num(capm_single["estimate_bps"])} bps a month (t = {num(capm_single["t"])}). A borrow fee on the
+short leg is not in the data. The registered raw result stops rejecting BY at a fee of
+{num(100 * fee["net_raw_by_family"], 2)}% a year, the CAPM alpha stops at
+{num(100 * fee["net_capm_by_family"], 1)}% a year within the 22-signal family and at
+{num(100 * fee["net_capm_single"], 1)}% a year as a single test. The break-even fees are
+{num(be.loc["net_raw", "break_even_pct_per_year"], 1)}% a year (raw) and
+{num(be.loc["net_capm", "break_even_pct_per_year"], 1)}% a year (CAPM). These fees are an
+assumption, not data.
+
+**Few months carry it.** Dropping its six highest-return months leaves a net raw mean of
+{num(trim["estimate_bps"])} bps a month and BY p = {pval(trim["p_by"])}. That check is biased
+against the signal by design.
+
+**Other portfolios.** ShortInterest fails the gross BY test in {count(n_alt_fail)} of
+{count(n_alt)} alternative portfolio files (`results/revision_tiny_survivors.csv`).
+
+**Other return measures.** In the 22-signal net family the number of BY survivors is
+{count(net.loc[net["measure"] == "raw", "n_by"].iloc[0])} on raw returns,
+{count(net.loc[net["measure"] == "capm", "n_by"].iloc[0])} on CAPM alphas and
+{count(net.loc[net["measure"] == "six", "n_by"].iloc[0])} on six-factor alphas.
+"""
+
+
 def section_h3(r: Results) -> str:
     sec_note = (
         "The secondary family uses a turnover rebuild that did not pass the registered check, so "
@@ -273,15 +641,16 @@ def section_h3(r: Results) -> str:
     return f"""## H3: do some anomalies still earn positive returns net of costs?
 
 Net return is the gross return minus the monthly trading cost. The cost uses half of the public
-Corwin-Schultz `BidAskSpread` for every traded stock, which is an **upper bound** on true costs
-(see the limitations). Because the cost proxy is biased up, the **break-even cost** is the more
-informative number: it is the cost per unit traded that would drive the post-publication mean to
-zero, so it can be compared with any cost estimate a reader trusts.
+Corwin-Schultz `BidAskSpread` for every traded stock. That is {COST_PHRASE}. {COST_LEFT_OUT}
+It does not bound total costs from above (see the limitations). The **break-even
+cost** is the cost per unit traded that would drive the post-publication mean to zero, so it can
+be compared with any cost estimate a reader trusts.
 
 {h3_section_for(r, "primary", "h3_net_primary")}
 {h3_section_for(r, "secondary", "h3_net_secondary")}
 {sec_note}
-"""
+
+{post_h3(r)}"""
 
 
 def section_h4(r: Results) -> str:
@@ -291,8 +660,6 @@ def section_h4(r: Results) -> str:
     sec = h4[(h4["model"] == "secondary_with_pass_dummy") & (h4["term"] == "spread")].iloc[0]
     p = float(prim["p_less"])
     reasons = []
-    if p >= alpha:
-        reasons.append("the slope is not significant at the registered level")
     if alpha > p > WEAK_BAND * alpha:
         reasons.append("the p-value is only just below the registered level")
     if float(sec["p_less"]) >= alpha:
@@ -300,9 +667,6 @@ def section_h4(r: Results) -> str:
             "the slope loses significance when a pass or fail dummy for the turnover validation "
             f"is added (p = {pval(sec['p_less'])})"
         )
-    robust = float(sec["p_less"]) < alpha
-    v = verdict(p, alpha, robust=robust)
-    extra = ""
     if r.has("exploratory_h4_robustness"):
         rob = r["exploratory_h4_robustness"]
         bad = rob[rob["p_less"] >= alpha]
@@ -310,17 +674,41 @@ def section_h4(r: Results) -> str:
             reasons.append(
                 "it is not significant in these exploratory variants: " + ", ".join(bad["variant"])
             )
-            v = "weak"
-    why = (" Reasons: " + "; ".join(reasons) + ".") if reasons else ""
+    why = (" Fragile: " + "; ".join(reasons) + ".") if reasons else ""
     outcome_h4 = registered_outcome(p, alpha).capitalize()
     return f"""## H4: is decay larger for cheaper-to-trade anomalies?
 
-**Result: {v}.** {outcome_h4}.
+**Registered result.** {outcome_h4}.
 Across {count(prim["n"])} rebuilt signals, the slope of decay
 (in-sample mean minus post-publication mean, bps a month) on the in-sample average leg
 half-spread (bps) is
 {num(prim["estimate"], 3)} (HC3 standard error {num(prim["se"], 3)}, t = {num(prim["t"])},
-one-sided p = {pval(p)}). The registered direction is a negative slope.{extra}{why}
+one-sided p = {pval(p)}). The registered direction is a negative slope.{why}
+
+{post_h4(r)}"""
+
+
+def post_h4(r: Results) -> str:
+    """Post-registration H4 checks: validated signals only and the in-sample mean as a control."""
+    if not r.has("revision_costs_h4"):
+        return ""
+    h = r["revision_costs_h4"]
+
+    def row(model: str, term: str = "spread_bps") -> pd.Series:
+        return h[(h["model"] == model) & (h["term"] == term)].iloc[0]
+
+    ctl = row("control_in_sample_mean")
+    val = row("registered_validated_only")
+    return f"""### H4 post-registration checks (post-registration)
+
+Everything in this subsection was run after the registered result was known. It does not
+replace it. **H4 is not a finding.** The sample was widened to {count(h["n"].max())} signals
+before returns were read, which includes signals whose turnover rebuild did not pass the
+registered check. On the {count(val["n"])} validated signals alone the slope is
+{num(val["estimate"], 3)} (one-sided p = {pval(val["p_less"])}). Controlling for each signal's
+in-sample mean, the slope falls from {num(row("registered")["estimate"], 3)} to
+{num(ctl["estimate"], 3)} and the t-statistic is {num(ctl["t"])} (one-sided
+p = {pval(ctl["p_less"])}).
 """
 
 
@@ -470,9 +858,11 @@ def section_limitations(r: Results) -> str:
         f"annual-rebalance signals passes ({count(annual['n_fail'])} rebuilt and failed, "
         f"{count(annual['n_unsupported'])} cannot be rebuilt from public data). Accounting "
         "anomalies are therefore mostly absent from the primary net family.",
-        "**The spread proxy is biased up.** Half of the low-frequency `BidAskSpread` overstates "
-        "real trading costs, so net returns are understated and break-even costs are the more "
-        "reliable guide. The exploratory cost variants show how much this matters.",
+        "**The cost proxy is the spread only.** Half of the low-frequency `BidAskSpread` is "
+        f"{COST_PHRASE}. {COST_LEFT_OUT} The spread part is biased up, but the omitted costs "
+        "push the other way, so the direction of the error in net returns is not known. "
+        "Break-even costs are the more reliable guide. The exploratory cost variants show how "
+        "much this matters.",
         f"**Short samples.** {count(n_app)} anomalies have fewer than {count(app_m)} "
         "post-publication months and are flagged approximate in the tables.",
         f"**The test is slightly liberal in short samples.** In the size simulation the nominal "
@@ -594,6 +984,15 @@ def _h5_caveat(r: Results, h5: pd.Series) -> str:
     return " ".join(parts)
 
 
+def _h5_reading(p: float, alpha: float, h5: pd.Series) -> str:
+    """One-sentence reading of the holdout result, from the p-value and the interval."""
+    if p >= alpha and float(h5["ci_low_bps"]) <= 0.0 <= float(h5["ci_high_bps"]):
+        return "The result is inconclusive: it neither confirms nor rejects the survivor."
+    if p >= alpha:
+        return "The test does not reject."
+    return "The test rejects the null."
+
+
 def section_h5_result(r: Results, root: Path, h5: pd.Series) -> str:
     """H5 result, built from results/h5_holdout.csv and the unlock log."""
     alpha = float(h5["alpha"])
@@ -610,7 +1009,7 @@ def section_h5_result(r: Results, root: Path, h5: pd.Series) -> str:
         )
     return f"""## H5: does the survivor keep a positive return out of sample?
 
-{registered_outcome(p, alpha).capitalize()}. **Result: {verdict(p, alpha)}.**
+**Registered result.** {registered_outcome(p, alpha).capitalize()}. {_h5_reading(p, alpha, h5)}
 
 H5 tests {basis}: {names}, an equal-weighted portfolio over {count(h5["n_months"])} months
 ({h5["first_month"]} to {h5["last_month"]}). The mean is {num(h5["mean_bps"])} bps a month net,
@@ -624,6 +1023,25 @@ the {pct(h5["ci_level"])} confidence interval runs from {num(h5["ci_low_bps"])} 
 2024 and 2025 signals and spreads before the unlock and contain no returns.
 
 {_h5_caveat(r, h5)}
+
+{post_h5(r)}"""
+
+
+def post_h5(r: Results) -> str:
+    """Power of the H5 test, from the post-registration simulation."""
+    if not r.has("revision_costs_power"):
+        return ""
+    pw = r["revision_costs_power"]
+    at_v1 = pw[(pw["scenario"] == "v1 net mean x multiple") & (pw["mean_multiple"] == 1.0)].iloc[0]
+    need = pw[pw["scenario"].str.startswith("months needed")].iloc[0]
+    return f"""### H5 post-registration check: power (post-registration)
+
+Run after the holdout result was known. If the true mean were the in-sample net mean of
+{num(at_v1["mean_bps"])} bps a month with the in-sample volatility, the registered test over
+{count(at_v1["n_months"])} months would reject {pct(at_v1["rejection_rate"])} of the time by
+simulation ({count(at_v1["n_paths"])} paths) and {pct(at_v1["analytic_normal_power"], 1)} by normal
+approximation. It would need about {count(need["n_months"])} months to reach 80% power. The
+holdout result is inconclusive, and a non-rejection says little either way.
 """
 
 
@@ -640,11 +1058,10 @@ def build(r: Results, root: Path = REPO_ROOT) -> str:
     header = (
         "# Findings\n\n"
         "This file is generated by `scripts/write_findings.py` from `results/*.csv`. Do not edit "
-        "it by hand. Every number comes from a CSV value and the verdict words are chosen by "
-        "code from the p-values. Each result states first what the pre-registered rule gives. The "
-        "label weak is a reading added in this write-up, not part of the pre-registration: it is "
-        "used when p is between 0.8 and 1 times the threshold or the result does not hold up in a "
-        "robustness check (registered or exploratory).\n"
+        "it by hand. Every number comes from a CSV value. Each result states first what the "
+        "pre-registered rule gives. Checks run after the registered results were known are in "
+        "subsections labelled post-registration. They sit beside the registered result and "
+        "never replace it.\n"
     )
     sections = [
         header,

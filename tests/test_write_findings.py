@@ -118,7 +118,10 @@ def test_findings_has_the_required_sections_and_plain_style(study) -> None:
     ):
         assert heading in text, heading
     assert "PREREGISTRATION.md" in text
-    assert "upper bound" in text and "break-even" in text.lower()
+    assert "an upward-biased estimate of the bid-ask spread only" in text
+    assert "borrow fees, price impact and drift rebalancing" in text
+    assert "upper bound" not in text and "break-even" in text.lower()
+    assert "independent review" not in text.lower()
     assert "\u2014" not in text and "\u2013" not in text
     assert "The holdout has not been opened" in text
     assert text.index("## Exploratory") > text.index("## Placebo control")
@@ -135,11 +138,13 @@ def test_verdict_rule(study) -> None:
     assert wf.verdict(0.3, 0.05) == "not supported"
 
 
-def test_verdicts_in_text_follow_the_csv_values(study) -> None:
+def test_registered_outcome_follows_the_csv_values(study) -> None:
     wf, results, text, _ = study
     h1 = pd.read_csv(results / "h1_decay_pooled.csv").iloc[0]
-    expected = wf.verdict(float(h1["post_publication_p"]), 0.05)
-    assert f"## H1: do anomaly returns decay after publication?\n\n**Result: {expected}.**" in text
+    expected = wf.registered_outcome(float(h1["post_publication_p"]), 0.05).capitalize()
+    head = "## H1: do anomaly returns decay after publication?\n\n**Registered result.** "
+    assert head + expected in text
+    assert "**Result: supported" not in text and "**Result: weak" not in text
 
 
 def test_h5_text_reflects_the_unlock_log(study, tmp_path: Path) -> None:
@@ -214,9 +219,9 @@ def test_h5_result_section_when_the_holdout_file_exists(study, tmp_path: Path) -
     text = " ".join(wf.build(wf.Results(res), tmp_path).split())
     assert "## H5: does the survivor keep a positive return out of sample?" in text
     assert "## What H5 will test" not in text
-    assert text.index("The registered test does not reject") < text.index(
-        "**Result: not supported.**"
-    )
+    assert "The registered test does not reject" in text
+    assert "**Result: not supported.**" not in text
+    assert "The result is inconclusive" in text
     assert "2026-12-26T03:01:44+00:00" in text and "`abc1234`" in text
     assert "weak evidence either way" in text
     assert "not significant and inconclusive" in text
@@ -247,3 +252,56 @@ def test_h5_without_log_says_so(study, tmp_path: Path) -> None:
     text = " ".join(wf.build(wf.Results(res), tmp_path).split())
     assert "unlock log was not found" in text
     assert "The registered test rejects the null" in text
+
+
+REAL_RESULTS = ROOT / "results"
+
+
+@pytest.fixture(scope="module")
+def real_text(study) -> str:
+    wf, _, _, _ = study
+    return wf.build(wf.Results(REAL_RESULTS), ROOT)
+
+
+def test_docs_findings_is_current(real_text: str) -> None:
+    assert (ROOT / "docs" / "findings.md").read_text() == real_text
+
+
+def test_post_registration_blocks_keep_the_registered_result_visible(real_text: str) -> None:
+    for head in (
+        "### H1 post-registration checks (post-registration)",
+        "### H2 post-registration checks (post-registration)",
+        "### H3 post-registration checks (post-registration)",
+        "### H4 post-registration checks (post-registration)",
+        "### H5 post-registration check: power (post-registration)",
+    ):
+        assert head in real_text, head
+    # each registered result comes before its post-registration block
+    assert real_text.index("## H1:") < real_text.index("### H1 post-registration")
+    assert real_text.index("## H4:") < real_text.index("### H4 post-registration")
+    assert "**Registered result.** The registered test rejects the null" in real_text
+
+
+def test_h1_gives_both_permutations_together(real_text: str) -> None:
+    real_text = " ".join(real_text.split())
+    assert "0 of 1,000 draws at or below the actual coefficient" in real_text
+    assert "23.1% at or below it" in real_text
+    assert "-24.33" in real_text and "-23.08" in real_text
+    assert "must be read together" in real_text
+
+
+def test_h2_h3_h4_h5_corrected_wording(real_text: str) -> None:
+    real_text = " ".join(real_text.split())
+    assert "registered raw-return test" in real_text
+    assert "not detected does not mean gone" in real_text
+    assert "passes the registered rule only narrowly" in real_text
+    assert "fails the gross BY test in 5 of" in real_text
+    assert "**H4 is not a finding.**" in real_text
+    assert "widened to 60 signals" in real_text and "-0.94" in real_text and "0.472" in real_text
+    assert "inconclusive" in real_text and "242 months" in real_text
+    assert "19.5%" in real_text and "24%" in real_text
+
+
+def test_post_registration_blocks_are_skipped_without_their_files(study) -> None:
+    _, _, text, _ = study
+    assert "post-registration checks" not in text

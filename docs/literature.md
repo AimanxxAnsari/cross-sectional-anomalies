@@ -283,6 +283,53 @@ it covers 23 anomalies and uses low-frequency spreads that they find biased upwa
 Not a source I read; the OSAP FAQ describes the six-month lag convention (see `feasibility.md`
 section 1.6) `[V]`.
 
+### 8.6 Muravyev, Pearson and Pollet (2025), added in revision round 1 (post-registration)
+
+Citation: Muravyev, Dmitriy, Neil D. Pearson and Joshua M. Pollet (2025). Journal of Finance
+80(6), doi 10.1111/jofi.13501. Read: the NBER conference working paper of 17 May 2023 in full
+`[V]`. The published text was not available (the publisher returned 403), so the published
+abstract is read from Crossref only `[U]`.
+
+What it does and finds `[V]` unless marked: 162 anomalies, July 2006 to December 2020,
+equal-weighted deciles. The published abstract gives an average long-short return of 0.14% a
+month before short-sale costs, coming from the short leg, and -0.01% after borrow fees `[U]`
+(the working paper has 0.15% and -0.02%). Borrow fees are skewed: median 0.38% a year, mean
+1.67%, 90th percentile 3%, 99th percentile 30%, with about 12% of stock-months above 1% a year
+(working paper, Table 1 and printed pp. 2 and 13). For the Dechow et al. short interest signal,
+the decile 1 average fee is 4.20% a year, with 36.6% of stocks above 1%, and the decile 1
+abnormal return of -0.41% a month becomes -0.10% after fees (working paper, Appendix Table 1,
+printed p. 56).
+
+Where it bears on this repo: our ShortInterest net result is conditional on borrow costs that we
+cannot observe. Our break-even borrow fees are in `results/revision_survivors_shortinterest.csv`,
+and they are an assumption grid, not data.
+
+### 8.7 Hartzmark and Solomon (2013) and DivYieldST, added in revision round 1 (post-registration)
+
+Citation: Hartzmark, Samuel M. and David H. Solomon (2013). "The Dividend Month Premium." Journal
+of Financial Economics 109(3): 640-660, doi 10.1016/j.jfineco.2013.02.015. Read: abstract only
+`[U]`.
+
+In the OSAP documentation (`SignalDoc.csv`) `DivYieldST` is Litzenberger and Ramaswamy (1979), a
+discretised predicted dividend yield for the next month. It is nonzero only for stocks predicted
+to pay a dividend, so it combines a yield and a timing signal. It is not the Hartzmark and
+Solomon (2013) signal, which is `DivSeason`. Do not describe our DivYieldST survivor as the
+Hartzmark and Solomon dividend month premium. `DivSeason` does not survive in our results
+(`results/revision_survivors_by_signal.csv`). For the international check, DivYieldST is mapped
+to the JKP signal `div12m_me`, a trailing 12-month dividend over market equity. That is the same
+paper with a different construction, so the I1 result for it is approximate (see
+`docs/v2_feasibility.md`).
+
+### 8.8 Specification choices, added in revision round 1 (post-registration)
+
+How much anomaly conclusions depend on researcher choices has been studied by Walter, Weber and
+Weiss, Soebhag, van Vliet and Verwijmeren, Coqueret and Perignon, Goudarzi and Ringgenberg,
+Scheuch and Voigt (2026) and, for the sample-period and universe axes on the same OSAP data, Chen
+and Welch (2026). Most of these were read at abstract level or second hand; the full list and
+what was and was not read are in `docs/revision/literature.md`, section 6. The specification
+curve in this repo is a robustness report on a registered primary test, not a new method. The
+combinations overlap heavily, so it is not a joint test.
+
 ## 9. Signal metadata available (SignalDoc)
 
 Where I saw it: `SignalDoc.csv` and `SignalDoc.parquet`, Hugging Face branch

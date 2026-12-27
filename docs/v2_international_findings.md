@@ -12,7 +12,7 @@ twice, as logged in `logs/jkp_access.jsonl`: the first run crashed in I2 before 
 result was printed or written, and the fix is logged in section 11 of the
 pre-registration.
 
-**I1 label under the registered rule: strong.**
+**The I1 result met the registered label "strong", but only 2 of 4 signals passed Holm and DivYieldST is only an approximate match (docs/v2_feasibility.md).**
 
 - Gate: the equal-weighted pool of the 4 signals over 252 common months earned 13.3 bps a month, Newey-West t 3.21, one-sided p 0.0007. Gate rejects: yes.
 - Holm at 5% rejects 2 of 4 signals: EarningsSurprise, DivYieldST.
@@ -30,7 +30,8 @@ pre-registration.
 - I1 is a secondary test. Ex-US returns are correlated with US returns, so it is weaker
   evidence than its sample size suggests.
 - DivYieldST is mapped to `div12m_me`, which follows the same paper with a different
-  construction, so its result is approximate.
+  construction (a trailing 12-month dividend over market equity, where the OSAP signal
+  is a predicted dividend yield for the next month), so its result is approximate.
 - I1 says nothing about net-of-cost returns (H3), the cost-decay link (H4) or the
   2024-2025 holdout (H5).
 
