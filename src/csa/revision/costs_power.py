@@ -249,3 +249,145 @@ def simulate_holdout_power(
         "n_paths": float(n_paths),
         "n_boot": float(n_boot),
     }
+
+
+# ---------------------------------------------------------------------------------------------
+# Membership agreement (rebuilt leg average signal against the published signallag)
+# ---------------------------------------------------------------------------------------------
+
+AGREE_TOL = 0.05  # a leg-month agrees if the rebuilt average is within 5% of the published one
+AGREE_SHARE = 0.96  # a signal agrees if both legs reach this share of comparable months
+ZERO_ABS_TOL = 1e-12  # used only when the published average is exactly zero
+
+
+def _leg_counts(
+    rebuilt: pd.Series, published: pd.Series, pub_cut: int, tol: float
+) -> dict[str, float]:
+    """Counts for one leg. ``published`` has one row per month of the published series.
+
+    Both series are indexed by running month number; published keeps inf and NaN as they are.
+    Each published month is put in one class, in this order: published infinite, published
+    missing (NaN), rebuilt missing or non-finite, comparable. pub_cut is the last month before
+    publication; later months count as post-publication.
+    """
+    months = published.index
+    p = published.to_numpy(dtype=float)
+    r = rebuilt.reindex(months).to_numpy(dtype=float)
+    is_inf = np.isinf(p)
+    is_nan = np.isnan(p)
+    reb_bad = ~np.isfinite(r)
+    comparable = ~is_inf & ~is_nan & ~reb_bad
+    within = np.zeros(len(months), dtype=bool)
+    diff = np.abs(r[comparable] - p[comparable])
+    scale = np.abs(p[comparable])
+    within[comparable] = np.where(scale > 0, diff <= tol * scale, diff <= ZERO_ABS_TOL)
+    post = np.asarray(months > pub_cut)
+    n_cmp = float(comparable.sum())
+    return {
+        "published_months": float(len(months)),
+        "published_months_post": float(post.sum()),
+        "published_months_pre": float((~post).sum()),
+        "published_infinite": float(is_inf.sum()),
+        "published_missing": float(is_nan.sum()),
+        "rebuilt_missing": float((reb_bad & ~is_inf & ~is_nan).sum()),
+        "comparable": n_cmp,
+        "within": float(within.sum()),
+        "share": float(within.sum() / n_cmp) if n_cmp else float("nan"),
+    }
+
+
+def leg_agreement(
+    rebuilt: pd.DataFrame,
+    published: pd.DataFrame,
+    sign: int,
+    top_port: str,
+    pub_cut: int,
+    tol: float = AGREE_TOL,
+    min_share: float = AGREE_SHARE,
+) -> dict[str, float | bool]:
+    """Share of comparable months where a rebuilt leg is within ``tol`` of the published signallag.
+
+    rebuilt: month (running number), mean_long, mean_short, the average UNSIGNED signal of each
+    rebuilt leg. published: month, port, signallag of the quantile portfolios (inf kept as is).
+    Signed convention: long = port ``top_port``, short = port "01", rebuilt averages times
+    ``sign``. pub_cut: last running month before publication, to split months into pre and post.
+
+    Every month with a published row for a leg is put in one class: published infinite,
+    published missing, rebuilt missing, or comparable. Share = within / comparable, per leg.
+    The signal agrees if both shares are at least ``min_share``. Counts use each leg's own months.
+    """
+    if sign not in (-1, 1):
+        raise StatsInputError("sign must be +1 or -1")
+    reb = rebuilt.set_index("month")
+    out: dict[str, float | bool] = {}
+    shares = []
+    for leg, port, col in (("long", top_port, "mean_long"), ("short", "01", "mean_short")):
+        rows = published.loc[published["port"] == port]
+        pub = rows.groupby("month")["signallag"].first().sort_index()
+        counts = _leg_counts(reb[col] * sign, pub, pub_cut, tol)
+        out.update({f"{k}_{leg}": v for k, v in counts.items()})
+        shares.append(counts["share"])
+    out["agree"] = bool(all(s >= min_share for s in shares))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# Holdout months needed
+# ---------------------------------------------------------------------------------------------
+
+
+def months_needed(effect: float, sd: float, alpha: float = 0.05, power: float = 0.8) -> float:
+    """Months for a one-sided z test of a mean to reach ``power``, by normal approximation.
+
+    n = ((z_{1 - alpha} + z_{power}) * sd / effect)^2. effect and sd share one unit (a month's
+    return); the result is a fractional number of months (round up for a sample size).
+    """
+    if effect <= 0 or sd <= 0:
+        raise StatsInputError("effect and sd must be positive")
+    return float(((sps.norm.ppf(1.0 - alpha) + sps.norm.ppf(power)) * sd / effect) ** 2)
+
+
+# ---------------------------------------------------------------------------------------------
+# Momentum factor from a daily French file
+# ---------------------------------------------------------------------------------------------
+
+
+def parse_daily_factor(text: str, last_yyyymmdd: int) -> pd.Series:
+    """Daily factor returns (decimals) from a French daily CSV, keeping dates up to the cutoff.
+
+    Rows are ``YYYYMMDD, value`` with values in percent. Later rows are dropped as they are
+    read, so no return after the cutoff leaves this function.
+    """
+    vals: dict[pd.Timestamp, float] = {}
+    for ln in text.splitlines():
+        parts = [p.strip() for p in ln.split(",")]
+        if len(parts) < 2 or len(parts[0]) != 8 or not parts[0].isdigit():
+            continue
+        if int(parts[0]) > last_yyyymmdd:
+            continue
+        vals[pd.to_datetime(parts[0], format="%Y%m%d")] = float(parts[1]) / 100.0
+    if not vals:
+        raise StatsInputError("no daily rows found")
+    return pd.Series(vals).sort_index()
+
+
+def daily_to_monthly(daily: pd.Series, how: str = "compound") -> pd.Series:
+    """Monthly return from daily decimals: compounded (prod of 1 + r, minus 1) or summed."""
+    grp = daily.groupby(pd.DatetimeIndex(daily.index).to_period("M"))
+    if how == "compound":
+        return grp.apply(lambda s: float(np.prod(1.0 + s.to_numpy()) - 1.0))
+    if how == "sum":
+        return grp.sum()
+    raise StatsInputError(f"unknown how {how!r}")
+
+
+def annual_from_monthly(monthly: pd.Series) -> dict[str, float]:
+    """Simple mean x 12 and the compounded annual return of a monthly decimal series, in percent."""
+    n = len(monthly)
+    if n == 0:
+        raise StatsInputError("empty series")
+    growth = float(np.prod(1.0 + monthly.to_numpy()))
+    return {
+        "simple_mean_x12_pct": float(monthly.mean() * 12 * 100.0),
+        "compounded_annual_pct": float((growth ** (12.0 / n) - 1.0) * 100.0),
+    }
