@@ -17,11 +17,13 @@ from csa.errors import StatsInputError
 from csa.revision.factors import CAPM, SIX
 from csa.revision.inference import (
     MIN_MONTHS,
+    add_corrections,
     alpha_row,
     family_table,
     mean_row,
     survivors,
 )
+from csa.stats.newey_west import default_lags
 
 BPS = 1e4
 MEASURES = ("raw", "capm", "six")
@@ -29,6 +31,8 @@ SIGNAL = "signalname"
 FEE_STEP_FINE = 0.0001  # 0.01% a year, used below 0.5% to locate the BY failure point
 FEE_STEP = 0.005  # 0.5% a year
 FEE_MAX = 0.10
+NW_LAGS = (0, 2, 4, 8, 12, 18)
+TRIM_K = 6
 
 
 def measure_test(measure: str, factors: pd.DataFrame) -> Callable[[pd.Series], dict[str, float]]:
@@ -140,3 +144,62 @@ def halves(index: pd.PeriodIndex) -> dict[str, pd.PeriodIndex]:
     """Split a monthly index into its first and second half (the first half gets the extra)."""
     k = (len(index) + 1) // 2
     return {"first_half": index[:k], "second_half": index[k:]}
+
+
+def nw_lag_table(
+    wide: pd.DataFrame,
+    lags_grid: Sequence[int | None] = (*NW_LAGS, None),
+    *,
+    min_months: int = MIN_MONTHS,
+) -> pd.DataFrame:
+    """Mean test of every column at each Newey-West lag setting, BY over the family per setting.
+
+    lags_grid: lag counts; None is the registered rule floor(4 (T/100)^(2/9)). Returns one row
+    per signal and setting (estimate in bps a month, se, t, one-sided p, p_by, reject_by,
+    lags_used). Columns with fewer than ``min_months`` observations are left out.
+    """
+    parts = []
+    for k in lags_grid:
+        rows: dict[str, dict[str, float]] = {}
+        for name, col in wide.items():
+            n = int(col.notna().sum())
+            if n < min_months:
+                continue
+            rows[str(name)] = {**mean_row(col, lags=k), "lags_used": float(_lags_used(n, k))}
+        if not rows:
+            raise StatsInputError("no anomaly has enough months")
+        t = pd.DataFrame(rows).T
+        t.index.name = SIGNAL
+        t = add_corrections(t).reset_index()
+        t.insert(1, "lag_setting", "registered" if k is None else str(k))
+        t["lags_used"] = t["lags_used"].astype(int)
+        t["n_months"] = t["n_months"].astype(int)
+        parts.append(t)
+    return pd.concat(parts, ignore_index=True)
+
+
+def _lags_used(n: int, lags: int | None) -> int:
+    """The lag count the Newey-West routine will use for n observations."""
+    return min(default_lags(n), n - 1) if lags is None else int(lags)
+
+
+def trim_months(series: pd.Series, k: int, which: str) -> tuple[pd.Series, list[pd.Period]]:
+    """Set the k highest ("top") or lowest ("bottom") months of a series to NaN.
+
+    Returns the trimmed series (same index) and the dropped months in date order. Tests then
+    treat the remaining months as consecutive, which is an approximation for Newey-West.
+    """
+    s = series.dropna()
+    if which not in ("top", "bottom"):
+        raise StatsInputError(f"which must be top or bottom, got {which!r}")
+    if not 0 < k < len(s):
+        raise StatsInputError("k must be between 1 and the number of months minus one")
+    dropped = (s.nlargest(k) if which == "top" else s.nsmallest(k)).index
+    out = series.copy()
+    out.loc[dropped] = np.nan
+    return out, sorted(dropped)
+
+
+def break_even_fee_pct(estimate_bps_per_month: float) -> float:
+    """Annual borrow fee, in percent, that takes a monthly estimate (bps) to zero: 12 x estimate."""
+    return estimate_bps_per_month * 12.0 / 100.0

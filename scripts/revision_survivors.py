@@ -28,14 +28,18 @@ from csa.revision import (
 )
 from csa.revision.survivor_specs import (
     FEE_STEP,
+    TRIM_K,
+    break_even_fee_pct,
     fee_grid,
     first_failure,
     halves,
     net_wide,
+    nw_lag_table,
     restrict_start,
     run_spec,
     short_leg_fee,
     tag,
+    trim_months,
 )
 
 log = logging.getLogger("revision_survivors")
@@ -139,19 +143,8 @@ def net_signal_file(
 
 
 def shortinterest(net: pd.DataFrame, gross: pd.DataFrame, factors: pd.DataFrame) -> pd.DataFrame:
-    """Lags (not done), sub-periods and the borrow fee grid for ShortInterest."""
-    rows: list[dict[str, object]] = [
-        {
-            "block": "signal_lag",
-            "item": f"lag_{k}",
-            "status": "not done",
-            "note": "needs stock returns to rebuild a lagged long-short return; the data has "
-            "signals and spreads only (no CRSP returns), so any lagged series would be an "
-            "approximation",
-            "label": LABEL,
-        }
-        for k in (0, 2, 4, 8, 12, 18)
-    ]
+    """Sub-periods, trimmed months, break-even fee and the borrow fee grid for ShortInterest."""
+    rows: list[dict[str, object]] = []
     capm = factors[list(CAPM)]
     si_net, si_gross = net[SI].dropna(), gross.loc[net[SI].notna(), SI]
     for half, idx in {"full": si_net.index, **halves(pd.PeriodIndex(si_net.index))}.items():
@@ -172,8 +165,90 @@ def shortinterest(net: pd.DataFrame, gross: pd.DataFrame, factors: pd.DataFrame)
                         "reject_single": bool(res["p"] < Q),
                     }
                 )
+    rows += trim_rows(net, factors)
+    rows += break_even_rows(net, factors)
     rows += fee_rows(net, factors)
     return pd.DataFrame(rows)
+
+
+TRIM_NOTE = (
+    "dropping the best months is biased against the signal by design, so a failure here is "
+    "expected and shows only how much rests on those months; dropping the worst months is the "
+    "mirror image and is biased in favour; Newey-West treats the remaining months as "
+    "consecutive; only ShortInterest is trimmed, the other 21 signals are untouched"
+)
+
+
+def trim_rows(net: pd.DataFrame, factors: pd.DataFrame) -> list[dict[str, object]]:
+    """ShortInterest without its six highest or six lowest net months, raw and CAPM.
+
+    Months are ranked on the net return, and the same months are removed for both measures.
+    Single-test p, and BY p inside the 22-signal family with only ShortInterest trimmed.
+    """
+    out: list[dict[str, object]] = []
+    for which, item in (("top", "drop_top6"), ("bottom", "drop_bottom6")):
+        trimmed, dropped = trim_months(net[SI], TRIM_K, which)
+        adj = net.copy()
+        adj[SI] = trimmed
+        for d in dropped:
+            out.append(
+                {
+                    "block": "trim_dropped",
+                    "item": item,
+                    "return_kind": "net",
+                    "first_month": str(d),
+                    "estimate_bps": float(net[SI].to_dict()[d] * 1e4),
+                    "note": f"net return of a month dropped in {item}",
+                    "label": LABEL,
+                }
+            )
+        for measure in ("raw", "capm"):
+            table, _ = run_spec(adj, measure, factors)
+            r = table.loc[table["signalname"] == SI].iloc[0]
+            out.append(
+                {
+                    "block": "trim",
+                    "item": item,
+                    "return_kind": "net",
+                    "measure": measure,
+                    "first_month": str(trimmed.dropna().index[0]),
+                    "last_month": str(trimmed.dropna().index[-1]),
+                    "estimate_bps": r["estimate_bps"],
+                    "se_bps": r["se_bps"],
+                    "t": r["t"],
+                    "p": r["p"],
+                    "n_months": r["n_months"],
+                    "reject_single": bool(r["p"] < Q),
+                    "p_by": r["p_by"],
+                    "reject_by": bool(r["reject_by"]),
+                    "note": TRIM_NOTE,
+                    "label": LABEL,
+                }
+            )
+    return out
+
+
+def break_even_rows(net: pd.DataFrame, factors: pd.DataFrame) -> list[dict[str, object]]:
+    """Break-even borrow fee: 12 x the net mean and 12 x the net CAPM alpha, percent a year."""
+    capm = factors[list(CAPM)]
+    s = net[SI].dropna()
+    out = []
+    for measure, res in (("raw", mean_row(s)), ("capm", alpha_row(s, capm))):
+        out.append(
+            {
+                "block": "break_even",
+                "item": f"net_{measure}",
+                "return_kind": "net",
+                "measure": measure,
+                "estimate_bps": res["estimate_bps"],
+                "n_months": res["n_months"],
+                "break_even_pct_per_year": break_even_fee_pct(res["estimate_bps"]),
+                "note": "12 x net estimate, in percent a year: the borrow fee that takes the "
+                "estimate to zero, if charged on the short leg every month",
+                "label": LABEL,
+            }
+        )
+    return out
 
 
 def fee_rows(net: pd.DataFrame, factors: pd.DataFrame) -> list[dict[str, object]]:
@@ -295,6 +370,17 @@ def main() -> int:
     net_signal_file(n_sig, gross_wide, net, h3).to_csv(
         OUT / "revision_survivors_net.csv", index=False
     )
+    lag_tab = nw_lag_table(net)
+    lag_tab.to_csv(OUT / "revision_survivors_nw_lags.csv", index=False)
+    reg = lag_tab[lag_tab["lag_setting"] == "registered"].set_index("signalname")
+    h3i = h3.set_index("signalname")
+    cols = ["mean_bps", "p", "p_by", "lags", "n_months"]
+    ref = h3i.loc[reg.index, ["mean_bps", "p", "p_by", "lags", "n_months"]]
+    mine = reg[["estimate_bps", "p", "p_by", "lags_used", "n_months"]]
+    ok = np.allclose(mine.to_numpy(float), ref[cols].to_numpy(float), rtol=1e-9, atol=1e-9)
+    log.info("registered-rule rows equal h3_net_primary: %s", ok)
+    if not ok:
+        raise SystemExit("registered-rule lag rows differ from results/h3_net_primary.csv")
     shortinterest(net, gross_wide, factors).to_csv(
         OUT / "revision_survivors_shortinterest.csv", index=False
     )

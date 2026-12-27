@@ -8,14 +8,17 @@ import pytest
 
 from csa.errors import StatsInputError
 from csa.revision.survivor_specs import (
+    break_even_fee_pct,
     fee_grid,
     first_failure,
     halves,
     measure_test,
     net_wide,
+    nw_lag_table,
     restrict_start,
     run_spec,
     short_leg_fee,
+    trim_months,
 )
 
 
@@ -110,3 +113,49 @@ def test_halves_cover_index() -> None:
     idx = pd.period_range("2000-01", periods=5, freq="M")
     h = halves(idx)
     assert len(h["first_half"]) == 3 and len(h["second_half"]) == 2
+
+
+def test_nw_lag_zero_matches_plain_t_and_registered_rule_is_labelled() -> None:
+    wide = _wide()
+    tab = nw_lag_table(wide)
+    assert set(tab["lag_setting"]) == {"0", "2", "4", "8", "12", "18", "registered"}
+    x = wide["strong"].to_numpy()
+    plain_t = x.mean() / (x.std(ddof=0) / np.sqrt(len(x)))
+    row = tab[(tab["signalname"] == "strong") & (tab["lag_setting"] == "0")].iloc[0]
+    assert row["t"] == pytest.approx(plain_t, rel=1e-9)
+    assert row["lags_used"] == 0
+    reg = tab[(tab["signalname"] == "strong") & (tab["lag_setting"] == "registered")].iloc[0]
+    assert reg["lags_used"] == int(4 * (120 / 100) ** (2 / 9))
+    # BY is run inside each lag setting: three signals per setting
+    assert (tab.groupby("lag_setting").size() == 3).all()
+
+
+def test_trim_months_drops_exactly_the_extremes() -> None:
+    idx = pd.period_range("2000-01", periods=10, freq="M")
+    s = pd.Series(np.arange(10.0), index=idx)
+    top, dropped_top = trim_months(s, 2, "top")
+    assert dropped_top == [idx[8], idx[9]]
+    assert top.isna().sum() == 2 and top.dropna().max() == 7.0
+    bot, dropped_bot = trim_months(s, 3, "bottom")
+    assert dropped_bot == list(idx[:3]) and bot.dropna().min() == 3.0
+    with pytest.raises(StatsInputError):
+        trim_months(s, 2, "middle")
+    with pytest.raises(StatsInputError):
+        trim_months(s, 10, "top")
+
+
+def test_trimming_the_best_months_lowers_the_mean() -> None:
+    s = _wide()["strong"]
+    top, _ = trim_months(s, 6, "top")
+    bot, _ = trim_months(s, 6, "bottom")
+    assert top.mean() < s.mean() < bot.mean()
+
+
+def test_break_even_fee_is_twelve_times_the_monthly_estimate() -> None:
+    # 65.675 bps a month is 7.88% a year; 100 bps a month is 12%
+    assert break_even_fee_pct(100.0) == pytest.approx(12.0)
+    assert break_even_fee_pct(65.675463) == pytest.approx(7.881, abs=1e-3)
+    # the fee that zeroes a series: its mean after the fee is zero
+    s = pd.Series([0.01, 0.01, 0.01])
+    fee = break_even_fee_pct(float(s.mean() * 1e4)) / 100.0
+    assert short_leg_fee(s, fee).mean() == pytest.approx(0.0, abs=1e-12)
