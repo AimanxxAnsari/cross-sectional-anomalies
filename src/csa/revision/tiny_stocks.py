@@ -36,6 +36,11 @@ FILES: tuple[tuple[str, str], ...] = (
     ("PredictorPortsFull.parquet", "reference_main"),
 )
 BREAK_YEARS = (2001, 2003, 2005)
+# R7 additions: a break after every year 1995 to 2010. The three above are already in the
+# first-round rows and are not repeated.
+ALL_BREAK_YEARS = tuple(range(1995, 2011))
+EXTRA_BREAK_YEARS = tuple(y for y in ALL_BREAK_YEARS if y not in BREAK_YEARS)
+LAST_MONTH = pd.Period("2023-12", freq="M")
 
 
 def file_layout(path: Path) -> dict[str, object]:
@@ -134,11 +139,12 @@ def pooled_fit(
 
     lab: output of label_windows (anomaly, month, ret, post_sample, post_publication).
     fixed_effects: "none" (one constant, as registered), "both" (anomaly and month effects,
-    removed by alternating projections, so no constant). clustering: "month" or "two-way"
+    removed by alternating projections, so no constant), "anomaly" (anomaly effects only,
+    no constant). clustering: "month" or "two-way"
     (month and anomaly). p-values are one-sided for the post_publication coefficient below zero
     from a Student t with clusters minus one degrees of freedom. Coefficients in decimals.
     """
-    if fixed_effects not in ("none", "both"):
+    if fixed_effects not in ("none", "anomaly", "both"):
         raise StatsInputError(f"unknown fixed_effects {fixed_effects!r}")
     cols = ["post_sample", "post_publication"]
     x = lab[cols].astype(float)
@@ -147,8 +153,9 @@ def pooled_fit(
     months = pd.factorize(lab["month"])[0]
     anomalies = pd.factorize(lab["anomaly"])[0]
     y = lab["ret"].to_numpy(dtype=float)
-    if fixed_effects == "both":
-        stacked = _absorb(np.column_stack([y, x.to_numpy()]), [months, anomalies])
+    if fixed_effects in ("both", "anomaly"):
+        groups_fe = [months, anomalies] if fixed_effects == "both" else [anomalies]
+        stacked = _absorb(np.column_stack([y, x.to_numpy()]), groups_fe)
         y = stacked[:, 0]
         if np.linalg.matrix_rank(stacked[:, 1:], tol=1e-8) < stacked.shape[1] - 1:
             raise StatsInputError("regressors are collinear with the fixed effects")
@@ -243,4 +250,96 @@ def decay_models(file: str, long: pd.DataFrame, family: pd.DataFrame) -> pd.Data
         rows.append(
             _row(file, "4_calendar_break", "month", pooled_fit(lab, break_year=year), n_anom, year)
         )
+    rows += _extra_rows(file, lab, n_anom)
     return pd.DataFrame(rows)
+
+
+def _extra_rows(file: str, lab: pd.DataFrame, n_anom: int) -> list[dict[str, object]]:
+    """R7 additions: anomaly fixed effects (both clusterings) and the remaining break years."""
+    rows = []
+    for clustering in ("month", "two-way"):
+        fit = pooled_fit(lab, fixed_effects="anomaly", clustering=clustering)
+        rows.append(_row(file, "3a_anomaly_fixed_effects", clustering, fit, n_anom))
+    for year in EXTRA_BREAK_YEARS:
+        rows.append(
+            _row(file, "4_calendar_break", "month", pooled_fit(lab, break_year=year), n_anom, year)
+        )
+    return rows
+
+
+_NEW_COLS = [
+    "file",
+    "role",
+    "signalname",
+    "estimate_bps",
+    "t",
+    "p_by",
+    "registered_estimate_bps",
+    "registered_t",
+    "registered_p_by",
+]
+
+
+def new_survivors(
+    table: pd.DataFrame, h2: pd.DataFrame, registered: Sequence[str], file: str, role: str
+) -> pd.DataFrame:
+    """BY survivors in this file that are not among the registered survivors, by name.
+
+    table: output of gross_tests (estimate_bps, t, p_by, reject_by). h2: results/h2_gross.csv
+    (mean_bps, t, p_by per signal). Returns one row per new survivor with the file's numbers and
+    the same signal's registered numbers. Basis points a month.
+    """
+    is_new = table["reject_by"].astype(bool) & ~table["signalname"].isin(set(registered))
+    hit = table.loc[is_new.to_numpy()]
+    reg = h2.set_index("signalname")[["mean_bps", "t", "p_by"]].to_dict("index")
+    rows = []
+    for r in hit.itertuples():
+        base = reg.get(r.signalname)
+        rows.append(
+            {
+                "file": file,
+                "role": role,
+                "signalname": r.signalname,
+                "estimate_bps": r.estimate_bps,
+                "t": r.t,
+                "p_by": r.p_by,
+                "registered_estimate_bps": np.nan if base is None else base["mean_bps"],
+                "registered_t": np.nan if base is None else base["t"],
+                "registered_p_by": np.nan if base is None else base["p_by"],
+            }
+        )
+    return pd.DataFrame(rows, columns=_NEW_COLS).sort_values("signalname", ignore_index=True)
+
+
+def count_row(
+    file: str,
+    role: str,
+    table: pd.DataFrame,
+    missing: Sequence[str],
+    short: Sequence[str],
+    registered: Sequence[str],
+) -> dict[str, object]:
+    """One row of counts. Missing and too-short signals are kept apart from tested-not-rejected."""
+    status = survivor_status(table, missing, short, registered)["status"]
+    survivors = set(table.loc[table["reject_by"].astype(bool), "signalname"])
+    return {
+        "file": file,
+        "role": role,
+        "n_tested": len(table),
+        "n_by_survivors": len(survivors),
+        "n_registered": len(registered),
+        "registered_testable": int(status.isin(["yes", "no"]).sum()),
+        "registered_survive": int((status == "yes").sum()),
+        "registered_tested_not_rejected": int((status == "no").sum()),
+        "registered_missing": int((status == "missing").sum()),
+        "registered_too_short": int((status == "too_short").sum()),
+        "n_new_survivors": len(survivors - set(registered)),
+    }
+
+
+def check_cut(long: pd.DataFrame) -> str:
+    """Last month in the data, which must be 2023-12 or earlier. Raises if later."""
+    last = long["month"].max()
+    if last > LAST_MONTH:
+        raise StatsInputError(f"data run past 2023-12: {last}")
+    return str(last)

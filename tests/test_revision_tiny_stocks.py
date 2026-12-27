@@ -13,10 +13,14 @@ from csa import pipeline
 from csa.errors import StatsInputError
 from csa.revision import windows_for
 from csa.revision.tiny_stocks import (
+    EXTRA_BREAK_YEARS,
     _absorb,
+    check_cut,
+    count_row,
     file_layout,
     gross_tests,
     h1_sample,
+    new_survivors,
     pooled_fit,
     survivor_status,
 )
@@ -107,7 +111,7 @@ def test_pooled_fit_rejects_unknown_options(rng: np.random.Generator) -> None:
         _panel(names, rng)[["anomaly", "date", "ret"]], windows_for(names, _family(names))
     )
     with pytest.raises(StatsInputError):
-        pooled_fit(lab, fixed_effects="anomaly")
+        pooled_fit(lab, fixed_effects="month")
     with pytest.raises(StatsInputError):
         pooled_fit(lab, clustering="week")
 
@@ -160,3 +164,54 @@ def test_fixed_effects_collinear_design_raises(rng: np.random.Generator) -> None
     lab = label_windows(_panel(names, rng)[["anomaly", "date", "ret"]], windows_for(names, fam))
     with pytest.raises(StatsInputError):
         pooled_fit(lab, fixed_effects="both")
+
+
+def test_anomaly_fixed_effects_equal_dummy_regression(rng: np.random.Generator) -> None:
+    names = list("abcdef")
+    long = _panel(names, rng, shift=-0.002)[["anomaly", "date", "ret"]]
+    lab = label_windows(long, windows_for(names, _family(names)))
+    fit = pooled_fit(lab, fixed_effects="anomaly")
+    dummies = pd.get_dummies(lab["anomaly"], drop_first=True).astype(float)
+    design = sm.add_constant(pd.concat([lab[["post_sample", "post_publication"]], dummies], axis=1))
+    ols = sm.OLS(lab["ret"].to_numpy(), design.astype(float)).fit()
+    assert fit["post_publication_coef"] == pytest.approx(ols.params["post_publication"], rel=1e-8)
+
+
+def test_break_years_cover_1995_to_2010_once() -> None:
+    assert sorted((*EXTRA_BREAK_YEARS, 2001, 2003, 2005)) == list(range(1995, 2011))
+
+
+def test_counts_keep_missing_apart_from_not_rejected() -> None:
+    table = pd.DataFrame({"signalname": ["a", "b", "n"], "reject_by": [True, False, True]})
+    row = count_row("f", "primary", table, ["c"], ["d"], ["a", "b", "c", "d"])
+    assert row["n_tested"] == 3 and row["n_by_survivors"] == 2
+    assert row["registered_testable"] == 2 and row["registered_survive"] == 1
+    assert row["registered_tested_not_rejected"] == 1
+    assert row["registered_missing"] == 1 and row["registered_too_short"] == 1
+    assert row["n_new_survivors"] == 1
+
+
+def test_new_survivors_names_and_registered_numbers() -> None:
+    table = pd.DataFrame(
+        {
+            "signalname": ["a", "n", "m"],
+            "estimate_bps": [30.0, 20.0, 5.0],
+            "t": [4.0, 3.5, 0.5],
+            "p_by": [0.001, 0.01, 1.0],
+            "reject_by": [True, True, False],
+        }
+    )
+    h2 = pd.DataFrame(
+        {"signalname": ["a", "n"], "mean_bps": [40.0, 2.0], "t": [5.0, 0.4], "p_by": [0.0, 0.9]}
+    )
+    out = new_survivors(table, h2, ["a"], "f", "primary")
+    assert out["signalname"].tolist() == ["n"]
+    assert out.loc[0, "registered_estimate_bps"] == 2.0 and out.loc[0, "registered_p_by"] == 0.9
+
+
+def test_check_cut_rejects_data_after_2023_12() -> None:
+    ok = pd.DataFrame({"month": pd.period_range("2023-10", "2023-12", freq="M")})
+    assert check_cut(ok) == "2023-12"
+    bad = pd.DataFrame({"month": pd.period_range("2023-11", "2024-01", freq="M")})
+    with pytest.raises(StatsInputError):
+        check_cut(bad)
