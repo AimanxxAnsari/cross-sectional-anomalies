@@ -271,6 +271,41 @@ choice. The combinations overlap heavily, so the curve describes sensitivity. It
 and the shares are not probabilities. Net returns are outside the grid, because only 22 signals have
 validated costs. The registered combination must return exactly the registered 11.
 
+## How the reference numbers came out
+
+* **Reproduced:** all of R1; the raw and CAPM survivor counts, recent samples and shifted dates in
+  R2 and R4; the Newey-West lag p-values and break-even fees in R3; the H4 control; 242 months for
+  80% power.
+* **Six-factor survivors:** 34 here, 33 in the review. Cause not found. The next four signals have an
+  adjusted p of 0.050003, and the count moves from 27 to 40 across lag rules and reference
+  distributions.
+* **Membership:** 21 of 22 agree here, 20 in the review. AnalystRevision fails on one leg.
+  ForecastDispersion agrees wherever it can be compared, but 518 of its 575 published short-leg
+  averages are infinite in the source file.
+* **Detectable outperformance:** 7.6% a year in the review matches a two-sided 5% test. The one-sided
+  test used elsewhere in this repo gives 6.7%. Both are reported.
+* **US momentum:** 0.13% a year in the review matches Part 1's daily factor file compounded to months.
+  The monthly file gives -0.28% a year. Both are close to zero.
+* **ShortInterest CAPM fee:** failure at 4% a year is the 22-signal BY family result. As a single test
+  it fails at 8.5%.
+
+## Reading the two permutation tests
+
+Shuffling pairs of dates with both fixed effects gives 0 of 1,000 draws as negative as the actual
+estimate. Shuffling only publication years, with the same fixed effects, gives 23.1%. So each
+anomaly's own dates matter, but the publication year adds little beyond the end of the original
+sample. The two results must be quoted together.
+
+## Wave 2 files
+
+| Worker | Output |
+|---|---|
+| W1 | R8: `results/revision_spec_curve*.csv` |
+| W2 | Part 2 claims: README, findings, international findings, literature, claims table, status |
+| W3 | Part 1 claims: README, docs, research note |
+| W4 | `paper/pack/figures/`, `paper/pack/tables/` and two README charts |
+| W5 | `paper/pack/*.md` |
+
 ## Wave 2
 
 Wave 2 starts only after the lead has accepted wave 1, including amendment 1. It runs R8 as fixed
