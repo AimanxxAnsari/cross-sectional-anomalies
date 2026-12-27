@@ -1,0 +1,5 @@
+label,convention,signal_lag,n_signals,n_match,n_close_match,n_sign_match,n_direction_match
+post-registration,signed,0,22,22,11,22,22
+post-registration,signed,1,22,22,22,22,22
+post-registration,unsigned,0,22,10,7,17,10
+post-registration,unsigned,1,22,10,10,17,10

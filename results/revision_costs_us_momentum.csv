@@ -1,0 +1,2 @@
+label,series,first_month,last_month,n_months,estimate_bps,se_bps,t,p,mean_pct_a_year,sharpe_annualised,test
+post-registration,"US momentum factor (French Mom, long-short, before costs)",2003-01,2023-12,252.0,-2.3452380952380927,30.528396655658128,-0.07682152854900837,0.5305866384326555,-0.2814285714285711,-0.01833477517902432,"one-sided greater, Newey-West, registered lag rule"
