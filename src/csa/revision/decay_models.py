@@ -939,6 +939,7 @@ def permutation_pairs_test(
             "t": ts,
             "n_no_in_sample": no_in,
             "n_no_post_publication": no_post,
+            "years_only_fe_coef_bps": years_fe * BPS,
         }
     )
     below = coefs <= actual_b
