@@ -54,11 +54,11 @@ is generated from the result files by code.
 
 | Hypothesis | Registered outcome | After the post-registration checks |
 |---|---|---|
-| H1: returns decay after publication | Rejects the null. Pooled post-publication coefficient -24.33 bps a month (t -4.76) against a 58.94 bps in-sample mean, p = 1.1e-06 | Returns fell, but how much is due to publication rather than the calendar era depends on the model |
+| H1: returns decay after publication | Rejects the null. Pooled post-publication coefficient -24.33 bps a month (t -4.76) against a 58.94 bps in-sample mean, p = 1.1e-06 | Pooled returns are lower after publication, but how much is due to publication rather than the calendar era depends on the model |
 | H2: some anomalies still earn positive gross returns | Rejects the null. 11 of 208 survive BY under the raw-return test (8 survive Romano-Wolf) | 11 is the count for one specification. Across the 1,944 combinations of the specification curve the median is 7 and the range is 0 to 85, and few pass in recent data |
-| H3: some anomalies still earn positive net returns | Rejects the null. 1 of 22 survives BY (ShortInterest, 65.68 bps a month net, BY p = 0.045, break-even cost 233.24 bps) | Passes the registered rule only narrowly. It depends on the lag choice, the market adjustment and borrow fees that are not observed, and it fails in all five alternative portfolio files |
+| H3: some anomalies still earn positive net returns | Rejects the null. 1 of 22 survives BY (ShortInterest, 65.68 bps a month net, BY p = 0.045, break-even cost 233.24 bps) | Passes the registered rule only narrowly. It depends on the lag choice, the market adjustment and borrow fees that are not observed, and its gross return fails BY in all five alternative portfolio files |
 | H4: decay is larger for cheaper-to-trade anomalies | Rejects the null. Slope -0.331, p = 0.048 | Not a finding |
-| H5: the survivor keeps a positive return in the holdout | Does not reject the null. 85.19 bps a month net, p = 0.212, 95% CI -116.67 to 274.33 bps | Inconclusive. The test had 24% power |
+| H5: the survivor keeps a positive return in the holdout | Does not reject the null. 85.19 bps a month net, p = 0.212, 95% CI -116.67 to 274.33 bps | Inconclusive. The test had 24% power if the true mean equals the in-sample net mean, which is probably optimistic for a selected winner |
 
 ### H1: publication or calendar era (post-registration)
 
@@ -70,13 +70,14 @@ The registered test rejects. The size of the effect depends on the model. Each m
 * **Break years.** Adding a dummy for months after December of year Y, for each Y from 1995 to
   2010, the post-publication coefficient runs from -38.73 (Y = 1995) to 1.60 (Y = 2002).
 * **Split at 2003.** Post-publication mean minus in-sample mean is 4.28 bps a month up to 2003
-  (t 0.36) and -3.00 after 2003 (t -0.42). The year 2003 comes from an external review of this
-  repo, not from these results.
+  (t 0.36) and -3.00 after 2003 (t -0.42). The year 2003 comes from
+  an earlier review of this repo (its author is not recorded here), not from these results.
 * **Two permutation tests, read together.** Shuffling the (sample end, publication year) pairs
   across anomalies with both fixed effects gives 0 of 1,000 draws at or below the actual
-  coefficient. Shuffling only the publication years with the same fixed effects gives 23.1%. Each
-  anomaly's own dates matter, but the publication year adds little beyond the end of the original
-  sample.
+  coefficient, though almost every draw leaves some anomaly without in-sample months. Shuffling only
+  the publication years with the same fixed effects gives 23.1%. So each anomaly's own dates matter,
+  but a shuffle of the publication years alone cannot tell the real years from random ones,
+  so publication timing is not shown to matter beyond the end of the original sample.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/break-years-dark.png"><img src="docs/img/break-years.png" alt="Post-publication coefficient for each calendar break year, 1995 to 2010" width="100%"></picture>
 
@@ -132,7 +133,7 @@ opened once, on 2026-12-26, and its log is in `logs/holdout_unlocks.jsonl`.
 Full results, limitations and exploratory analyses (labelled as such) are in
 [docs/findings.md](docs/findings.md).
 
-## v2: new evidence on data nobody had seen
+## v2: new evidence on data this project had not analysed
 
 Re-analysing the same data cannot make the weak results stronger, so a second pre-registration,
 [PREREGISTRATION_v2.md](PREREGISTRATION_v2.md), was made public (tag `v2-prereg`, GitHub release

@@ -254,8 +254,9 @@ From https://sites.google.com/site/chenandrewy/ (read 2026-12-25) `[V]` for what
   (paper dated Dec 2025). Site blurb: "Out-of-sample, data mining works just as well."
 
 Relevance: both argue the evidence for out-of-sample value of published signals is weaker than
-the published record suggests, or that data mining does as well. Not read, so I cannot report
-numbers.
+the published record suggests, or that data mining does as well. Not read when this section was
+written. Chen, Lopez-Lira and Zimmermann (arXiv v7) was read in revision round 1, and its numbers
+are in `docs/revision/literature.md`, section 4.
 
 ### 8.3 Other items seen in search results, not read
 

@@ -34,8 +34,8 @@ and 61 are individually significant at the one-sided 5% level.
 ### H1 post-registration checks (post-registration)
 
 Everything in this subsection was run after the registered result was known. It does not
-replace it. Returns fell after publication, but how much of the fall is due to publication
-rather than to the calendar era depends on the model.
+replace it. Pooled returns are lower after publication, but how much of the fall is due to
+publication rather than to the calendar era depends on the model.
 
 | Model | Post-publication coefficient (bps a month) | t |
 |---|---|---|
@@ -53,8 +53,8 @@ after 2002) with common intercept, and from -43.78 to
 level in 7 of the 16 pooled models and 9 of the 16
 fixed-effect ones. Every one of these models is in `results/revision_decay_models.csv`.
 
-Splitting the sample at the end of 2003 (the year comes from an external review of this repo, not
-from these results):
+Splitting the sample at the end of 2003 (the year comes from an earlier review of this repo, whose
+author is not recorded here, not from these results):
 
 | Period | In-sample mean | Post-publication mean | Post-publication minus in-sample | t |
 |---|---|---|---|---|
@@ -67,7 +67,7 @@ gives 0 of 1,000 draws at or below the actual coefficient of
 -23.08. Shuffling only the publication years, with the same fixed effects,
 gives 23.1% at or below it. Shuffling publication
 years in the pooled model of the registered test gives
-52.2%. Read together: each anomaly's own pair of dates matters, but the publication year adds little beyond the end of the original sample.
+52.2%. Read together: each anomaly's own pair of dates matters, but the publication year is not shown to matter beyond the end of the original sample, because shuffling it alone often gives a coefficient as negative as the real one.
 
 ## H2: do some anomalies still earn positive gross returns after publication?
 

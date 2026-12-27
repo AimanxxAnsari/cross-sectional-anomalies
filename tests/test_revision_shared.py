@@ -76,6 +76,15 @@ def test_load_factors_joins_momentum(tmp_path: Path) -> None:
     assert f.loc[pd.Period("2000-03", freq="M"), "Mom"] == pytest.approx(-0.0672)
 
 
+def test_load_factors_drops_the_holdout_months(tmp_path: Path) -> None:
+    def later(text: str) -> str:
+        return text.replace("200002", "202312").replace("200003", "202401")
+
+    _zip(tmp_path / FF5_FILE, later(FF5_CSV))
+    _zip(tmp_path / MOM_FILE, later(MOM_CSV))
+    assert load_factors(tmp_path).index.max() == pd.Period("2023-12", freq="M")
+
+
 def test_mean_row_matches_a_hand_computed_t_without_autocorrelation() -> None:
     rng = np.random.default_rng(1)
     x = pd.Series(rng.normal(0.01, 0.02, 600))

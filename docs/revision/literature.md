@@ -232,7 +232,7 @@ What exists, newest first.
   found. It is about alphas of the factors, not about whether published anomalies "survive" a
   post-publication test with a registered rule.
 * Chen and Welch (arXiv 2607.06502, 7 July 2026), "What Useful Alphas?". Read the first pages (PDF
-  p. 1 to 4). About 200 OSAP long-short portfolios, a two-by-two of sample period (through 2005 or
+  p. 1 to 4) in this round; the first 11 pages were read for `docs/literature.md`, section 8.1. About 200 OSAP long-short portfolios, a two-by-two of sample period (through 2005 or
   after) and universe (all stocks or top 90% of market cap): median 48 bps a month through 2005 on
   all stocks, 19 bps post-2005, 26 bps non-micro, 7 bps both (abstract and PDF p. 2 to 3). Keywords
   include post-publication decay. This overlaps our R7 and R4 and the sample-period and

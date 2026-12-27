@@ -1,47 +1,47 @@
 model,description,fixed effects,standard errors clustered by,break year,post-publication coefficient (bps a month),standard error (bps a month),t statistic,one-sided p (decay),observations,anomalies
-1,Registered pooled regression (common intercept),none,month,,-24.33,5.11,-4.76,1.09e-06,169784,208.0
-2a,Clustering: month,none,month,,-24.33,5.11,-4.76,1.09e-06,169784,208.0
-2b,Clustering: month and anomaly,none,month and anomaly,,-24.33,5.78,-4.21,1.92e-05,169784,208.0
-3a1,Anomaly fixed effects,anomaly,month,,-26.42,5.62,-4.7,1.44e-06,169784,208.0
-3a2,Anomaly fixed effects,anomaly,month and anomaly,,-26.42,5.95,-4.44,7.28e-06,169784,208.0
-3b1,Month fixed effects,month,month,,-19.84,5.84,-3.39,0.000356,169784,208.0
-3b2,Month fixed effects,month,month and anomaly,,-19.84,7.96,-2.49,0.00677,169784,208.0
-3c1,Anomaly and month fixed effects,both,month,,-23.08,7.81,-2.95,0.0016,169784,208.0
-3c2,Anomaly and month fixed effects,both,month and anomaly,,-23.08,7.81,-2.96,0.00174,169784,208.0
-4_1995,Model 1 plus a dummy for months after December 1995,none,month,1995,-38.73,8.25,-4.69,1.49e-06,169784,208.0
-4_1996,Model 1 plus a dummy for months after December 1996,none,month,1996,-38.64,8.57,-4.51,3.55e-06,169784,208.0
-4_1997,Model 1 plus a dummy for months after December 1997,none,month,1997,-36.16,8.98,-4.03,3.02e-05,169784,208.0
-4_1998,Model 1 plus a dummy for months after December 1998,none,month,1998,-34.91,9.39,-3.72,0.000105,169784,208.0
-4_1999,Model 1 plus a dummy for months after December 1999,none,month,1999,-35.0,9.78,-3.58,0.000178,169784,208.0
-4_2000,Model 1 plus a dummy for months after December 2000,none,month,2000,-18.53,9.5,-1.95,0.0257,169784,208.0
-4_2001,Model 1 plus a dummy for months after December 2001,none,month,2001,-14.98,8.82,-1.7,0.0449,169784,208.0
-4_2002,Model 1 plus a dummy for months after December 2002,none,month,2002,1.6,9.06,0.18,0.57,169784,208.0
-4_2003,Model 1 plus a dummy for months after December 2003,none,month,2003,0.37,8.85,0.04,0.517,169784,208.0
-4_2004,Model 1 plus a dummy for months after December 2004,none,month,2004,-2.18,8.43,-0.26,0.398,169784,208.0
-4_2005,Model 1 plus a dummy for months after December 2005,none,month,2005,-4.08,8.07,-0.5,0.307,169784,208.0
-4_2006,Model 1 plus a dummy for months after December 2006,none,month,2006,-7.73,7.69,-1.01,0.157,169784,208.0
-4_2007,Model 1 plus a dummy for months after December 2007,none,month,2007,-11.85,7.23,-1.64,0.0507,169784,208.0
-4_2008,Model 1 plus a dummy for months after December 2008,none,month,2008,-9.03,7.12,-1.27,0.102,169784,208.0
-4_2009,Model 1 plus a dummy for months after December 2009,none,month,2009,-15.54,7.8,-1.99,0.0233,169784,208.0
-4_2010,Model 1 plus a dummy for months after December 2010,none,month,2010,-18.34,7.28,-2.52,0.00592,169784,208.0
-5,"Model 1 plus a linear calendar-time trend (per year, origin 2000)",none,month,,-32.39,7.02,-4.61,2.22e-06,169784,208.0
+1,Registered pooled regression (common intercept),none,month,,-24.33,5.11,-4.76,1.09e-06,169784,208
+2a,Clustering: month,none,month,,-24.33,5.11,-4.76,1.09e-06,169784,208
+2b,Clustering: month and anomaly,none,month and anomaly,,-24.33,5.78,-4.21,1.92e-05,169784,208
+3a1,Anomaly fixed effects,anomaly,month,,-26.42,5.62,-4.7,1.44e-06,169784,208
+3a2,Anomaly fixed effects,anomaly,month and anomaly,,-26.42,5.95,-4.44,7.28e-06,169784,208
+3b1,Month fixed effects,month,month,,-19.84,5.84,-3.39,0.000356,169784,208
+3b2,Month fixed effects,month,month and anomaly,,-19.84,7.96,-2.49,0.00677,169784,208
+3c1,Anomaly and month fixed effects,both,month,,-23.08,7.81,-2.95,0.0016,169784,208
+3c2,Anomaly and month fixed effects,both,month and anomaly,,-23.08,7.81,-2.96,0.00174,169784,208
+4_1995,Model 1 plus a dummy for months after December 1995,none,month,1995,-38.73,8.25,-4.69,1.49e-06,169784,208
+4_1996,Model 1 plus a dummy for months after December 1996,none,month,1996,-38.64,8.57,-4.51,3.55e-06,169784,208
+4_1997,Model 1 plus a dummy for months after December 1997,none,month,1997,-36.16,8.98,-4.03,3.02e-05,169784,208
+4_1998,Model 1 plus a dummy for months after December 1998,none,month,1998,-34.91,9.39,-3.72,0.000105,169784,208
+4_1999,Model 1 plus a dummy for months after December 1999,none,month,1999,-35.0,9.78,-3.58,0.000178,169784,208
+4_2000,Model 1 plus a dummy for months after December 2000,none,month,2000,-18.53,9.5,-1.95,0.0257,169784,208
+4_2001,Model 1 plus a dummy for months after December 2001,none,month,2001,-14.98,8.82,-1.7,0.0449,169784,208
+4_2002,Model 1 plus a dummy for months after December 2002,none,month,2002,1.6,9.06,0.18,0.57,169784,208
+4_2003,Model 1 plus a dummy for months after December 2003,none,month,2003,0.37,8.85,0.04,0.517,169784,208
+4_2004,Model 1 plus a dummy for months after December 2004,none,month,2004,-2.18,8.43,-0.26,0.398,169784,208
+4_2005,Model 1 plus a dummy for months after December 2005,none,month,2005,-4.08,8.07,-0.5,0.307,169784,208
+4_2006,Model 1 plus a dummy for months after December 2006,none,month,2006,-7.73,7.69,-1.01,0.157,169784,208
+4_2007,Model 1 plus a dummy for months after December 2007,none,month,2007,-11.85,7.23,-1.64,0.0507,169784,208
+4_2008,Model 1 plus a dummy for months after December 2008,none,month,2008,-9.03,7.12,-1.27,0.102,169784,208
+4_2009,Model 1 plus a dummy for months after December 2009,none,month,2009,-15.54,7.8,-1.99,0.0233,169784,208
+4_2010,Model 1 plus a dummy for months after December 2010,none,month,2010,-18.34,7.28,-2.52,0.00592,169784,208
+5,"Model 1 plus a linear calendar-time trend (per year, origin 2000)",none,month,,-32.39,7.02,-4.61,2.22e-06,169784,208
 9_post_sample_month,"Stacked: 60 months before and after, controls: not yet published and past sample end",cohort x month,month,,-12.29,7.05,-1.74,0.0409,117924,
 9_post_sample_twoway,"Stacked: 60 months before and after, controls: not yet published and past sample end",cohort x month,month and anomaly,,-12.29,8.17,-1.5,0.0669,117924,
 9_unpublished_month,"Stacked: 60 months before and after, controls: any not yet published (in-sample or post-sample)",cohort x month,month,,-6.82,7.29,-0.93,0.175,537785,
 9_unpublished_twoway,"Stacked: 60 months before and after, controls: any not yet published (in-sample or post-sample)",cohort x month,month and anomaly,,-6.82,8.39,-0.81,0.209,537785,
-4fe_1995,Anomaly fixed effects plus a dummy for months after December 1995,anomaly,month,1995,-43.63,10.13,-4.31,8.89e-06,169784,208.0
-4fe_1996,Anomaly fixed effects plus a dummy for months after December 1996,anomaly,month,1996,-43.78,10.58,-4.14,1.88e-05,169784,208.0
-4fe_1997,Anomaly fixed effects plus a dummy for months after December 1997,anomaly,month,1997,-40.96,11.13,-3.68,0.000122,169784,208.0
-4fe_1998,Anomaly fixed effects plus a dummy for months after December 1998,anomaly,month,1998,-39.68,11.66,-3.4,0.000345,169784,208.0
-4fe_1999,Anomaly fixed effects plus a dummy for months after December 1999,anomaly,month,1999,-40.06,12.25,-3.27,0.000552,169784,208.0
-4fe_2000,Anomaly fixed effects plus a dummy for months after December 2000,anomaly,month,2000,-19.58,12.12,-1.62,0.0532,169784,208.0
-4fe_2001,Anomaly fixed effects plus a dummy for months after December 2001,anomaly,month,2001,-15.31,11.27,-1.36,0.0874,169784,208.0
-4fe_2002,Anomaly fixed effects plus a dummy for months after December 2002,anomaly,month,2002,5.45,11.42,0.48,0.683,169784,208.0
-4fe_2003,Anomaly fixed effects plus a dummy for months after December 2003,anomaly,month,2003,3.55,11.1,0.32,0.626,169784,208.0
-4fe_2004,Anomaly fixed effects plus a dummy for months after December 2004,anomaly,month,2004,-0.06,10.52,-0.01,0.498,169784,208.0
-4fe_2005,Anomaly fixed effects plus a dummy for months after December 2005,anomaly,month,2005,-2.76,10.01,-0.28,0.391,169784,208.0
-4fe_2006,Anomaly fixed effects plus a dummy for months after December 2006,anomaly,month,2006,-7.6,9.44,-0.81,0.21,169784,208.0
-4fe_2007,Anomaly fixed effects plus a dummy for months after December 2007,anomaly,month,2007,-12.87,8.76,-1.47,0.071,169784,208.0
-4fe_2008,Anomaly fixed effects plus a dummy for months after December 2008,anomaly,month,2008,-9.62,8.59,-1.12,0.132,169784,208.0
-4fe_2009,Anomaly fixed effects plus a dummy for months after December 2009,anomaly,month,2009,-17.46,9.35,-1.87,0.0311,169784,208.0
-4fe_2010,Anomaly fixed effects plus a dummy for months after December 2010,anomaly,month,2010,-20.75,8.61,-2.41,0.00805,169784,208.0
+4fe_1995,Anomaly fixed effects plus a dummy for months after December 1995,anomaly,month,1995,-43.63,10.13,-4.31,8.89e-06,169784,208
+4fe_1996,Anomaly fixed effects plus a dummy for months after December 1996,anomaly,month,1996,-43.78,10.58,-4.14,1.88e-05,169784,208
+4fe_1997,Anomaly fixed effects plus a dummy for months after December 1997,anomaly,month,1997,-40.96,11.13,-3.68,0.000122,169784,208
+4fe_1998,Anomaly fixed effects plus a dummy for months after December 1998,anomaly,month,1998,-39.68,11.66,-3.4,0.000345,169784,208
+4fe_1999,Anomaly fixed effects plus a dummy for months after December 1999,anomaly,month,1999,-40.06,12.25,-3.27,0.000552,169784,208
+4fe_2000,Anomaly fixed effects plus a dummy for months after December 2000,anomaly,month,2000,-19.58,12.12,-1.62,0.0532,169784,208
+4fe_2001,Anomaly fixed effects plus a dummy for months after December 2001,anomaly,month,2001,-15.31,11.27,-1.36,0.0874,169784,208
+4fe_2002,Anomaly fixed effects plus a dummy for months after December 2002,anomaly,month,2002,5.45,11.42,0.48,0.683,169784,208
+4fe_2003,Anomaly fixed effects plus a dummy for months after December 2003,anomaly,month,2003,3.55,11.1,0.32,0.626,169784,208
+4fe_2004,Anomaly fixed effects plus a dummy for months after December 2004,anomaly,month,2004,-0.06,10.52,-0.01,0.498,169784,208
+4fe_2005,Anomaly fixed effects plus a dummy for months after December 2005,anomaly,month,2005,-2.76,10.01,-0.28,0.391,169784,208
+4fe_2006,Anomaly fixed effects plus a dummy for months after December 2006,anomaly,month,2006,-7.6,9.44,-0.81,0.21,169784,208
+4fe_2007,Anomaly fixed effects plus a dummy for months after December 2007,anomaly,month,2007,-12.87,8.76,-1.47,0.071,169784,208
+4fe_2008,Anomaly fixed effects plus a dummy for months after December 2008,anomaly,month,2008,-9.62,8.59,-1.12,0.132,169784,208
+4fe_2009,Anomaly fixed effects plus a dummy for months after December 2009,anomaly,month,2009,-17.46,9.35,-1.87,0.0311,169784,208
+4fe_2010,Anomaly fixed effects plus a dummy for months after December 2010,anomaly,month,2010,-20.75,8.61,-2.41,0.00805,169784,208

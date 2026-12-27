@@ -196,6 +196,7 @@ def table2(results: Path) -> pd.DataFrame:
         ]
     ].copy()
     out["break_year"] = out["break_year"].astype("Int64")
+    out["n_anomalies"] = out["n_anomalies"].astype("Int64")
     out = _r(out, {"coef_bps": 2, "se_bps": 2, "t": 2})
     out["p_less"] = out["p_less"].map(_sig3)
     return out.rename(

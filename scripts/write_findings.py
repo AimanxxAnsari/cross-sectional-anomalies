@@ -289,15 +289,16 @@ def post_h1(r: Results) -> str:
     )
     reading = (
         " Read together: each anomaly's own pair of dates matters, but the publication year "
-        "adds little beyond the end of the original sample."
+        "is not shown to matter beyond the end of the original sample, because shuffling it alone "
+        "often gives a coefficient as negative as the real one."
         if dates_matter
         else ""
     )
     return f"""### H1 post-registration checks (post-registration)
 
 Everything in this subsection was run after the registered result was known. It does not
-replace it. Returns fell after publication, but how much of the fall is due to publication
-rather than to the calendar era depends on the model.
+replace it. Pooled returns are lower after publication, but how much of the fall is due to
+publication rather than to the calendar era depends on the model.
 
 {table}
 
@@ -309,8 +310,8 @@ after {count(hi["break_year"])}) with common intercept, and from {num(lo_fe["coe
 level in {count(n_ns)} of the {n_break} pooled models and {count(n_ns_fe)} of the {n_break}
 fixed-effect ones. Every one of these models is in `results/revision_decay_models.csv`.
 
-Splitting the sample at the end of 2003 (the year comes from an external review of this repo, not
-from these results):
+Splitting the sample at the end of 2003 (the year comes from an earlier review of this repo, whose
+author is not recorded here, not from these results):
 
 {split}
 

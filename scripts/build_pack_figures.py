@@ -459,7 +459,8 @@ def draw_fig6(results: Path) -> Figure:
         ax.text(
             0.98,
             0.97,
-            f"actual {actual:.1f} (black line)\n{share * 100:.1f}% of {n:,} draws\n"
+            f"actual {actual:.1f} (black line)\n"
+            f"{round(share * n):,} of {n:,} draws ({share * 100:.1f}%)\n"
             "at or below the actual",
             transform=ax.transAxes,
             ha="right",

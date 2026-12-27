@@ -24,6 +24,7 @@ MOM_FILE = "F-F_Momentum_Factor_CSV.zip"
 CAPM = ("Mkt-RF",)
 SIX = ("Mkt-RF", "SMB", "HML", "RMW", "CMA", "Mom")
 PERCENT = 100.0
+LAST_MONTH = pd.Period("2023-12", freq="M")  # the holdout starts the month after
 
 
 def _csv_text(path: Path) -> str:
@@ -60,7 +61,10 @@ def parse_monthly(text: str) -> pd.DataFrame:
 
 
 def load_factors(directory: Path = FRENCH_DIR) -> pd.DataFrame:
-    """Monthly Mkt-RF, SMB, HML, RMW, CMA, RF and Mom as decimals, on their common months."""
+    """Monthly Mkt-RF, SMB, HML, RMW, CMA, RF and Mom as decimals, on common months to 2023-12.
+
+    Later months are dropped on read, so no revision check can use a holdout-period factor.
+    """
     ff5 = parse_monthly(_csv_text(directory / FF5_FILE))
     mom = parse_monthly(_csv_text(directory / MOM_FILE))
     mom.columns = ["Mom"]
@@ -68,4 +72,4 @@ def load_factors(directory: Path = FRENCH_DIR) -> pd.DataFrame:
     missing = [c for c in SIX if c not in out]
     if missing:
         raise SchemaError(f"factor columns missing: {missing}")
-    return out
+    return out.loc[out.index <= LAST_MONTH]
