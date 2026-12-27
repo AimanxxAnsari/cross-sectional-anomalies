@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import pandas as pd
@@ -696,3 +696,280 @@ def stacked_rows(lab: pd.DataFrame) -> pd.DataFrame:
                 }
             )
     return pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------------------------------------
+# Amendment 1 additions (R1): break years with anomaly fixed effects, relative same-month
+# comparison, permutation of (sample end, publication) pairs, means split at 2003
+# ---------------------------------------------------------------------------------------------
+
+SPLIT_YEAR = 2003
+
+
+def break_fe_rows(lab: pd.DataFrame) -> pd.DataFrame:
+    """Anomaly fixed effects plus a dummy for months after December Y, Y = 1995..2010.
+
+    Same break dummy as models 4_Y, but the common intercept is replaced by anomaly fixed
+    effects. Clustered by month. Coefficients in bps a month. Model ids 4fe_Y.
+    """
+    rows: list[dict[str, object]] = []
+    for year in range(1995, 2011):
+        brk = pd.DataFrame({"break_after": (lab["mo"] > month_ordinal(year)).astype(float)})
+        fit = fit_pooled(lab, fe="anomaly", extra=brk)
+        rows.append(
+            model_row(
+                f"4fe_{year}",
+                f"Anomaly fixed effects plus a dummy for months after December {year}",
+                lab,
+                fit,
+                fixed_effects="anomaly",
+                clustering="month",
+                break_year=float(year),
+                extra_term="break_after",
+            )
+        )
+    return pd.DataFrame(rows)
+
+
+def relative_to_own_in_sample(lab: pd.DataFrame) -> pd.DataFrame:
+    """Copy of the panel with each anomaly's in-sample mean return subtracted from its returns.
+
+    The mean uses only that anomaly's in-sample months (window 'in_sample'), so nothing from
+    the post-sample or post-publication window leaks into the benchmark. Anomalies without an
+    in-sample month cannot be centred and raise an error.
+    """
+    in_sample_mean = lab[lab["window"] == "in_sample"].groupby("anomaly")["ret"].mean()
+    missing = set(lab["anomaly"].unique()) - set(in_sample_mean.index)
+    if missing:
+        raise StatsInputError(f"anomalies with no in-sample month: {sorted(missing)[:5]}")
+    out = lab.copy()
+    out["ret"] = lab["ret"] - lab["anomaly"].map(in_sample_mean)
+    return out
+
+
+def same_month_relative_table(lab: pd.DataFrame) -> pd.DataFrame:
+    """Same-month comparison on returns relative to each anomaly's own in-sample mean."""
+    out = same_month_table(relative_to_own_in_sample(lab))
+    out["description"] = out["description"] + ", returns relative to own in-sample mean"
+    return out
+
+
+def split_means(lab: pd.DataFrame, cut_year: int = SPLIT_YEAR) -> pd.DataFrame:
+    """Mean return by window, split at the end of cut_year, month-clustered se and t.
+
+    Periods: 'up_to_<cut_year>' (months up to December of cut_year) and 'after_<cut_year>'.
+    Also the post-publication minus in-sample difference within each period. bps a month.
+    """
+    parts = {
+        f"up_to_{cut_year}": lab[lab["year"] <= cut_year],
+        f"after_{cut_year}": lab[lab["year"] > cut_year],
+    }
+    rows: list[dict[str, object]] = []
+    for period, sub_p in parts.items():
+        for window in ("in_sample", "post_sample", "post_publication"):
+            sub = sub_p[sub_p["window"] == window]
+            if len(sub) < 2:
+                rows.append(_era_row(period, window, math.nan, math.nan, sub))
+                continue
+            mean, se = _mean_cluster(sub)
+            rows.append(_era_row(period, window, mean, se, sub))
+        both = sub_p[sub_p["window"].isin(["in_sample", "post_publication"])]
+        if both["window"].nunique() == 2:
+            dummy = pd.DataFrame(
+                {"post_publication": (both["window"] == "post_publication").astype(float)}
+            )
+            fit = cluster_fit(both["ret"].to_numpy(), dummy, [both["m"].to_numpy()], constant=True)
+            row = _era_row(
+                period,
+                "post_publication_minus_in_sample",
+                fit.params["post_publication"] * BPS,
+                fit.bse["post_publication"] * BPS,
+                both,
+            )
+            row["t"] = fit.tvalues["post_publication"]
+            rows.append(row)
+    out = pd.DataFrame(rows).rename(columns={"era": "period"})
+    out["label"] = "post-registration"
+    return out
+
+
+@dataclass(frozen=True)
+class FastTwoWay:
+    """Pooled decay regression with anomaly and month fixed effects, for permutation loops.
+
+    The panel (which anomaly is observed in which month) is fixed across draws, so the month
+    block of the two-way projection is inverted once. Per draw only the window dummies change.
+    Exact, not iterative: it equals fit_pooled(fe='both') on the same dates.
+    """
+
+    ret_tilde: np.ndarray
+    mo: np.ndarray
+    a: np.ndarray
+    m: np.ndarray
+    n_anom: np.ndarray
+    schur_pinv: np.ndarray
+    first_mo: np.ndarray
+    last_mo: np.ndarray
+    n_clusters: int
+
+    @staticmethod
+    def from_panel(lab: pd.DataFrame) -> FastTwoWay:
+        """Cache arrays and the pseudo-inverse of the month block after removing anomaly means."""
+        a = lab["a"].to_numpy()
+        m = lab["m"].to_numpy()
+        n_a, n_m = int(a.max()) + 1, int(m.max()) + 1
+        if len(set(zip(a.tolist(), m.tolist(), strict=True))) != len(a):
+            raise StatsInputError("panel has repeated anomaly-month rows")
+        counts = np.zeros((n_a, n_m))
+        counts[a, m] = 1.0
+        n_anom = counts.sum(axis=1)
+        schur = np.diag(counts.sum(axis=0)) - counts.T @ (counts / n_anom[:, None])
+        first = lab.groupby("a")["mo"].min().to_numpy()
+        last = lab.groupby("a")["mo"].max().to_numpy()
+        obj = FastTwoWay(
+            ret_tilde=np.empty(0),
+            mo=lab["mo"].to_numpy(),
+            a=a,
+            m=m,
+            n_anom=n_anom,
+            schur_pinv=np.linalg.pinv(schur, rcond=1e-10, hermitian=True),
+            first_mo=first,
+            last_mo=last,
+            n_clusters=n_m,
+        )
+        y_tilde = obj._project(lab["ret"].to_numpy(dtype=float)[:, None])[:, 0]
+        return FastTwoWay(**{**obj.__dict__, "ret_tilde": y_tilde})
+
+    def _project(self, v: np.ndarray) -> np.ndarray:
+        """Residual of each column of v after regressing on anomaly and month dummies."""
+        a, m = self.a, self.m
+        out = np.empty_like(v, dtype=float)
+        for j in range(v.shape[1]):
+            col = v[:, j]
+            v1 = col - (np.bincount(a, weights=col) / self.n_anom)[a]
+            gamma = self.schur_pinv @ np.bincount(m, weights=v1, minlength=self.n_clusters)
+            fitted = gamma[m]
+            fitted = fitted - (np.bincount(a, weights=fitted) / self.n_anom)[a]
+            out[:, j] = v1 - fitted
+        return out
+
+    def estimate(self, end_ord: np.ndarray, pub_ord: np.ndarray) -> tuple[float, float]:
+        """Post-publication coefficient (decimal) and month-clustered t, per-anomaly dates.
+
+        end_ord, pub_ord: sample-end and publication month ordinals per anomaly code. Same CR1
+        factor as statsmodels with the two slope terms as the only counted regressors.
+        """
+        e = end_ord[self.a]
+        p = pub_ord[self.a]
+        x = np.column_stack(
+            [((self.mo > e) & (self.mo <= p)).astype(float), (self.mo > p).astype(float)]
+        )
+        xt = self._project(x)
+        gram = xt.T @ xt
+        try:
+            gram_inv = np.linalg.inv(gram)
+        except np.linalg.LinAlgError as exc:
+            raise StatsInputError("window dummies are collinear after fixed effects") from exc
+        beta = gram_inv @ (xt.T @ self.ret_tilde)
+        resid = self.ret_tilde - xt @ beta
+        scores = np.column_stack(
+            [
+                np.bincount(self.m, weights=xt[:, j] * resid, minlength=self.n_clusters)
+                for j in range(2)
+            ]
+        )
+        n, k, g = len(resid), 2, self.n_clusters
+        scale = (g / (g - 1.0)) * ((n - 1.0) / (n - k))
+        cov = scale * (gram_inv @ (scores.T @ scores) @ gram_inv)
+        return float(beta[1]), float(beta[1] / math.sqrt(cov[1, 1]))
+
+    def missing_windows(self, end_ord: np.ndarray, pub_ord: np.ndarray) -> tuple[int, int]:
+        """Anomalies with no in-sample month and with no post-publication month for these dates."""
+        no_in = int((self.first_mo > end_ord).sum())
+        no_post = int((self.last_mo <= pub_ord).sum())
+        return no_in, no_post
+
+
+def permutation_pairs_test(
+    lab: pd.DataFrame, n_perm: int = 1000, seed: int = 20261227
+) -> tuple[pd.DataFrame, dict[str, float]]:
+    """Shuffle (sample end, publication) pairs across anomalies, refit with both fixed effects.
+
+    Each draw reassigns the observed pairs, kept together, to anomalies at random. The pairs
+    keep end <= publication, so no pair is invalid, but an anomaly can land with no in-sample
+    or no post-publication month. Such draws are kept and counted. Returns (draws, summary).
+    Summary also holds two diagnostics that explain the gap to the older permutation: the same
+    pair draws fitted in the pooled model, and publication-year-only draws (the older scheme)
+    fitted with both fixed effects.
+    """
+    fast = FastTwoWay.from_panel(lab)
+    pooled = FastDecay.from_panel(lab)
+    first = lab.groupby("a").first()
+    end_ord = first["end_ord"].to_numpy()
+    pub_ord = first["pub_ord"].to_numpy()
+    actual_b, actual_t = fast.estimate(end_ord, pub_ord)
+    ref = fit_pooled(lab, fe="both")
+    check_bps = abs(actual_b - ref.params["post_publication"]) * BPS
+    actual_pooled_b, _ = pooled.estimate(pub_ord)
+    n = len(end_ord)
+    rng = np.random.default_rng(seed)
+    coefs, ts = np.empty(n_perm), np.empty(n_perm)
+    pooled_coefs = np.empty(n_perm)
+    no_in = np.empty(n_perm, dtype=int)
+    no_post = np.empty(n_perm, dtype=int)
+    for i in range(n_perm):
+        perm = rng.permutation(n)
+        e_new, p_new = end_ord[perm], pub_ord[perm]
+        coefs[i], ts[i] = fast.estimate(e_new, p_new)
+        pooled_coefs[i], _ = replace(pooled, end_ord=e_new).estimate(p_new)
+        no_in[i], no_post[i] = fast.missing_windows(e_new, p_new)
+    end_year = (1970 + end_ord // 12).astype(int)
+    pub_year = (1970 + pub_ord // 12).astype(int)
+    rng_y = np.random.default_rng(seed)
+    years_fe = np.empty(n_perm)
+    for i in range(n_perm):
+        new_pub = np.array(
+            [month_ordinal(int(y)) for y in draw_publication_years(end_year, pub_year, rng_y)]
+        )
+        years_fe[i], _ = fast.estimate(end_ord, new_pub)
+    draws = pd.DataFrame(
+        {
+            "draw": np.arange(n_perm),
+            "coef_bps": coefs * BPS,
+            "t": ts,
+            "n_no_in_sample": no_in,
+            "n_no_post_publication": no_post,
+        }
+    )
+    below = coefs <= actual_b
+    any_missing = (no_in > 0) | (no_post > 0)
+    summary = {
+        "actual_coef_bps": actual_b * BPS,
+        "actual_t": actual_t,
+        "fast_vs_model_3c1_abs_diff_bps": check_bps,
+        "n_perm": float(n_perm),
+        "share_at_or_below": float(below.mean()),
+        "share_at_or_below_plus1": float((1 + below.sum()) / (n_perm + 1)),
+        "perm_mean_bps": float(coefs.mean() * BPS),
+        "perm_sd_bps": float(coefs.std(ddof=1) * BPS),
+        "perm_p05_bps": float(np.quantile(coefs, 0.05) * BPS),
+        "perm_p50_bps": float(np.quantile(coefs, 0.5) * BPS),
+        "perm_p95_bps": float(np.quantile(coefs, 0.95) * BPS),
+        "perm_min_bps": float(coefs.min() * BPS),
+        "perm_max_bps": float(coefs.max() * BPS),
+        "seed": float(seed),
+        "n_draws_with_no_in_sample": float((no_in > 0).sum()),
+        "n_draws_with_no_post_publication": float((no_post > 0).sum()),
+        "n_draws_with_any_missing_window": float(any_missing.sum()),
+        "max_anomalies_missing_in_sample": float(no_in.max()),
+        "max_anomalies_missing_post_publication": float(no_post.max()),
+        "share_at_or_below_excluding_missing_draws": float(
+            (coefs[~any_missing] <= actual_b).mean() if (~any_missing).any() else math.nan
+        ),
+        "diag_pooled_actual_coef_bps": actual_pooled_b * BPS,
+        "diag_pairs_pooled_perm_mean_bps": float(pooled_coefs.mean() * BPS),
+        "diag_pairs_pooled_share_at_or_below": float((pooled_coefs <= actual_pooled_b).mean()),
+        "diag_years_only_fe_perm_mean_bps": float(years_fe.mean() * BPS),
+        "diag_years_only_fe_share_at_or_below": float((years_fe <= actual_b).mean()),
+    }
+    return draws, summary

@@ -19,11 +19,15 @@ import pandas as pd
 from csa.data.config import REPO_ROOT
 from csa.revision import load_family, load_long, windows_for
 from csa.revision.decay_models import (
+    break_fe_rows,
     build_panel,
     era_means,
+    permutation_pairs_test,
     permutation_test,
     run_models,
+    same_month_relative_table,
     same_month_table,
+    split_means,
     stacked_rows,
 )
 
@@ -47,8 +51,23 @@ def check_model_one(models: pd.DataFrame) -> None:
     log.info("model 1 reproduces %s exactly", REGISTERED_CSV.name)
 
 
+def _perm_frame(draws: pd.DataFrame, summary: dict[str, float]) -> pd.DataFrame:
+    """Summary rows followed by one row per draw, in the layout of the permutation CSVs."""
+    out = pd.concat(
+        [
+            pd.DataFrame(
+                {"row_type": "summary", "item": list(summary), "value": list(summary.values())}
+            ),
+            draws.assign(row_type="draw"),
+        ],
+        ignore_index=True,
+    )
+    out["label"] = "post-registration"
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
-    """Run all nine models and write the five CSVs."""
+    """Run all models and write the eight CSVs."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--n-perm", type=int, default=1000)
     ap.add_argument("--out-dir", type=Path, default=OUT)
@@ -67,7 +86,11 @@ def main(argv: list[str] | None = None) -> int:
     stacked = stacked_rows(lab)
     log.info("stacked design: %.1f s", time.time() - t0)
     models_all = pd.concat(
-        [models, stacked.drop(columns=["treated_level_bps", "treated_level_t"], errors="ignore")],
+        [
+            models,
+            stacked.drop(columns=["treated_level_bps", "treated_level_t"], errors="ignore"),
+            break_fe_rows(lab),
+        ],
         ignore_index=True,
     )
 
@@ -75,22 +98,25 @@ def main(argv: list[str] | None = None) -> int:
     draws, summary = permutation_test(lab, n_perm=args.n_perm)
     runtime = time.time() - t0
     log.info("permutation: %d draws in %.1f s", args.n_perm, runtime)
-    perm = pd.concat(
-        [
-            pd.DataFrame(
-                {"row_type": "summary", "item": list(summary), "value": list(summary.values())}
-            ),
-            draws.assign(row_type="draw"),
-        ],
-        ignore_index=True,
-    )
-    perm["label"] = "post-registration"
+    perm = _perm_frame(draws, summary)
+
+    t0 = time.time()
+    pair_draws, pair_summary = permutation_pairs_test(lab, n_perm=args.n_perm)
+    log.info("pair permutation: %d draws in %.1f s", args.n_perm, time.time() - t0)
+    if pair_summary["fast_vs_model_3c1_abs_diff_bps"] > 1e-6:
+        raise SystemExit("fast two-way estimator does not equal model 3c1 to 1e-6 bps")
+    perm_pairs = _perm_frame(pair_draws, pair_summary)
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     models_all.to_csv(args.out_dir / "revision_decay_models.csv", index=False)
     era_means(lab).to_csv(args.out_dir / "revision_decay_era_means.csv", index=False)
     same_month_table(lab).to_csv(args.out_dir / "revision_decay_same_month.csv", index=False)
     perm.to_csv(args.out_dir / "revision_decay_permutation.csv", index=False)
+    perm_pairs.to_csv(args.out_dir / "revision_decay_permutation_pairs.csv", index=False)
+    same_month_relative_table(lab).to_csv(
+        args.out_dir / "revision_decay_same_month_relative.csv", index=False
+    )
+    split_means(lab).to_csv(args.out_dir / "revision_decay_split_2003.csv", index=False)
     stacked.to_csv(args.out_dir / "revision_decay_stacked.csv", index=False)
     return 0
 
