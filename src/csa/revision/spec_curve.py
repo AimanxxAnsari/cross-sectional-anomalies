@@ -61,7 +61,7 @@ def lags_from_setting(setting: str) -> int | None:
 
 def build_grid() -> pd.DataFrame:
     """All 1,944 combinations, with the registered one flagged. One row per spec_id."""
-    rows = []
+    rows: list[dict[str, object]] = []
     for combo in itertools.product(
         MEASURES,
         [w for w, _ in WEIGHTINGS],
@@ -70,7 +70,7 @@ def build_grid() -> pd.DataFrame:
         LAG_SETTINGS,
         CORRECTION_NAMES,
     ):
-        row = dict(zip(CHOICES, combo, strict=True))
+        row: dict[str, object] = dict(zip(CHOICES, combo, strict=True))
         row["spec_id"] = (
             "{measure}|{weighting}|s{publication_shift_years}|{sample_start}|l{lag_setting}|{correction}".format(
                 **row
