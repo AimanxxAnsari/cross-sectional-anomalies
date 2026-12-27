@@ -1,0 +1,22 @@
+signal,one of the registered 11,combinations tested,combinations survived,survival share (all corrections),BY combinations tested,BY combinations survived,survival share (BY only)
+SmileSlope,yes,1944,1415,0.728,648,393,0.606
+AnnouncementReturn,yes,1944,998,0.513,648,290,0.448
+DivYieldST,yes,1620,728,0.449,540,224,0.415
+ShortInterest,yes,1944,646,0.332,648,194,0.299
+ExchSwitch,yes,1620,499,0.308,540,129,0.239
+AnalystRevision,yes,1944,528,0.272,648,152,0.235
+VolumeTrend,yes,1944,401,0.206,648,101,0.156
+Tax,yes,1944,342,0.176,648,57,0.088
+dCPVolSpread,yes,1944,203,0.104,648,55,0.085
+EarningsSurprise,yes,1944,157,0.081,648,45,0.069
+STreversal,yes,1944,82,0.042,648,29,0.045
+Mom12mOffSeason,no,1944,1020,0.525,648,281,0.434
+ShareIss1Y,no,1944,906,0.466,648,256,0.395
+ShareIss5Y,no,1944,849,0.437,648,216,0.333
+MaxRet,no,1944,746,0.384,648,212,0.327
+ForecastDispersion,no,1944,637,0.328,648,173,0.267
+RIO_Volatility,no,1620,522,0.322,540,101,0.187
+zerotrade6M,no,1944,620,0.319,648,198,0.306
+zerotrade1M,no,1944,575,0.296,648,180,0.278
+Mom6m,no,1944,571,0.294,648,126,0.194
+zerotrade12M,no,1944,529,0.272,648,171,0.264

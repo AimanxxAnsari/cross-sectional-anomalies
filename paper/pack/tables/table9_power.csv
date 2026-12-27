@@ -1,0 +1,8 @@
+scenario,assumed mean (bps a month),volatility (bps a month),months,bootstrap block length,simulated rejection rate,Monte Carlo se,normal-approximation power,months needed for 80% power,paths,seed
+null (size),0.0,410.6,24,3,0.065,0.0055,0.05,,2000.0,20261227
+v1 net mean x multiple,32.84,410.6,24,3,0.1305,0.0075,0.1051,,2000.0,20261227
+v1 net mean x multiple,65.68,410.6,24,3,0.241,0.0096,0.1945,,2000.0,20261227
+v1 net mean x multiple,98.51,410.6,24,3,0.3625,0.0107,0.3193,,2000.0,20261227
+v1 net mean x multiple,131.35,410.6,24,3,0.503,0.0112,0.469,,2000.0,20261227
+"months needed for 80% power (one-sided 5%, normal approximation)",65.68,410.6,242,3,,,0.8004,241.7,,20261227
+simulated power at the months needed (registered bootstrap),65.68,410.6,242,3,0.7995,0.009,0.8004,241.7,2000.0,20261227

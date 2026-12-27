@@ -1,0 +1,29 @@
+check,setting,value,unit,t statistic,p,BY p,rejects under BY,months
+"Newey-West lags (net raw, BY over the 22)",lags: 0 (used 0),65.68,bps a month,2.6,0.00488,0.396,False,264
+"Newey-West lags (net raw, BY over the 22)",lags: 2 (used 2),65.68,bps a month,3.01,0.00144,0.117,False,264
+"Newey-West lags (net raw, BY over the 22)",lags: 4 (used 4),65.68,bps a month,3.3,0.000552,0.0449,True,264
+"Newey-West lags (net raw, BY over the 22)",lags: 8 (used 8),65.68,bps a month,3.45,0.000324,0.0263,True,264
+"Newey-West lags (net raw, BY over the 22)",lags: 12 (used 12),65.68,bps a month,3.47,0.000303,0.0246,True,264
+"Newey-West lags (net raw, BY over the 22)",lags: 18 (used 18),65.68,bps a month,3.66,0.000152,0.0124,True,264
+"Newey-West lags (net raw, BY over the 22)",lags: registered (used 4),65.68,bps a month,3.3,0.000552,0.0449,True,264
+sub-period,"full, gross raw",94.72,bps a month,4.73,1.79e-06,,,264
+sub-period,"full, gross capm",136.47,bps a month,5.95,4.37e-09,,,264
+sub-period,"full, net raw",65.68,bps a month,3.3,0.000552,,,264
+sub-period,"full, net capm",107.3,bps a month,4.64,2.76e-06,,,264
+sub-period,"first_half, gross raw",103.01,bps a month,3.65,0.000189,,,132
+sub-period,"first_half, gross capm",123.19,bps a month,3.47,0.000349,,,132
+sub-period,"first_half, net raw",74.0,bps a month,2.69,0.00401,,,132
+sub-period,"first_half, net capm",94.04,bps a month,2.67,0.00431,,,132
+sub-period,"second_half, gross raw",86.42,bps a month,3.05,0.00138,,,132
+sub-period,"second_half, gross capm",152.19,bps a month,5.75,3.07e-08,,,132
+sub-period,"second_half, net raw",57.35,bps a month,1.99,0.0241,,,132
+sub-period,"second_half, net capm",123.13,bps a month,4.53,6.53e-06,,,132
+six extreme months removed,"drop_top6, net raw",44.28,bps a month,2.37,0.00926,0.752,False,258
+six extreme months removed,"drop_top6, net capm",91.95,bps a month,3.81,8.74e-05,0.0071,True,258
+six extreme months removed,"drop_bottom6, net raw",92.87,bps a month,5.09,3.49e-07,2.84e-05,True,258
+six extreme months removed,"drop_bottom6, net capm",124.89,bps a month,6.64,9.46e-11,7.68e-09,True,258
+borrow fee at which rejection stops,net_raw_by_family,0.08,% a year,,,,,
+borrow fee at which rejection stops,net_capm_single,8.5,% a year,,,,,
+borrow fee at which rejection stops,net_capm_by_family,4.0,% a year,,,,,
+break-even borrow fee,net_raw,7.88,% a year,,,,,264
+break-even borrow fee,net_capm,12.88,% a year,,,,,264
