@@ -158,6 +158,19 @@ Then search for existing "multiverse" or specification-curve studies of anomalie
 plainly if this repo's angle is already taken. Write `paper/references.bib` with entries checked
 against the publisher or arXiv page only. Unchecked entries are left out and listed.
 
+## Corrections to this plan found while running wave 1
+
+* **W1 model 1.** The registered regression has a common intercept, not anomaly intercepts as
+  written above. W1 followed the registered code so that model 1 reproduces
+  `results/h1_decay_pooled.csv` exactly; anomaly fixed effects are model 3a.
+* **W1 model 9.** The plan did not say which anomalies are controls in the stacked design. W1
+  ran and reported both: controls past their sample end but not yet published, and any
+  not-yet-published anomaly.
+* **W2 file name.** The module is `src/csa/revision/survivor_specs.py`, because a module called
+  `survivors.py` would hide the `survivors` function that `csa.revision` exports.
+* **W2 ShortInterest signal lags** were not done. A lagged long-short return needs stock-level
+  returns, which this repo does not have.
+
 ## Wave 2
 
 Wave 2 starts only after the lead has accepted wave 1. Its specification is added here before

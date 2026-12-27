@@ -1,0 +1,33 @@
+file,signalname,reason
+PredictorAltPorts_DecilesVW.parquet,AccrualsBM,not in file
+PredictorAltPorts_DecilesVW.parquet,ChForecastAccrual,not in file
+PredictorAltPorts_DecilesVW.parquet,ChNAnalyst,not in file
+PredictorAltPorts_DecilesVW.parquet,CitationsRD,not in file
+PredictorAltPorts_DecilesVW.parquet,ConvDebt,not in file
+PredictorAltPorts_DecilesVW.parquet,CredRatDG,not in file
+PredictorAltPorts_DecilesVW.parquet,DivInit,not in file
+PredictorAltPorts_DecilesVW.parquet,DivOmit,not in file
+PredictorAltPorts_DecilesVW.parquet,DivSeason,not in file
+PredictorAltPorts_DecilesVW.parquet,DivYieldST,not in file
+PredictorAltPorts_DecilesVW.parquet,ExchSwitch,not in file
+PredictorAltPorts_DecilesVW.parquet,IndIPO,not in file
+PredictorAltPorts_DecilesVW.parquet,MomRev,not in file
+PredictorAltPorts_DecilesVW.parquet,MomVol,not in file
+PredictorAltPorts_DecilesVW.parquet,MS,not in file
+PredictorAltPorts_DecilesVW.parquet,OScore,not in file
+PredictorAltPorts_DecilesVW.parquet,RDIPO,not in file
+PredictorAltPorts_DecilesVW.parquet,Recomm_ShortInterest,not in file
+PredictorAltPorts_DecilesVW.parquet,RIO_Disp,not in file
+PredictorAltPorts_DecilesVW.parquet,RIO_MB,not in file
+PredictorAltPorts_DecilesVW.parquet,RIO_Turnover,not in file
+PredictorAltPorts_DecilesVW.parquet,RIO_Volatility,not in file
+PredictorAltPorts_DecilesVW.parquet,ShareVol,not in file
+PredictorAltPorts_DecilesVW.parquet,SurpriseRD,not in file
+PredictorAltPorts_DecilesVW.parquet,ConsRecomm,not in file
+PredictorAltPorts_DecilesVW.parquet,DebtIssuance,not in file
+PredictorAltPorts_DecilesVW.parquet,DownRecomm,not in file
+PredictorAltPorts_DecilesVW.parquet,ShareRepurchase,not in file
+PredictorAltPorts_DecilesVW.parquet,sinAlgo,not in file
+PredictorAltPorts_DecilesVW.parquet,Spinoff,not in file
+PredictorAltPorts_DecilesVW.parquet,UpRecomm,not in file
+PredictorAltPorts_LiqScreen_ME_gt_NYSE20pct.parquet,RDcap,fewer than 60 post-publication months

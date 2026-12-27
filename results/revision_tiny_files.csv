@@ -1,0 +1,7 @@
+file,role,status,label,columns,n_ports,has_LS,layout_notes,n_signals_in_file_LS,n_family_present,n_family_missing,n_too_short_under_60_months,n_tested,first_month,last_month,by_survivors
+PredictorAltPorts_DecilesVW.parquet,primary,run,post-registration,signalname;port;date;ret;signallag;Nlong;Nshort,11,True,"default TableSchema: port LS, percent, month-end snapped",179,177,31,0,177,1926-01,2023-12,3
+PredictorAltPorts_LiqScreen_ME_gt_NYSE20pct.parquet,primary,run,post-registration,signalname;port;date;ret;signallag;Nlong;Nshort,11,True,"default TableSchema: port LS, percent, month-end snapped",212,208,0,1,207,1926-01,2023-12,4
+PredictorAltPorts_LiqScreen_Price_gt_5.parquet,secondary,run,post-registration,signalname;port;date;ret;signallag;Nlong;Nshort,11,True,"default TableSchema: port LS, percent, month-end snapped",212,208,0,0,208,1926-01,2023-12,7
+PredictorAltPorts_LiqScreen_NYSEonly.parquet,secondary,run,post-registration,signalname;port;date;ret;signallag;Nlong;Nshort,11,True,"default TableSchema: port LS, percent, month-end snapped",212,208,0,0,208,1926-01,2023-12,4
+PredictorAltPorts_LiqScreen_VWforce.parquet,secondary,run,post-registration,signalname;port;date;ret;signallag;Nlong;Nshort,11,True,"default TableSchema: port LS, percent, month-end snapped",212,208,0,0,208,1926-01,2023-12,1
+PredictorPortsFull.parquet,reference_main,run,post-registration,signalname;port;date;ret;signallag;Nlong;Nshort,11,True,"default TableSchema: port LS, percent, month-end snapped",212,208,0,0,208,1926-01,2023-12,11
