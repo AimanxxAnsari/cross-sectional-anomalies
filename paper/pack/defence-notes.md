@@ -37,9 +37,9 @@ search. The grid is a robustness report, not a new method.
 
 **Reasoning.** The registered post-publication coefficient is large and survives fixed effects. But a
 calendar break dummy removes it: for breaks after 2002, 2003 and 2004 the post-publication coefficient is
-near zero. In-sample returns also fall with the calendar, and published and not-yet-published anomalies
-earn about the same in the same calendar months. Publication year adds little to the sample end (see
-question 3).
+near zero. In-sample returns also fall with the calendar. Comparisons in the same calendar months are mixed: over all
+months published and not-yet-published anomalies earn about the same, but in 1995 to 2004 the published ones
+earn less. Publication timing is not shown to matter beyond the sample end (see question 3).
 
 **Numbers.**
 
@@ -49,8 +49,8 @@ question 3).
   -18.34 (2010) (models 4_Y). The curve is not monotone, so never quote 2003 alone.
 * Pooled in-sample mean: 55.30 (before 1995), 87.70 (1995 to 2004), 34.36 (2005 to 2014)
   (`results/revision_decay_era_means.csv`).
-* Same calendar months, published minus all not-yet-published: 0.30 (t 0.03) over 516 months
-  (`results/revision_decay_same_month.csv`).
+* Same calendar months, published minus all not-yet-published: 0.30 (t 0.03) over 516 months, but -23.28
+  (t -2.38) in 1995 to 2004 (`results/revision_decay_same_month.csv`).
 * Stacked design: -12.29 (t -1.74) with one control group and -6.82 (t -0.93) with the other
   (`results/revision_decay_stacked.csv`).
 
@@ -66,8 +66,8 @@ year is chosen by looking. Meng and Chen (2026, arXiv v2) reach a similar place 
 **Reasoning.** In the first, each anomaly's pair of dates (sample end and publication year) is moved to
 another anomaly together. In the second, only the publication years are moved, and the sample end stays.
 Both refit the model with anomaly and month fixed effects. If shuffling the pair destroys the result, the
-anomaly's own dates matter. If shuffling only the year does not, then the year adds little beyond the end
-of the original sample.
+anomaly's own dates matter. If shuffling only the year does not, then the data do not
+show that the year matters beyond the end of the original sample. That is not proof that it does not matter.
 
 **Numbers.** Pairs shuffled: 0 of 1,000 draws as negative as -23.08, +1 corrected p 0.000999
 (`results/revision_decay_permutation_pairs.csv`). Years only, same fixed effects: 23.1% of draws as
@@ -76,7 +76,8 @@ effects: 52.2% (`results/revision_decay_permutation.csv`). That last one is a th
 
 **Concede.** 996 of the 1,000 pair draws leave at least one anomaly without an in-sample window, up to 13,
 so the "excluding missing draws" share of 0.0 rests on 4 draws. The 0 of 1,000 is a weaker proof than it
-looks.
+looks. The dates are also years only, with the month set to December by rule, so every window edge can be off
+by months, and both shuffles inherit that.
 
 ---
 
@@ -117,8 +118,7 @@ fails) and net CAPM 91.95 (passes), and dropping the six worst leaves 92.87 (`re
 Muravyev, Pearson and Pollet (working paper, May 2023) put the short leg's typical fee for this signal at
 4.20% a year (Appendix Table 1, printed p. 56).
 
-**Concede.** The raw net survival is fragile. It also fails in all five value-weighted and liquidity-screened
-files (`results/revision_tiny_survivors.csv`). Do not claim it survives or fails in practice. Do not
+**Concede.** The raw net survival is fragile. Its gross return also fails BY in all five value-weighted and liquidity-screened files (`results/revision_tiny_survivors.csv`). Do not claim it survives or fails in practice. Do not
 present 7.9% against 4.20% as a replication, because they measure different things.
 
 ---
@@ -139,6 +139,10 @@ upward-biased estimate of the bid-ask spread only. It contains no price impact o
 
 **Concede.** The net result speaks for monthly-rebalanced signals only. "1 net survivor of 22" does not mean
 "1 of 208". The proxy is not an upper bound on total cost, so net results are neither a floor nor a ceiling.
+The average net mean here is -74.35, far below the -1 to -7 that Chen and Velikov (2023) report for original
+implementations (`docs/literature.md`, section on their Table 2). Two reasons are likely: these 22 signals all
+rebalance monthly, and low-frequency spreads are biased up. With spreads halved the average is still -22.67, and
+ShortInterest is still the only survivor (`results/exploratory_cost_sensitivity.csv`, exploratory).
 H3 was labelled "weak" in the registered write-up.
 
 ---
@@ -177,7 +181,8 @@ and volatility (410.64), against a size of 0.0650 under the null; 0.1945 by norm
 review's "about 19%" matches the second. About 242 months are needed for 80% power
 (`results/revision_costs_power.csv`).
 
-**Concede.** The point estimate was higher than the in-sample mean, and noisy. "Not supported" in the
+**Concede.** The 24% assumes the true mean equals the in-sample net mean of a selected winner, so real power
+is probably lower. The point estimate was higher than the in-sample mean, and noisy. "Not supported" in the
 registered write-up means "not shown", not "shown false". A registered forward test exists but has not run
 (`PREREGISTRATION_v2.md`).
 
@@ -187,16 +192,19 @@ registered write-up means "not shown", not "shown false". A registered forward t
 
 **Short answer.** Partly, and the pack says so. The checks are not blind.
 
-**Reasoning.** An external review supplied numbers for R1 to R6 before the plan was written. The plan
+**Reasoning.** An earlier review (author not recorded, `disclosure.md`, item 2) supplied numbers for R1 to R6 before the plan was written. The plan
 states this in the open, and each check was reproduced from code or reported as not reproducing. R7 was
-fixed before download and not seen before it was fixed. Nothing was tuned.
+fixed before download and not seen before it was fixed. No result was tuned to match, but the signal
+check was run under two sign conventions and both are reported.
 
 **Numbers.** Two did not reproduce as stated: six-factor survivors 34 against 33; and the signal check 22
 of 22 here (`results/revision_costs_signal_summary.csv`) against 20 of 22 in the review, which is a
 different check from the 21 of 22 membership agreement (`results/revision_costs_membership_summary.csv`).
 The power figure of 19% matches the normal approximation, not the simulation (0.2410) (`results/revision_costs_power.csv`).
 
-**Concede.** The choice of most checks was shaped by what the review found. The registered results (H1 to H5 and the
+**Concede.** The registration itself can be questioned too. It sits in the same repository, and GitHub's records
+show it was pushed before the results but not that the repository was public then (`disclosure.md`, item 5). The
+choice of most checks was shaped by what the review found. The registered results (H1 to H5 and the
 international check) were not, and R7's results had not been seen when its files and rule were fixed.
 
 ---

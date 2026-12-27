@@ -68,6 +68,7 @@ SOURCES: tuple[Source, ...] = (
     Source("v2_i1_pool", (), REG),
     Source("v2_i1_signals", ("signal",), REG),
     Source("exploratory_placebo_groups", ("grouping", "group"), EXPLORATORY),
+    Source("exploratory_cost_sensitivity", ("variant", "family"), EXPLORATORY),
     Source("revision_costs_h4", ("model", "term"), POST),
     Source("revision_costs_membership", ("signalname",), POST),
     Source("revision_costs_membership_summary", (), POST),
@@ -132,9 +133,18 @@ SKIP_COLUMNS = frozenset(
 SKIP_ITEM_PREFIXES = ("net_candidates_", "missing_ls_", "seed")
 
 
-def unit_for(column: str) -> str:
-    """Unit of a column or item from its name; raises if the name is not covered."""
+# Files whose slope and standard error are in regression units, not returns.
+SLOPE_FILES = frozenset({"h4", "revision_costs_h4"})
+SLOPE_UNIT = "regression coefficient, units in the source file"
+
+
+def unit_for(column: str, source: str = "") -> str:
+    """Unit of a column or item from its name and file; raises if the name is not covered."""
     c = column.lower()
+    if source in SLOPE_FILES and c in ("estimate", "se"):
+        return SLOPE_UNIT
+    if c.startswith("corr_"):
+        return "correlation"
     rules: list[tuple[bool, str]] = [
         ("bps_per_year" in c, "bps a year"),
         (c == "break_even_pct_per_year", "percent a year"),
@@ -157,7 +167,6 @@ def unit_for(column: str) -> str:
         ("sharpe" in c or c == "information_ratio", "annual ratio"),
         (c == "dsr_n_trials", "count"),
         ("dsr_" in c, "probability"),
-        (c == "estimate", "regression coefficient, units in the source file"),
         (c == "mean_turnover", "two-sided turnover a month, fraction of leg value"),
         (c in ("n", "months", "df", "lags", "lags_used", "nw_lags", "block_length"), "count"),
         (c in ("months_needed_exact", "v1_net_months"), "months"),
@@ -167,7 +176,7 @@ def unit_for(column: str) -> str:
         (c.startswith("registered_percentile_rank"), "percentile, 0 to 100"),
         (
             c in ("size", "size_se", "level", "alpha", "ci_level", "fwer", "realised_fdr")
-            or c in ("mc_se", "tolerance", "analytic_normal_power", "corr_with_main", "correlation")
+            or c in ("mc_se", "tolerance", "analytic_normal_power", "correlation")
             or c.startswith(
                 ("power_if", "reject_any", "reject_marginal", "first_reject", "pass_rate")
             )
@@ -233,7 +242,7 @@ def rows_of(src: Source, frame: pd.DataFrame) -> list[dict[str, Any]]:
                 {
                     "id": ident,
                     "value": float(value),
-                    "unit": unit_for(named),
+                    "unit": unit_for(named, src.name),
                     "source_file": f"{folder}/{src.name}.csv",
                     "row": {k: str(v) for k, v in row.items()},
                     "column": str(col),

@@ -60,7 +60,7 @@ every anomaly pays a fee in practice, and the fee is skewed: a few stocks cost a
 
 ## 3. Publication and calendar era cannot be separated
 
-Anomaly returns fall after publication. They also fall in calendar time, in every group.
+Anomaly returns fall after publication. They also fall in calendar time after 2004, for anomalies inside their sample and after publication alike.
 
 * The registered decay is -24.33 bps a month (t -4.76, `results/revision_decay_models.csv`, model 1). It
   becomes -23.08 (t -2.95) with anomaly and month fixed effects (model 3c1).
@@ -86,8 +86,8 @@ Anomaly returns fall after publication. They also fall in calendar time, in ever
   control (`results/revision_decay_stacked.csv`).
 * Permutations (1,000 draws each). Shuffling the (sample end, publication year) pairs with both fixed
   effects: 0 of 1,000 draws as negative as -23.08. Shuffling publication years alone with the same fixed
-  effects: 23.1% as negative. Both must be quoted together. Each anomaly's own dates matter, but the
-  publication year adds little beyond the end of the original sample
+  effects: 23.1% as negative. Both must be quoted together. Each anomaly's own dates matter, but
+  publication timing is not shown to matter beyond the end of the original sample
   (`results/revision_decay_permutation_pairs.csv`). 996 of the 1,000 pair draws leave at least one
   anomaly without an in-sample window, so the pairs result is stronger in headline than in construction.
   The earlier years-only shuffle without fixed effects gives 52.2% (`results/revision_decay_permutation.csv`).
@@ -106,7 +106,9 @@ The registered H5 test of ShortInterest over 24 months had a net mean of 85.19 b
 registered bootstrap at 24 months with ShortInterest's v1 net mean (65.68) and volatility (410.64 bps a
 month) is 0.2410, with a size under the null of 0.0650 (`results/revision_costs_power.csv`). The review's
 "about 19%" matches the normal approximation, 0.1945 in the same file. About 242 months are needed for
-80% power (241.7 exactly, same file). The holdout therefore says nothing for or against ShortInterest. It
+80% power (241.7 exactly, same file). That power assumes the true mean equals the in-sample net mean of a signal picked because it
+did well, which is probably too high, so the real power is probably lower. The holdout therefore says
+nothing for or against ShortInterest. It
 is a single signal and a single window.
 
 ## 5. Results lean on small stocks
@@ -121,7 +123,7 @@ The original OSAP long-short portfolios are mostly equal-weighted and include th
   of 9 testable registered survivors pass (`results/revision_tiny_counts.csv`, row `restricted_original`).
   The value-weighted file lacks 31 of the 208 signals (`results/revision_tiny_files.csv`), among them
   DivYieldST and ExchSwitch (`results/revision_tiny_missing.csv`).
-* ShortInterest fails in all five alternative files (`results/revision_tiny_survivors.csv`).
+* ShortInterest's gross return fails BY in all five alternative files (`results/revision_tiny_survivors.csv`).
 * "Not detected" in these files is not the same as "gone". Value weighting may also lower power, because the
   portfolios are more concentrated (this pack did not measure that), and the BY correction runs over a
   smaller family in the value-weighted file (177 signals). Two signals that are not among the
@@ -137,7 +139,7 @@ The original OSAP long-short portfolios are mostly equal-weighted and include th
 
 ## 6. The reference numbers were seen before the checks were built
 
-An external review of this repository supplied reference numbers for R1 to R6. They were seen before
+An earlier review of this repository (author not recorded, `disclosure.md`, item 2) supplied reference numbers for R1 to R6. They were seen before
 `docs/revision_plan.md` was written. Each was reproduced from code or reported as not reproducing, and
 nothing was tuned, but these checks are not blind, and the choice of which checks to run was shaped by
 what the review found. R7 (the alternative portfolio files) was not seen before it was fixed, though its

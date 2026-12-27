@@ -4,7 +4,7 @@ This folder is an evidence pack. It holds the text, tables, figures and numbers 
 draw on. It is not the paper. Registered results (fixed before the data were read) are never replaced.
 Everything run after them is labelled post-registration.
 
-Built from commit `efbde6b` on branch `revision-1` (results, figures and tables). The commit that last
+Built from commit `c8a652c` on branch `revision-1` (results, figures and tables). The commit that last
 changed each source file is in `numbers.json`, field `commit`.
 
 ## Text files
@@ -59,10 +59,10 @@ Other files in the pack:
   backticks. Files in `results/` are in this repository. The Part 1 figures come from
   `momentum-trading-strategy/results/revision_power.csv` in the companion repository.
 * "Registered" and "post-registration" are labels, used throughout.
-* The reference numbers from an external review were seen before the checks were built. See `methods.md`,
+* The reference numbers from an earlier review (author not recorded, see `disclosure.md`, item 2) were seen before the checks were built. See `methods.md`,
   section 7.
 * Literature numbers come only from `docs/revision/literature.md`, with the version read stated in the text.
-* Tables that use JKP data carry the attribution: Derived from JKP Global Factor Data
+* Tables and text that use JKP data (including the international check in `summary.md`) carry the attribution: Derived from JKP Global Factor Data
   (https://jkpfactors.com), Jensen, Kelly and Pedersen (2023), CC BY-NC 4.0. Changes: monthly returns
   summarised into means, t-statistics and tests.
 * Part 1 uses Bloomberg price data that cannot be redistributed, so its backtests cannot be rebuilt here.

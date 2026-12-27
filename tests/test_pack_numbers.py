@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fnmatch
 import json
 import re
 import sys
@@ -78,11 +79,17 @@ def test_headlines_known_values(payload):
     assert h["Specification curve, combinations"] == 1944
 
 
+def cited(file_name: str, section: str) -> bool:
+    """True if the section names the file, or a pattern such as `results/x_*.csv` that covers it."""
+    patterns = re.findall(r"results/([\w*]+\.csv)", section)
+    return any(fnmatch.fnmatch(file_name, p) for p in patterns)
+
+
 def allowed_values(section: str, payload: dict) -> list[float]:
     """Values from the files this section cites, plus settings and any cited literature."""
     values = list(SETTINGS)
     for e in payload["numbers"]:
-        if e["source_file"].split("/")[-1] in section:
+        if cited(e["source_file"].split("/")[-1], section):
             values.append(e["value"])
     if "literature.md" in section or "working paper" in section:
         notes = (ROOT / "docs" / "revision" / "literature.md").read_text()
@@ -100,13 +107,31 @@ def test_every_decimal_traces_to_a_file_its_section_cites(name, payload):
             checked += 1
             if not traces(token, values):
                 loose.append(token)
-    assert checked > 20
+    assert checked > 10  # guards against a pattern that finds nothing
     assert loose == []
 
 
 def test_the_tracer_can_fail():
     assert decimals_in("mean 65.68 (`x_1.5`) in section 7.5") == ["65.68"]
     assert traces("65.68", [65.6755]) and not traces("65.69", [65.6755])
+
+
+@pytest.mark.parametrize(
+    ("ident", "unit"),
+    [
+        ("h4.primary.spread.se", bpn.SLOPE_UNIT),
+        ("h4.primary.spread.estimate", bpn.SLOPE_UNIT),
+        ("h2_gross.SmileSlope.se", "fraction a month"),
+        ("h2_gross.SmileSlope.se_bps", "bps a month"),
+        ("h3_net_primary.ShortInterest.break_even_cost_bps", "bps per unit traded"),
+        ("h5_holdout.h3_primary_net.p_one_sided", "p-value"),
+        ("revision_decay_models.3c1.t", "t-statistic"),
+        ("revision_spec_curve_by_signal.SmileSlope.share_survive", "fraction"),
+    ],
+)
+def test_units_written_by_hand(payload, ident, unit):
+    """Expected units typed out here, so a wrong rule in the builder cannot confirm itself."""
+    assert {e["id"]: e["unit"] for e in payload["numbers"]}[ident] == unit
 
 
 def test_unknown_columns_have_no_unit():

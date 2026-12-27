@@ -14,7 +14,7 @@ Labels used throughout:
   replaces or edits a registered result. Registered results stay exactly as they were at tag
   `v1.0.0`.
 * **Reference numbers were seen beforehand.** Many post-registration checks reproduce numbers from an
-  external review of this repository. Those numbers were seen before the checks were written, so those
+  review of this repository whose author is not recorded (`disclosure.md`, item 2). Those numbers were seen before the checks were written, so those
   checks are not blind. Each is reported as reproduced or not reproduced, and nothing was tuned to match.
 
 Numbers are in basis points (bps) a month unless stated. After each number or group of numbers the
@@ -185,9 +185,10 @@ and seed 20261227.
   of 0.522 (`results/revision_decay_permutation.csv`). That is a third, different number. It should not
   be mixed with the 23.1%.
 
-Reading. Each anomaly's own dates matter: shuffling the pair of dates destroys the result. The
-publication year adds little beyond the end of the original sample, because shuffling it alone, with the
-sample end held in place, often gives an equally negative coefficient. Caveat for the pairs test:
+Reading. Each anomaly's own dates matter: no shuffle of the date pairs gives a coefficient as negative as
+the actual one. Shuffling the publication year alone, with the sample end held in place, often does. So
+publication timing is not shown to matter beyond the end of the original sample. That is a failure to
+separate the two, not proof that publication has no effect, and the power of this shuffle was not measured. Caveat for the pairs test:
 996 of 1,000 draws leave at least one anomaly without an in-sample window (up to 13 anomalies in a
 draw), so the "excluding missing draws" share of 0.0 rests on 4 draws
 (`results/revision_decay_permutation_pairs.csv`).
@@ -408,7 +409,7 @@ All are logged in `docs/revision_plan.md`.
 * **Stacked controls.** The plan did not say which anomalies are controls. Both choices were run and both
   are reported: not yet published and past sample end, and any not yet published.
 * **The misread "lags" item.** The plan's "signal lags of 0 to 18 months" for ShortInterest was a
-  misreading. The external review meant Newey-West lags. The signal-lag version was not run, because a
+  misreading. That review meant Newey-West lags. The signal-lag version was not run, because a
   lagged long-short return needs stock-level returns that this repository does not have. Amendment 1 added
   the Newey-West lag table.
 * **Module name.** The survivor checks live in `survivor_specs.py`, not `survivors.py`, to avoid hiding an
@@ -419,7 +420,7 @@ All are logged in `docs/revision_plan.md`.
 * The plan was written from a shortened version of the owner's brief. Amendment 1 added extra items to R1, R3,
   R5, R6 and R7, and the specification curve. It was committed and pushed before those additions were run, but
   after wave 1 results were already known.
-* R1 to R6 and parts of the power work were seen in the external review before any run here.
+* R1 to R6 and parts of the power work were seen in that review before any run here.
 * R7 (the alternative portfolio files) was not seen in the review. Its files, family and decision rule were
   fixed before download. Its main results have been seen since.
 * **The R8 grid was fixed after most of the separate results were known.** It was written down before it
