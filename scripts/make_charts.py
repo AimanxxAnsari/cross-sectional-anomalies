@@ -1,7 +1,7 @@
 """Draw the README charts from results/*.csv. Every number on a chart comes from a CSV.
 
 Run: uv run python scripts/make_charts.py
-Writes docs/img/{decay,breakeven,survivors}.png and the matching -dark.png files.
+Writes docs/img/{decay,breakeven,survivors,international}.png and the matching -dark.png files.
 Reads only the results tables: no returns, and never the holdout returns.
 """
 
@@ -275,15 +275,71 @@ def draw_survivors(results: Path, t: Theme) -> Figure:
     return fig
 
 
+def international_table(results: Path) -> pd.DataFrame:
+    """Per-signal ex-US I1 means with approximate 95% bars from the Newey-West t."""
+    sig = _read(results, "v2_i1_signals.csv")[["signal", "mean_bps", "nw_t", "reject"]].copy()
+    pool = _read(results, "v2_i1_pool.csv").iloc[0]
+    rows = [*sig.to_dict("records")]
+    rows.append(
+        {
+            "signal": "Pool of 4 (gate)",
+            "mean_bps": pool["mean_bps"],
+            "nw_t": pool["nw_t"],
+            "reject": bool(pool["gate_reject"]),
+        }
+    )
+    df = pd.DataFrame(rows)
+    # se from the reported t, so the bar matches the test that was run
+    se = df["mean_bps"] / df["nw_t"]
+    df["lo"] = df["mean_bps"] - Z95 * se
+    df["hi"] = df["mean_bps"] + Z95 * se
+    return df.iloc[::-1].reset_index(drop=True)
+
+
+def international_subtitle(df: pd.DataFrame) -> str:
+    pool = df[df["signal"].str.startswith("Pool")].iloc[0]
+    n_rej = int(df.loc[~df["signal"].str.startswith("Pool"), "reject"].astype(bool).sum())
+    return (
+        f"World ex-US, months to 2025-12: pool {pool['mean_bps']:.1f} bps a month "
+        f"(t {pool['nw_t']:.2f}); Holm passes {n_rej} of 4 signals"
+    )
+
+
+def draw_international(results: Path, t: Theme) -> Figure:
+    df = international_table(results)
+    fig, ax = plt.subplots(figsize=(9, 3.6))
+    ax.grid(axis="x")
+    ax.grid(axis="y", visible=False)
+    lo = df["lo"].to_numpy(dtype=float)
+    hi = df["hi"].to_numpy(dtype=float)
+    mid = df["mean_bps"].to_numpy(dtype=float)
+    passed = df["reject"].astype(bool).to_numpy()
+    for i in range(len(df)):
+        c = t.series[0] if passed[i] else t.muted
+        ax.plot([lo[i], hi[i]], [i, i], color=c, lw=2.0, zorder=2)
+        ax.scatter([mid[i]], [i], s=40, color=c, zorder=3, linewidths=0)
+    ref_line(ax, x=0.0, t=t, color=t.baseline)
+    ax.set_yticks(range(len(df)))
+    ax.set_yticklabels(df["signal"])
+    ax.set_xlabel(
+        "Mean ex-US long-short return, bps a month, with 95% bars (1.96 Newey-West se). "
+        "Coloured: passes its test"
+    )
+    ax.set_ylim(-0.6, len(df) - 0.4)
+    title(ax, "International check (I1, secondary)", international_subtitle(df), t=t)
+    return fig
+
+
 CHARTS: dict[str, Callable[[Path, Theme], Figure]] = {
     "decay": draw_decay,
     "breakeven": draw_breakeven,
     "survivors": draw_survivors,
+    "international": draw_international,
 }
 
 
 def make_charts(results: Path, out_dir: Path) -> list[Path]:
-    """Write every chart in light and dark. Returns the six PNG paths."""
+    """Write every chart in light and dark. Returns the PNG paths."""
     written: list[Path] = []
     for name, fn in CHARTS.items():
         path = out_dir / f"{name}.png"

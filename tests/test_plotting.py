@@ -70,14 +70,25 @@ def results(tmp_path: Path) -> Path:
     pd.DataFrame({"mean_bps": [50.0], "ci_low_bps": [-80.0], "ci_high_bps": [180.0]}).to_csv(
         tmp_path / "h5_holdout.csv", index=False
     )
+    pd.DataFrame(
+        {
+            "signal": ["A", "B", "C", "D"],
+            "mean_bps": [14.0, 36.0, -3.0, 44.0],
+            "nw_t": [1.3, 3.6, -0.6, 3.7],
+            "reject": [False, True, False, True],
+        }
+    ).to_csv(tmp_path / "v2_i1_signals.csv", index=False)
+    pd.DataFrame({"mean_bps": [13.3], "nw_t": [3.2], "gate_reject": [True]}).to_csv(
+        tmp_path / "v2_i1_pool.csv", index=False
+    )
     return tmp_path
 
 
-def test_make_charts_writes_six_files(mc: ModuleType, results: Path, tmp_path: Path) -> None:
+def test_make_charts_writes_every_file(mc: ModuleType, results: Path, tmp_path: Path) -> None:
     out = tmp_path / "img"
     written = mc.make_charts(results, out)
-    assert len(written) == 6
-    for name in ("decay", "breakeven", "survivors"):
+    assert len(written) == 8
+    for name in ("decay", "breakeven", "survivors", "international"):
         assert (out / f"{name}.png").stat().st_size > 1000
         assert (out / f"{name}-dark.png").stat().st_size > 1000
 
@@ -113,3 +124,11 @@ def test_survivors_subtitle_numbers_come_from_the_inputs(mc: ModuleType, results
 def test_picture_md_points_at_the_dark_variant() -> None:
     tag = picture_md("docs/img/x.png", "alt")
     assert "docs/img/x-dark.png" in tag and 'alt="alt"' in tag
+
+
+def test_international_subtitle_numbers_come_from_the_inputs(mc: ModuleType, results: Path) -> None:
+    df = mc.international_table(results)
+    sub = mc.international_subtitle(df)
+    assert "13.3 bps" in sub and "t 3.20" in sub and "2 of 4" in sub
+    b = df.set_index("signal").loc["B"]
+    assert b["lo"] == pytest.approx(36.0 - 1.96 * 36.0 / 3.6)

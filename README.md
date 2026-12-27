@@ -64,6 +64,50 @@ opened once, on 2026-12-26, and its log is in `logs/holdout_unlocks.jsonl`.
 Full results, limitations and exploratory analyses (labelled as such) are in
 [docs/findings.md](docs/findings.md).
 
+## v2: new evidence on data nobody had seen
+
+Re-analysing the same data cannot make the weak results stronger, so a second pre-registration,
+[PREREGISTRATION_v2.md](PREREGISTRATION_v2.md), was made public (tag `v2-prereg`, GitHub release
+2026-12-26T23:39:18Z) before any new data was read. It has two parts.
+
+**International check (I1, secondary, done).** The four v1 gross survivors that map to the
+Jensen, Kelly and Pedersen Global Factor Data were tested outside the US, from the year after
+each paper's publication to 2025-12. First, a gate test on the pool of the four:
+
+$$t_{\text{pool}} = \frac{\bar r_{\text{pool}}}{\widehat{\text{se}}_{\text{NW}}(\bar r_{\text{pool}})}$$
+
+It must reject at 5%, one-sided. Only then are the four signals tested, with Holm at 5%.
+
+| Test | Months | Mean (bps a month) | Newey-West t | Passes |
+|---|---|---|---|---|
+| Pool of 4 (gate) | 252 | 13.3 | 3.21 | yes (p = 0.0007) |
+| EarningsSurprise | 306 | 36.4 | 3.58 | yes (Holm p = 0.0006) |
+| DivYieldST (approximate mapping) | 469 | 44.3 | 3.69 | yes (Holm p = 0.0005) |
+| STreversal | 420 | 14.4 | 1.34 | no |
+| Tax | 252 | -2.6 | -0.56 | no |
+
+Under the registered rule this is "strong": the gate rejects, Holm rejects at least one signal,
+and 3 of 4 signals have a positive ex-US mean. It is still a secondary test. Ex-US returns move
+with US returns, so it is weaker evidence than 252 months suggest, and it says nothing about
+trading costs (H3), the cost-decay link (H4) or the holdout (H5). Details, the descriptive I2
+decay comparison and the two logged deviations are in
+[docs/v2_international_findings.md](docs/v2_international_findings.md).
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/international-dark.png"><img src="docs/img/international.png" alt="Ex-US mean returns of the four mapped signals and their pool, with 95% bars" width="100%"></picture>
+
+Ex-US mean returns with 95% bars from the Newey-West standard error. Coloured rows pass their test.
+
+Tables and the chart are derived from JKP Global Factor Data (https://jkpfactors.com), Jensen,
+Kelly and Pedersen (2023), CC BY-NC 4.0, summarised into means and tests. The JKP file is pinned
+by checksum in `data/manifest_jkp.json` and is never committed. JKP may replace the file, so the
+exact vintage may not be downloadable later.
+
+**Forward test (F1, primary, waiting for data).** The 9 strongest v1 survivors are tested on
+months from 2026-01 onward, at up to three looks (12, 24 and 36 months), with cutoffs calibrated
+by simulation so that false positives stay at or below 5%. The first look needs an Open Source
+Asset Pricing release covering 2026, due by 2028-06-30. Power is modest: about 38% to 46% if the
+pool's true annual Sharpe ratio is 1.0, so a non-rejection would not show the anomalies are gone.
+
 ## Quickstart
 
 ```bash
@@ -80,6 +124,17 @@ uv run pytest
 
 The holdout script `scripts/run_holdout.py` refuses to run a second time, so it is not part of the
 quickstart.
+
+The international check reads the JKP file listed in `data/manifest_jkp.json` (download it from
+the URL there and unzip it into `data/raw/jkp/csv/`). The results reproduce only if the checksum
+still matches:
+
+```bash
+uv run python scripts/v2_run_international.py --jkp-file "data/raw/jkp/csv/[world_ex_us]_[all_factors]_[monthly]_[vw_cap].csv" --reason "reproduce"
+uv run python scripts/v2_write_international.py
+```
+
+Each run adds a line to `logs/jkp_access.jsonl`.
 
 ## Licence
 
