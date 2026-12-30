@@ -1,8 +1,9 @@
 # Status
 
-**Phase:** revision round 1 is finished on the branch `revision-1` and waits for the owner's review.
-Nothing from it is merged. `main` is at `c50d1ad`, with the tags `v1.0.0` (the v1 registered study)
-and `v2-prereg` (the second pre-registration) released. The registered results are frozen and
+**Phase:** revision round 2, on the branch `revision-2`. The plan (`docs/revision2_plan.md`) was
+approved by the owner on 2026-12-30 (Gate 1). No round 2 analysis has been run on returns. Work waits
+for the owner to confirm that the plan is deposited somewhere with an independent public timestamp.
+Round 1 is merged into `main` (pull request 2, `9ad8ac3`). The registered results are frozen and
 unchanged.
 
 ## Done on main
@@ -15,7 +16,7 @@ unchanged.
 * The v2 international check (I1, I2) is done and written up in `docs/v2_international_findings.md`.
   The forward test (F1) waits for data.
 
-## Done on revision-1 (post-registration)
+## Round 1, merged into main (post-registration)
 
 * `docs/revision_plan.md` fixes the checks before they were run. Results are in
   `results/revision_*.csv`, each labelled post-registration: decay and calendar era, survivor
@@ -23,15 +24,14 @@ unchanged.
   of 1,944 combinations.
 * `README.md`, `docs/findings.md`, `docs/v2_international_findings.md`, `docs/literature.md` and
   `paper/claims.csv` show each registered outcome with the later checks beside it.
-* `paper/pack/` is the evidence pack: text, 7 figures, 10 tables, `numbers.json`, references and a
-  draft disclosure. The white paper itself is not in this repo.
-* Two AI review agents checked the work, one on numbers and code and one on the claims. Their
-  findings are fixed, or listed as open below.
+* `paper/pack/` is the evidence pack: text, 7 figures, 10 tables, `numbers.json` and references.
+  The white paper itself is not in this repo.
+* Two automated review passes checked the work, one on numbers and code and one on the claims.
+  Their findings are fixed, or listed as open below. No independent human review has been done.
 
 ## Open points
 
 * Six-factor survivors: 34 here, 33 in the earlier review. Cause not found.
-* The "owner to confirm" items in `paper/pack/disclosure.md` need the owner.
 * The literature search did not cover SSRN, Google Scholar or Web of Science.
 * The number check on the pack text (`tests/test_pack_numbers.py`) can pass a wrong short decimal by
   chance and ignores signs. It is a net, not a proof.
@@ -40,18 +40,18 @@ unchanged.
 
 ## Next
 
-1. The owner reviews the `revision-1` pull request. Merging, tagging and releasing are the owner's
-   decisions.
-2. The white paper is drafted elsewhere from `paper/pack/`.
+1. The owner deposits `docs/revision2_plan.md` (OSF or Zenodo) and confirms it.
+2. Wave 1, in parallel: `r2-core` (A1, A2), `r2-literature`, `r2-survivors` (B1 to B6). Then the
+   `reviewer` agent and `r2-advisor`, then stop and show the owner A1 and A2.
+3. Wave 2, after the owner says "Start wave 2": `r2-stacks`, `r2-era`, `r2-inference`,
+   `r2-dependence`. Then stop at Gate 2 and name the outcome. No paper text before that.
+
+Advice and what was done about it is logged in `docs/revision2_advice.md`.
 
 ## Resume
 
 ```bash
 cd ~/Documents/codes/cross-sectional-anomalies
-git checkout revision-1
+git checkout revision-2
 uv sync && uv run pytest
-uv run python scripts/write_findings.py
-uv run python scripts/build_pack_figures.py
-uv run python scripts/build_pack_tables.py
-uv run python scripts/build_pack_numbers.py
 ```

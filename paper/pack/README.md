@@ -15,7 +15,6 @@ changed each source file is in `numbers.json`, field `commit`.
 | `summary.md` | Two pages: the question, why it is not new, a narrower framing with candidate titles, the main findings in order of strength, and what cannot be claimed. |
 | `methods.md` | Data (release, commit, checksums), windows, tests, formulas (Newey-West, Benjamini-Yekutieli, pooled regression with fixed effects, permutation, alphas, costs, power), the registered design, and every deviation. |
 | `limitations.md` | What could change a conclusion, ranked by how much. |
-| `disclosure.md` | A factual statement of how AI tools were used. Draft for the owner to approve. Items marked "owner to confirm" cannot be verified from the repository. |
 | `defence-notes.md` | The 15 hardest questions a referee or interviewer would ask, with short answers, reasoning, numbers and concessions. |
 
 ## Figures (`figures/`, each as `.pdf` and `.png`)
@@ -59,7 +58,7 @@ Other files in the pack:
   backticks. Files in `results/` are in this repository. The Part 1 figures come from
   `momentum-trading-strategy/results/revision_power.csv` in the companion repository.
 * "Registered" and "post-registration" are labels, used throughout.
-* The reference numbers from an earlier review (author not recorded, see `disclosure.md`, item 2) were seen before the checks were built. See `methods.md`,
+* The reference numbers from an earlier review (author not recorded, see `docs/revision_plan.md`) were seen before the checks were built. See `methods.md`,
   section 7.
 * Literature numbers come only from `docs/revision/literature.md`, with the version read stated in the text.
 * Tables and text that use JKP data (including the international check in `summary.md`) carry the attribution: Derived from JKP Global Factor Data

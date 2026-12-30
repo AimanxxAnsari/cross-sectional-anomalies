@@ -192,7 +192,7 @@ registered write-up means "not shown", not "shown false". A registered forward t
 
 **Short answer.** Partly, and the pack says so. The checks are not blind.
 
-**Reasoning.** An earlier review (author not recorded, `disclosure.md`, item 2) supplied numbers for R1 to R6 before the plan was written. The plan
+**Reasoning.** An earlier review (author not recorded, `docs/revision_plan.md`) supplied numbers for R1 to R6 before the plan was written. The plan
 states this in the open, and each check was reproduced from code or reported as not reproducing. R7 was
 fixed before download and not seen before it was fixed. No result was tuned to match, but the signal
 check was run under two sign conventions and both are reported.
@@ -203,7 +203,7 @@ different check from the 21 of 22 membership agreement (`results/revision_costs_
 The power figure of 19% matches the normal approximation, not the simulation (0.2410) (`results/revision_costs_power.csv`).
 
 **Concede.** The registration itself can be questioned too. It sits in the same repository, and GitHub's records
-show it was pushed before the results but not that the repository was public then (`disclosure.md`, item 5). The
+show it was pushed before the results but not that the repository was public then (status header of `PREREGISTRATION.md`). The
 choice of most checks was shaped by what the review found. The registered results (H1 to H5 and the
 international check) were not, and R7's results had not been seen when its files and rule were fixed.
 
