@@ -1,8 +1,19 @@
-# Pre-registration (approved design, awaiting the public timestamp)
+# Pre-registration (registered, results in, holdout opened once)
 
-**Status: design decisions made, not yet public.** The public commit that adds this version is the
-timestamp. Until then, no anomaly's mean return, Sharpe ratio or t-statistic has been computed on
-real data, and the data loader refuses to return the holdout months.
+**Status: registered and complete. Frozen.** This file is not changed after the fact except for
+this status header. When it became public, from the git and GitHub Actions records:
+
+* The first version was committed as `bca9e50` at 2026-12-25T20:04:30Z.
+* GitHub Actions ran on its push to the branch `part2-foundation` at 2026-12-25T20:05:11Z
+  (https://github.com/AimanxxAnsari/cross-sectional-anomalies/actions/runs/51840826416) and on
+  `main` at 2026-12-25T20:16:51Z (run 51842230174).
+* The first registered result commit is `95f066d` at 2026-12-26T02:33:01Z. The holdout was opened
+  once, on 2026-12-26 (`logs/holdout_unlocks.jsonl`).
+* The repository is public now, but Actions logs do not prove it was public at those minutes. The
+  public timestamp of the registration is therefore not independently shown.
+
+Checks run after the registered results were known are in `docs/revision_plan.md` and
+`results/revision_*.csv`, labelled post-registration. They do not change anything below.
 
 The owner's decisions on the design choices were recorded on 2026-12-25 and are marked
 **Decided** below.

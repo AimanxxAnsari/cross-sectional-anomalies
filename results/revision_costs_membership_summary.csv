@@ -1,0 +1,2 @@
+label,n_signals,n_agree,tolerance,min_share_both_legs,n_with_any_not_comparable,signals_not_agreeing
+post-registration,22,21,0.05,0.96,2,AnalystRevision

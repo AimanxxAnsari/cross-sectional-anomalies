@@ -1,0 +1,8 @@
+file,role,n_tested,n_by_survivors,n_registered,registered_testable,registered_survive,registered_tested_not_rejected,registered_missing,registered_too_short,n_new_survivors
+PredictorAltPorts_DecilesVW.parquet,primary,177,3,11,9,2,7,2,0,1
+PredictorAltPorts_LiqScreen_ME_gt_NYSE20pct.parquet,primary,207,4,11,11,4,7,0,0,0
+PredictorAltPorts_LiqScreen_Price_gt_5.parquet,secondary,208,7,11,11,6,5,0,0,1
+PredictorAltPorts_LiqScreen_NYSEonly.parquet,secondary,208,4,11,11,4,7,0,0,0
+PredictorAltPorts_LiqScreen_VWforce.parquet,secondary,208,1,11,11,1,10,0,0,0
+PredictorPortsFull.parquet,reference_main,208,11,11,11,11,0,0,0,0
+PredictorPortsFull.parquet restricted to the 177 signals in PredictorAltPorts_DecilesVW.parquet,restricted_original,177,9,11,9,9,0,2,0,0

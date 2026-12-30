@@ -1,0 +1,12 @@
+label,signalname,validation_status,cost_status,reason,share_within_5pct,has_cost_series
+post-registration,AnalystRevision,pass,validated,,0.9721254355400697,True
+post-registration,AnnouncementReturn,unsupported,no_cost,AnnouncementReturn: LS Quantile is missing in SignalDoc,,False
+post-registration,dCPVolSpread,pass,validated,,1.0,True
+post-registration,DivYieldST,unsupported,no_cost,DivYieldST: LS Quantile is missing in SignalDoc,,False
+post-registration,EarningsSurprise,unsupported,no_cost,EarningsSurprise: Filter='abs(prc)>5' needs fields not in the panel,,False
+post-registration,ExchSwitch,unsupported,no_cost,ExchSwitch: LS Quantile is missing in SignalDoc,,False
+post-registration,SmileSlope,pass,validated,,1.0,True
+post-registration,STreversal,missing,no_cost,,,False
+post-registration,Tax,unsupported,no_cost,Tax: Filter='abs(prc)>5' needs fields not in the panel,,False
+post-registration,ShortInterest,pass,validated,,1.0,True
+post-registration,VolumeTrend,fail,unvalidated,,0.5863874345549738,True

@@ -488,7 +488,7 @@ with `alpha_0 = 0` (more conservative). The more conservative variant should be 
 primary only if the owner wants EB to act as a skeptic.
 
 **[DECISION D7] Cost source for F2 and F3.**
-- Option A (recommended): keep the Corwin-Schultz `BidAskSpread` upper bound plus break-even cost, as in v1,
+- Option A (recommended): keep the Corwin-Schultz `BidAskSpread` (an upward-biased estimate of the bid-ask spread only, leaving out borrow fees, price impact and drift rebalancing) plus break-even cost, as in v1,
   so the forward test is comparable.
 - Option B: add the Chen-Velikov LF spread file as a second cost scenario, **if** the lead checks it
   first (documentation, columns, years, licence) and it covers 2026. Likely not covering 2026

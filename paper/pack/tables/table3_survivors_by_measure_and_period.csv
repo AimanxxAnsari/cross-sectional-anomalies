@@ -1,0 +1,16 @@
+return kind,measure,sample,publication date shift (years),assumed borrow fee (% a year),signals tested,BY survivors,BH survivors,Holm survivors,of the registered 11 (BY)
+gross,raw return,post-publication to 2023-12,0,,208,11,40,11,11
+gross,CAPM alpha,post-publication to 2023-12,0,,208,40,78,23,11
+gross,six-factor alpha,post-publication to 2023-12,0,,208,34,81,17,9
+gross,raw return,from 2006-01,0,,208,4,25,4,4
+gross,CAPM alpha,from 2006-01,0,,208,27,58,13,8
+gross,six-factor alpha,from 2006-01,0,,208,22,66,13,7
+gross,raw return,from 2014-01,0,,207,1,2,2,1
+gross,CAPM alpha,from 2014-01,0,,207,5,36,5,3
+gross,six-factor alpha,from 2014-01,0,,207,8,27,7,4
+gross,raw return,post-publication to 2023-12,1,,208,12,31,10,11
+gross,raw return,post-publication to 2023-12,2,,208,12,25,9,9
+gross,raw return,post-publication to 2023-12,3,,204,10,28,10,8
+net,raw return,post-publication to 2023-12,0,0.0,22,1,1,1,1
+net,CAPM alpha,post-publication to 2023-12,0,0.0,22,1,1,1,1
+net,six-factor alpha,post-publication to 2023-12,0,0.0,22,1,1,1,1

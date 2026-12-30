@@ -422,7 +422,7 @@ C as one pre-registered hypothesis inside it, and A as an explicitly labelled fo
    Option B as the main study, with C inside it as one hypothesis and A as a registry. Reason:
    the plain replication is already published (Chen and Velikov 2023; Chen and Welch 2026).
 2. Cost source. Use the public Corwin-Schultz `BidAskSpread` proxy and a cost grid, accepting
-   upward bias after 2003? Recommend yes, labelled as an upper bound on costs, with break-even
+   upward bias after 2003? Recommend yes, labelled as an upward-biased estimate of the bid-ask spread only (it leaves out borrow fees, price impact and drift rebalancing), with break-even
    cost as the headline instead of a net return at one assumed cost. Do not invent per-anomaly
    costs.
 3. Outreach. Ask Andrew Chen whether the combined low-frequency spread file is still available?

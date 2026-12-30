@@ -45,6 +45,51 @@
       "release": "2026.10",
       "retrieved_at": "2026-12-25T20:25:20Z",
       "licence": "CC BY 4.0 (cite Chen and Zimmermann 2022)"
+    },
+    {
+      "name": "PredictorAltPorts_DecilesVW.parquet",
+      "url": "https://huggingface.co/datasets/OpenSourceAP/CrossSection/resolve/dd1054254c4501776432caa6d7ce5ecd9586f6a9/Portfolios/Full%20Sets%20Alt/PredictorAltPorts_DecilesVW.parquet",
+      "sha256": "95409cb1014d6b20d5ddf0468e98baeb8fec68ef514bef0e777565eb884679a8",
+      "size_bytes": 25651817,
+      "release": "2026.10",
+      "retrieved_at": "2026-12-27T15:40:55Z",
+      "licence": "CC BY 4.0 (cite Chen and Zimmermann 2022)"
+    },
+    {
+      "name": "PredictorAltPorts_LiqScreen_ME_gt_NYSE20pct.parquet",
+      "url": "https://huggingface.co/datasets/OpenSourceAP/CrossSection/resolve/dd1054254c4501776432caa6d7ce5ecd9586f6a9/Portfolios/Full%20Sets%20Alt/PredictorAltPorts_LiqScreen_ME_gt_NYSE20pct.parquet",
+      "sha256": "fcd2ae4053d7262868f5531be051ab6039161f7422091651116cf4a6990f3734",
+      "size_bytes": 18770749,
+      "release": "2026.10",
+      "retrieved_at": "2026-12-27T15:40:55Z",
+      "licence": "CC BY 4.0 (cite Chen and Zimmermann 2022)"
+    },
+    {
+      "name": "PredictorAltPorts_LiqScreen_Price_gt_5.parquet",
+      "url": "https://huggingface.co/datasets/OpenSourceAP/CrossSection/resolve/dd1054254c4501776432caa6d7ce5ecd9586f6a9/Portfolios/Full%20Sets%20Alt/PredictorAltPorts_LiqScreen_Price_gt_5.parquet",
+      "sha256": "3fc4d8a4a56cc507859b31da76c39ff2e8cf94d42b5ddada88b158e9b4272a05",
+      "size_bytes": 18924495,
+      "release": "2026.10",
+      "retrieved_at": "2026-12-27T15:40:55Z",
+      "licence": "CC BY 4.0 (cite Chen and Zimmermann 2022)"
+    },
+    {
+      "name": "PredictorAltPorts_LiqScreen_NYSEonly.parquet",
+      "url": "https://huggingface.co/datasets/OpenSourceAP/CrossSection/resolve/dd1054254c4501776432caa6d7ce5ecd9586f6a9/Portfolios/Full%20Sets%20Alt/PredictorAltPorts_LiqScreen_NYSEonly.parquet",
+      "sha256": "dcacda8ab441054295fcf2145ac99d64f60fe3ec8aa85d998d9b3fc03bf0580a",
+      "size_bytes": 18168656,
+      "release": "2026.10",
+      "retrieved_at": "2026-12-27T15:40:55Z",
+      "licence": "CC BY 4.0 (cite Chen and Zimmermann 2022)"
+    },
+    {
+      "name": "PredictorAltPorts_LiqScreen_VWforce.parquet",
+      "url": "https://huggingface.co/datasets/OpenSourceAP/CrossSection/resolve/dd1054254c4501776432caa6d7ce5ecd9586f6a9/Portfolios/Full%20Sets%20Alt/PredictorAltPorts_LiqScreen_VWforce.parquet",
+      "sha256": "e64df0fc189f1a4f4ce3ba39fdbba2ee83dfce871c6bf60f5660cbc9222158db",
+      "size_bytes": 19003921,
+      "release": "2026.10",
+      "retrieved_at": "2026-12-27T15:40:55Z",
+      "licence": "CC BY 4.0 (cite Chen and Zimmermann 2022)"
     }
   ]
 }

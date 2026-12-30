@@ -1,0 +1,8 @@
+portfolio file,role,signals tested,BY survivors,of the registered 11: testable,survive,"tested, not detected",missing from file,survivors outside the 11,names of those
+PredictorAltPorts_DecilesVW,primary,177,3,9,2,7,2,1,CPVolSpread
+PredictorAltPorts_LiqScreen_ME_gt_NYSE20pct,primary,207,4,11,4,7,0,0,
+PredictorAltPorts_LiqScreen_Price_gt_5,secondary,208,7,11,6,5,0,1,Mom6m
+PredictorAltPorts_LiqScreen_NYSEonly,secondary,208,4,11,4,7,0,0,
+PredictorAltPorts_LiqScreen_VWforce,secondary,208,1,11,1,10,0,0,
+PredictorPortsFull,reference_main,208,11,11,11,0,0,0,
+PredictorPortsFull restricted to the 177 signals in PredictorAltPorts_DecilesVW,restricted_original,177,9,9,9,0,2,0,
