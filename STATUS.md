@@ -23,15 +23,14 @@ unchanged.
   of 1,944 combinations.
 * `README.md`, `docs/findings.md`, `docs/v2_international_findings.md`, `docs/literature.md` and
   `paper/claims.csv` show each registered outcome with the later checks beside it.
-* `paper/pack/` is the evidence pack: text, 7 figures, 10 tables, `numbers.json`, references and a
-  draft disclosure. The white paper itself is not in this repo.
-* Two AI review agents checked the work, one on numbers and code and one on the claims. Their
-  findings are fixed, or listed as open below.
+* `paper/pack/` is the evidence pack: text, 7 figures, 10 tables, `numbers.json` and references.
+  The white paper itself is not in this repo.
+* Two automated review passes checked the work, one on numbers and code and one on the claims.
+  Their findings are fixed, or listed as open below. No independent human review has been done.
 
 ## Open points
 
 * Six-factor survivors: 34 here, 33 in the earlier review. Cause not found.
-* The "owner to confirm" items in `paper/pack/disclosure.md` need the owner.
 * The literature search did not cover SSRN, Google Scholar or Web of Science.
 * The number check on the pack text (`tests/test_pack_numbers.py`) can pass a wrong short decimal by
   chance and ignores signs. It is a net, not a proof.

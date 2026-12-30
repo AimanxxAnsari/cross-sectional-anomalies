@@ -208,6 +208,10 @@ uv run python scripts/v2_write_international.py
 
 Each run adds a line to `logs/jkp_access.jsonl`.
 
+## Author
+
+Aiman Ansari: research question, study design, direction of the analysis and approval of results.
+
 ## Licence
 
 Code: [MIT](LICENSE). Data remain under their providers' terms.

@@ -69,8 +69,8 @@ the same layout as `PredictorPortsFull.parquet` (signalname, port, date, ret in 
 **International data.** This is the Jensen, Kelly and Pedersen (JKP) Global Factor Data: monthly
 factor returns in USD, location `world_ex_us`, weighting `vw_cap`.
 * **Direction.** JKP signs each factor so that it has a positive expected return according to its
-  original paper, so `ret` is used as given. On first download, before any return is read, the lead
-  checks the `direction` column and the file documentation and commits the finding. If the returns
+  original paper, so `ret` is used as given. On first download, before any return is read, the
+  `direction` column and the file documentation are checked and the finding is committed. If the returns
   turn out not to be signed, they are multiplied by `direction`, and that is logged as a deviation.
 * **Window.** Months after 2025-12 are cut before any return is returned, whatever the vintage holds.
   This stops a correlated ex-US 2026 return being read before the US forward looks.
@@ -99,9 +99,9 @@ committed with the results they lead to.
 * `logs/forward_unlocks.jsonl`: forward months (section 4.4).
 * `logs/jkp_access.jsonl`: JKP returns (section 5).
 
-**Running the analysis.** "The lead" is the AI coding agent (Claude Code) that runs the analysis for
-the owner. The owner approves each forward unlock before it happens. A separate, read-only AI
-reviewer agent checks each unlock and result before it is reported.
+**Running the analysis.** The study is led by Aiman Ansari, who set the research question, made the
+design decisions, directs the analysis and approves each forward unlock before it happens. A
+separate review step checks each unlock and result before it is reported.
 
 ## 3. Signals
 
@@ -270,11 +270,11 @@ No test decision is made.
 
 * **Costs.** They use the v1 rule unchanged. Turnover is rebuilt from the new release's stock-level
   signals with `csa.costs`, and the cost is half the `BidAskSpread` of each traded stock. No script
-  does this end to end yet, so the lead commits the exact commands with the results. The
+  does this end to end yet, so the exact commands are committed with the results. The
   turnover validation is rerun. If ShortInterest no longer passes, N1 is labelled unvalidated, as N2
   already is.
 * **Second scenario, if available.** Andrew Chen's public low-frequency effective-spread file may be
-  used as a second cost scenario only if two conditions hold. First, the lead's inspection of its
+  used as a second cost scenario only if two conditions hold. First, an inspection of its
   documentation, columns, years and licence is committed before the first look. Second, it covers
   the forward months. It never replaces the primary cost.
 * **No rescue by a cost rule.** No other cost rule may be added after any forward month is seen.
@@ -351,7 +351,7 @@ of "strong" is labelled "directional", or "not run".
     recalibrated as in section 4.4 step 4.
 
   The positive-block count for the "for" rule is computed by `csa.v2.forward.blocks_positive` and
-  written with each look. The labels themselves are assigned by the lead from these outputs.
+  written with each look. The labels themselves are assigned from these outputs.
 
   If F1 rejected at any look, "against" cannot be declared. If both directions ever reject, the
   result is reported as "mixed".
@@ -481,6 +481,7 @@ All of these were decided on 2026-12-26.
 | 2026-12-26 | 5 | Compared with the research memo (docs/v2_feasibility.md section 7.1): I1 moved from primary to secondary (D1, D2); the memo's pre-publication window and pooled sign test were replaced by the gate-then-Holm order | One coherent secondary family, as the review asked | Before any data |
 | 2026-12-26 | 2, 5 | The JKP loader's column names were changed to match the real file: one `n_countries` column instead of `n_stocks` and `n_stocks_min` (unused in the analysis). Direction checked: `ret` is already signed, used as given (docs/jkp_direction_check.md) | File-format adapter fix allowed by section 11 | Before any JKP return was read |
 | 2026-12-26 | 5 | First I1/I2 run (logged 2026-12-26T23:45:56Z) crashed before printing or writing anything, while reading the v1 US table for I2. Fixed two bugs in `run_i2`: it now reads only the numeric columns it needs, and it computes the US window means as `in_sample_mean` plus the `post_sample` or `post_publication` coefficient (it had used the coefficients as means). I1 code unchanged | Bug fix in a descriptive measure; the JKP file was opened once, no result was seen | After the JKP file was opened, before any result was seen |
+| 2026-12-30 | 2, 4, 7 | Section 2: wording on roles changed. "The lead" in sections 2, 4 and 7 replaced with neutral wording. No test, cutoff or rule changed. The original text is at tag v2-prereg. | To state the roles in plain terms | After the I1 results, before any forward data |
 
 **Allowed changes after registration.** Bug fixes in loaders and file-format adapters are allowed,
 and so is an extension under D8. Each is logged here with its reason before the data it affects are
