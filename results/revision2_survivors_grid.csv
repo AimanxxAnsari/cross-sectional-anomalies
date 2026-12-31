@@ -1,0 +1,25 @@
+label,measure,correction,n_specs,median,q25,q75,min,max,n_zero,n_ge_11,block,note,sample_start,n_zero_specs,n_specs_in_group,source_file
+post-registration,capm,by,216.0,8.0,5.0,19.0,0.0,44.0,9.0,91.0,grid,one correction,,,,revision_spec_curve.csv
+post-registration,raw,by,216.0,1.0,0.0,3.0,0.0,20.0,80.0,9.0,grid,one correction,,,,revision_spec_curve.csv
+post-registration,six,by,216.0,7.0,3.0,18.0,0.0,40.0,5.0,89.0,grid,one correction,,,,revision_spec_curve.csv
+post-registration,capm,bh,216.0,29.5,19.0,38.0,6.0,84.0,0.0,201.0,grid,one correction,,,,revision_spec_curve.csv
+post-registration,raw,bh,216.0,5.0,2.0,13.0,0.0,47.0,12.0,68.0,grid,one correction,,,,revision_spec_curve.csv
+post-registration,six,bh,216.0,26.0,9.0,38.0,2.0,85.0,0.0,145.0,grid,one correction,,,,revision_spec_curve.csv
+post-registration,capm,holm,216.0,7.0,5.0,13.0,1.0,25.0,0.0,80.0,grid,one correction,,,,revision_spec_curve.csv
+post-registration,raw,holm,216.0,2.0,1.0,3.25,0.0,15.0,36.0,6.0,grid,one correction,,,,revision_spec_curve.csv
+post-registration,six,holm,216.0,7.0,4.0,13.0,1.0,25.0,0.0,68.0,grid,one correction,,,,revision_spec_curve.csv
+post-registration,capm,pooled,648.0,13.0,6.0,25.0,0.0,84.0,9.0,372.0,grid,"pools BY, BH and Holm (all three corrections)",,,,revision_spec_curve.csv
+post-registration,raw,pooled,648.0,2.0,1.0,5.0,0.0,47.0,128.0,83.0,grid,"pools BY, BH and Holm (all three corrections)",,,,revision_spec_curve.csv
+post-registration,six,pooled,648.0,10.0,5.0,21.0,0.0,85.0,5.0,302.0,grid,"pools BY, BH and Holm (all three corrections)",,,,revision_spec_curve.csv
+post-registration,,by,,,,,,,,,zero_by_start,"zero survivors, one correction",2006-01,29.0,648.0,revision_spec_curve.csv
+post-registration,,by,,,,,,,,,zero_by_start,"zero survivors, one correction",2014-01,55.0,648.0,revision_spec_curve.csv
+post-registration,,by,,,,,,,,,zero_by_start,"zero survivors, one correction",all,10.0,648.0,revision_spec_curve.csv
+post-registration,,bh,,,,,,,,,zero_by_start,"zero survivors, one correction",2006-01,1.0,648.0,revision_spec_curve.csv
+post-registration,,bh,,,,,,,,,zero_by_start,"zero survivors, one correction",2014-01,11.0,648.0,revision_spec_curve.csv
+post-registration,,holm,,,,,,,,,zero_by_start,"zero survivors, one correction",2006-01,8.0,648.0,revision_spec_curve.csv
+post-registration,,holm,,,,,,,,,zero_by_start,"zero survivors, one correction",2014-01,27.0,648.0,revision_spec_curve.csv
+post-registration,,holm,,,,,,,,,zero_by_start,"zero survivors, one correction",all,1.0,648.0,revision_spec_curve.csv
+post-registration,,pooled,,,,,,,,,zero_by_start,"zero survivors, pooling BY, BH and Holm",2006-01,38.0,1944.0,revision_spec_curve.csv
+post-registration,,pooled,,,,,,,,,zero_by_start,"zero survivors, pooling BY, BH and Holm",2014-01,93.0,1944.0,revision_spec_curve.csv
+post-registration,,pooled,,,,,,,,,zero_by_start,"zero survivors, pooling BY, BH and Holm",all,11.0,1944.0,revision_spec_curve.csv
+post-registration,,all,,,,,,,,,zero_by_start,"zero survivors, one correction",not testable (n_tested 0),0.0,1944.0,revision_spec_curve.csv
