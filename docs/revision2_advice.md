@@ -53,3 +53,21 @@ pattern with its precision stated.
 
 The `reviewer` agent also checked wave 1 and reproduced the primary numbers. It found no blocker. It found
 that 16 earlier break-year models with anomaly fixed effects were missing. They have been added, and no earlier number changed.
+
+## 3. The A4 estimator and the A6 shuffle (2026-12-31)
+
+**Asked.** Which staggered-timing estimators to simulate and how to choose; swap settings and what counts as
+chains agreeing; traps in the stacks. Asked before any of these ran on returns. Run with `r2-advisor`.
+
+| Advice | Action |
+|---|---|
+| Simulate the imputation estimator and the one for several treatments; Callaway and Sant'Anna for comparison; drop Sun and Abraham | Amendment 1 |
+| Fix the selection criteria, the estimand and the drift sizes before simulating | Amendment 1. The lead set the drift, noise and correlation values |
+| 10,000 swaps between kept draws, 100,000 at the start; split R-hat 1.01; effective sample size 1,000; no extension on failure | Amendment 1 |
+| Two-sided p from the smaller tail, without recentring | Amendment 1 |
+| Do not reuse `build_stack`; cluster on the original signal and month; fix a fallback for a negative variance | Amendment 1 and the worker's request |
+| Validate the lag chain against exact draws; rebuild fixed effects for every date-set draw | In the worker's request |
+| The stack counts as informative below a standard error of about 5.0 bps | Corrected. The plan uses the re-estimated in-sample mean, so the figure is 15.96 / 2.80 = 5.70 |
+
+**Risk it named.** If returns drift down slowly after sample end, treated signals may still be falling when
+their controls have finished. The stack and the imputation estimator would then lean the same way.

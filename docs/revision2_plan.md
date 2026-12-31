@@ -323,4 +323,45 @@ registrations and access logs are not altered.
 
 ## Amendments
 
-None.
+### Amendment 1, 31 December 2026: settings for A4 and A6
+
+**Reason.** Sections 5.3 and 5.4 left these settings open. They are fixed here before either analysis is
+applied to returns. The models, benchmarks and decision rule do not change. The deposited version of this
+plan is the file at commit `2348458` (doi 10.5281/zenodo.25817625).
+
+**Already seen.** The core estimates (A1, A2), the supporting evidence (section 6) and the literature
+search. In the primary model b1 is -20.16 bps, and b2 - b1 is -0.45 with a 95% interval of -13.30 to 12.40.
+No stack, staggered-timing or date-swap result on the corrected window had been seen.
+
+**A4, choosing the staggered-timing estimator.** The candidates are the imputation estimator of Borusyak,
+Jaravel and Spiess (2024) and the estimator for several treatments of de Chaisemartin and
+D'Haultfoeuille (2023). Callaway and Sant'Anna (2021) is simulated for comparison only. Sun and Abraham
+(2021) is left out, because it would rest on the few predictors in the last publication cohort.
+
+* **Estimand.** The mean effect of publication over months 1 to 24, with equal weight on each treated
+  predictor-month, for predictors the estimator can support. The 24-month publication stack is also run on
+  those same predictors.
+* **Simulated cases.** The real windows, with common month shocks. Publication effects are zero, constant
+  (-16 bps) or growing in a straight line from zero to -16 bps over 24 months. The fall at sample end is
+  -20 bps, reached at once or in a straight line over 24, 48 or 96 months, and either equal across
+  predictors or varying by sample-end cohort from half to one and a half times that size. Real returns are
+  not used to set the noise: volatility is 300 bps a month for each predictor, with a pairwise correlation of
+  0.1.
+* **Choice, in this order.** (1) It supports at least half of the stack's treated predictors. (2) Its largest
+  absolute bias in any case is at most 1.6 bps, a tenth of the main benchmark. (3) Its 5% test rejects a true
+  zero effect 3 to 7% of the time. (4) The lowest root mean squared error. If none passes, the least biased
+  one is reported and labelled as failed.
+* **Inference.** Clustered by calendar month and predictor, with a check that flips signs in 12-month blocks.
+* The chosen estimator is named in a second amendment before it is applied to returns. It does not enter the
+  decision rule.
+
+**A4, stacks.** Clusters are the original predictor and the calendar month, never specific to a cohort. If a
+two-way variance is negative, the larger of the two one-way variances is used and this is stated.
+
+**A6, date swaps.** Each chain makes 100,000 attempted swaps before its first kept draw and 10,000 between kept
+draws. One chain starts from the real dates and three from other valid assignments. The chains agree if the split
+R-hat is at most 1.01 and the total effective sample size is at least 1,000, both for the coefficient and for
+the indicator of a draw as extreme as the estimate. Otherwise the test is reported as failed and is not
+extended. The two-sided p-value is twice the smaller tail, capped at one, with one added to each count and to
+the number of draws. The draws are not recentred, and their mean is reported. Predictors from the same paper
+share dates, so swapping single predictors may make p-values too small. This is stated with the result.
