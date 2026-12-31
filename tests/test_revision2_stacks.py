@@ -68,6 +68,42 @@ def test_each_stack_recovers_its_own_effect_and_no_other(
             assert effect.estimate == pytest.approx(want, abs=1e-12)
 
 
+def test_two_way_stack_error_adds_the_predictor_clusters() -> None:
+    panel = _panel(noise=0.002)
+    # A different true effect per predictor, so errors are correlated within predictors.
+    unit_effect = panel["anomaly"].str[1:].astype(int) % 7 * 0.004
+    panel["ret"] += unit_effect * (1970 + panel["mo"] // 12 > panel["pub"])
+    rows = s2.build_stack(panel, "publication", 24).rows
+    cells = rows.groupby(["cohort", "mo"]).ngroup().to_numpy()
+    units = rows.groupby(["cohort", "anomaly"]).ngroup().to_numpy()
+    both = np.column_stack([pd.get_dummies(cells), pd.get_dummies(units)]).astype(float)
+    data = rows[["treated_post", "ret"]].to_numpy(dtype=float)
+    x, y = (data - both @ np.linalg.lstsq(both, data, rcond=None)[0]).T
+    score = x * (y - x * (x @ y) / (x @ x))
+
+    def variance(keys: list[str]) -> float:
+        sums = pd.Series(score).groupby([rows[k].to_numpy() for k in keys]).sum()
+        return float((sums**2).sum() * len(sums) / (len(sums) - 1) / (x @ x) ** 2)
+
+    month, unit = variance(["mo"]), variance(["anomaly"])
+    pair = variance(["mo", "anomaly"])
+    one, _, _ = s2.fit_stack(rows, "month")
+    two, _, _ = s2.fit_stack(rows, "two-way")
+    assert one.se == pytest.approx(np.sqrt(month), rel=2e-3)
+    assert two.se == pytest.approx(np.sqrt(month + unit - pair), rel=2e-3)
+    assert two.se != pytest.approx(one.se, rel=0.01)
+
+
+@pytest.mark.parametrize(("se_bps", "informative"), [(5.70, True), (5.72, False)])
+def test_informative_flag_uses_the_plan_multiple(se_bps: float, informative: bool) -> None:
+    script = _script()
+    assert script.POWER_MULTIPLE == 2.80
+    bench = {"in_sample_mean": 67.35, "main_23.7pct": 16.0, "larger_32pct": 21.6}
+    effect = s2.Effect(0.0, se_bps / 1e4, 0.0, 1.0, -0.001, 0.001, 200.0, False)
+    row = script._estimate_row(effect, "publication", 24, "main", "two-way", bench)
+    assert row["informative_by_plan_3_5"] is informative
+
+
 def test_stack_windows_and_control_status() -> None:
     panel = _panel()
     years = panel.groupby("anomaly")[["start", "end", "pub"]].first()

@@ -60,13 +60,17 @@ CORE_MODELS = OUT / "revision2_core_models.csv"
 H1_PER_ANOMALY = OUT / "revision2_core_h1_per_anomaly.csv"
 SIGNAL_DOC = RAW / "SignalDoc.csv"
 FE_ORDER = ("pooled", "anomaly", "month", "both")
-PRIMARY_LABEL = "month + paper"
+PAPER_LABEL = "month + paper"
+# The plan's primary model clusters by month and predictor. Paper clusters are a check on it.
+PRIMARY_LABEL = "month + predictor"
 SLOPE_MEASURES = ("slope_unweighted", "slope_weighted")
 A10_NOTE = (
-    "Exploratory. The result can fit selection. It cannot prove it. The in-sample mean sits in "
+    "Exploratory. A positive slope (a steeper fall for weaker t) would fit selection but not prove "
+    "it; a negative slope is the other way round. The in-sample mean sits in "
     "both quantities, so noise alone gives a negative slope. Falling outside the null range "
     "rejects a constant true mean for every predictor. It does not show selection, and a common "
-    "proportional fall would also give a negative slope in bps."
+    "proportional fall would also give a negative slope in bps. The simulated spread of t is wider "
+    "than the actual one (see in_sample_t_mean_and_sd), so a position near the edge is fragile."
 )
 DRAW_NOTE = (
     "Sensitivity to the one-per-paper draw, not a confidence interval. Each draw uses one "
@@ -632,11 +636,9 @@ def run() -> dict[str, pd.DataFrame]:
             "b2_minus_b1_ci_high_bps": ref_fit.b2_minus_b1.ci_high * BPS,
         }
         own = pooled_mean_bps(frame)
+        models_frames += model_rows(frame, sample, "paper", PAPER_LABEL, n_pap, full_mean, own, ref)
         models_frames += model_rows(
-            frame, sample, "paper", PRIMARY_LABEL, n_pap, full_mean, own, ref
-        )
-        models_frames += model_rows(
-            frame, sample, "a", "month + predictor", frame["a"].nunique(), full_mean, own, ref
+            frame, sample, "a", PRIMARY_LABEL, frame["a"].nunique(), full_mean, own, ref
         )
         if sample == "all_208":
             # The Authors/Year string before the paper rule, as a cross-check on the merge.

@@ -9,7 +9,8 @@ zeroed as soon as the dates are read. "apply" runs the estimator named in Amendm
 its monthly version) on returns; nothing it writes enters the decision rule, except that the
 full stack is repeated beside it for comparison.
 
-Choices fixed here before any simulation or stack result was looked at:
+Choices made here. Amendment 2 records that yearly cells were chosen on the simulations; the
+rest were not in either amendment:
 * an estimator supports a predictor if it can use any of its months 1 to 24 (the count with
   all 24 is reported too);
 * candidates are the imputation estimator and the several-treatments estimator on
@@ -47,6 +48,7 @@ LABEL = "post-registration"
 WINDOW_MONTHS = (24, 36, 60)
 HEADLINE_MONTHS = 24
 POWER_MULTIPLE = 2.80
+THIN_NOTE = "Thin: the plan reports windows longer than 24 months in full but not as main results."
 SIM_REPS = 4000
 SIM_FLIPS = 999
 SEED = 20261230
@@ -356,6 +358,8 @@ def _estimate_row(
             "informative_by_plan_3_5": mde < bench["main_23.7pct"] if headline else None,
             "note": SELECTED_NOTE,
         }
+    if months > HEADLINE_MONTHS:
+        row["note"] = f"{THIN_NOTE} {row.get('note', '')}".strip()
     return row
 
 

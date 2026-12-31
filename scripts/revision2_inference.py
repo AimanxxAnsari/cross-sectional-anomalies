@@ -204,10 +204,14 @@ def swap_summary(
             extreme = (x <= est) if low <= high else (x >= est)
             rhat, ess, coef_status = _diagnostics(x)
             i_rhat, i_ess, ind_status = _diagnostics(extreme.astype(float))
+            # Amendment 1 asks for both to pass and calls anything else a failed test.
             if "fail" in (coef_status, ind_status):
                 status = "failed: chains disagree"
             elif ind_status.startswith("undefined"):
-                status = "coefficient agrees; indicator constant, rule cannot be applied to it"
+                status = (
+                    "failed under Amendment 1: no draw differs in the tail indicator, so its "
+                    f"agreement cannot be computed; coefficient status is {coef_status}"
+                )
             else:
                 status = "agree"
             q = np.percentile(x, [1, 2.5, 5, 50, 95, 97.5, 99])
@@ -240,6 +244,7 @@ def swap_summary(
                     "n_at_or_below_estimate": low,
                     "n_at_or_above_estimate": high,
                     "p_two_sided": np.nan if status.startswith("failed") else p,
+                    "p_two_sided_descriptive": p,
                     "caveat": SAME_PAPER,
                     "label": LABEL,
                 }

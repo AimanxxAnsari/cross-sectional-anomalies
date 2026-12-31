@@ -239,6 +239,38 @@ def test_smallest_detectable_interpolates() -> None:
     assert np.isnan(power2.smallest_detectable(falls, np.array([0.05, 0.1, 0.2])))
 
 
+def test_swap_settings_are_those_of_amendment_1() -> None:
+    assert (script.BURN, script.THIN, script.KEPT, script.CHAINS) == (100_000, 10_000, 1000, 4)
+    assert (script.RHAT_MAX, script.ESS_MIN, shuffle2.MIN_MONTHS) == (1.01, 1000.0, 12)
+
+
+def test_valid_tokens_need_twelve_months_on_both_sides() -> None:
+    for months, allowed in ((11, False), (12, True)):
+        meta = pd.DataFrame(
+            {
+                "signalname": ["a_short", "b_long"],
+                "sample_start_year": [1980, 1980],
+                "sample_end_year": [1984, 1984],
+                "year": [1987, 1987],
+            }
+        )
+        last = (1988 - 1970) * 12
+        ends = {"a_short": last + months, "b_long": last + 60}
+        long = pd.concat(
+            [pd.DataFrame({"anomaly": n, "mo": np.arange(120, e)}) for n, e in ends.items()]
+        ).assign(ret=0.0)
+        valid = shuffle2.valid_tokens(shuffle2.date_panel(long, meta), "lag")
+        assert valid[0].all() == allowed
+        assert valid[1].all()
+
+
+def test_a_true_fall_is_rejected_as_a_fall() -> None:
+    est, se = np.zeros(3), np.full(3, 1.0)
+    out = power2.decisions(est, se, 200.0, 10.0, {"main": 16.0, "small": 5.0})
+    assert out["reject"].all() and out["reject_fall"].all()
+    assert out["excludes_main"].all() and not out["excludes_small"].any()
+
+
 def test_agreement_rule_reports_a_constant_indicator_and_a_disagreement() -> None:
     rng = np.random.default_rng(11)
     lag = [{"stats": rng.normal(0.0, 1e-4, (1000, 2))} for _ in range(4)]
@@ -250,8 +282,10 @@ def test_agreement_rule_reports_a_constant_indicator_and_a_disagreement() -> Non
     out = out.set_index(["swap", "effect"])
     far = out.loc[("lag", "b1")]
     assert far["indicator_status"] == "undefined, constant"
-    assert far["agreement"].startswith("coefficient agrees")
-    assert far["p_two_sided"] == pytest.approx(2 / 4001)
+    # Amendment 1 needs both statistics, so an undefined one fails; p is descriptive only.
+    assert far["agreement"].startswith("failed under Amendment 1")
+    assert np.isnan(far["p_two_sided"])
+    assert far["p_two_sided_descriptive"] == pytest.approx(2 / 4001)
     assert out.loc[("lag", "b2_minus_b1"), "agreement"] == "agree"
     bad = out.loc[("dates", "b2_minus_b1")]
     assert bad["agreement"].startswith("failed") and np.isnan(bad["p_two_sided"])

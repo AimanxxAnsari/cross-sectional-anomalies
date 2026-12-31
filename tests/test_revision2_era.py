@@ -114,6 +114,25 @@ def test_gap_split_is_exact(panel: pd.DataFrame, anomaly_fe: bool, term: era.Ter
     assert gap.gap_se["month"] > 0
 
 
+def test_gap_two_way_error_uses_both_cluster_sets(panel: pd.DataFrame) -> None:
+    gap = era.break_gap(panel, 2002, anomaly_fe=True, term="b1")
+    after = era.after_break(panel, 2002)
+    parts = []
+    for calendar in (after, panel["m"]):
+        absorber = era.Absorber([panel["a"], calendar], len(panel))
+        parts.append(era._influence(*era._partial(panel, absorber, "b1")))
+    diff = pd.Series(parts[0] - parts[1])
+    n = len(panel)
+
+    def variance(keys: list[str]) -> float:
+        sums = diff.groupby([panel[k].to_numpy() for k in keys]).sum()
+        return float((sums**2).sum() * len(sums) / (len(sums) - 1) * (n - 1) / (n - 2))
+
+    want = variance(["m"]) + variance(["a"]) - variance(["m", "a"])
+    assert gap.gap_se["two-way"] == pytest.approx(np.sqrt(want), rel=1e-9)
+    assert gap.gap_se["month"] == pytest.approx(np.sqrt(variance(["m"])), rel=1e-9)
+
+
 def test_gap_influence_matches_the_fitted_standard_error(panel: pd.DataFrame) -> None:
     after = era.after_break(panel, 2002)
     q = era.Absorber([after], len(panel))
