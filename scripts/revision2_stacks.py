@@ -1,12 +1,13 @@
 """Revision round 2, tasks A3 and A4 (post-registration).
 
-Run: uv run python scripts/revision2_stacks.py --stage sim|stacks|event|all
-Plan: docs/revision2_plan.md sections 5.1 and 5.3 and Amendment 1. Writes
+Run: uv run python scripts/revision2_stacks.py --stage sim|stacks|event|apply|all
+Plan: docs/revision2_plan.md sections 5.1 and 5.3 and Amendments 1 and 2. Writes
 results/revision2_stacks_*.csv and docs/img/revision2-event-*.png.
 
 "sim" chooses the staggered-timing estimator and never sees a return: the return column is
-zeroed as soon as the dates are read. There is deliberately no stage that applies a
-candidate estimator to returns; that waits for the second amendment.
+zeroed as soon as the dates are read. "apply" runs the estimator named in Amendment 2 (and
+its monthly version) on returns; nothing it writes enters the decision rule, except that the
+full stack is repeated beside it for comparison.
 
 Choices fixed here before any simulation or stack result was looked at:
 * an estimator supports a predictor if it can use any of its months 1 to 24 (the count with
@@ -181,7 +182,10 @@ def run_sim(meta: pd.DataFrame) -> None:
     _write(pd.concat(picks, ignore_index=True), "sim_selection")
     _write(support, "sim_counts")
     _write(
-        pd.concat([f.assign(estimator=n) for n, f in found.items()], ignore_index=True),
+        pd.concat(
+            [f.drop(columns="control_shares").assign(estimator=n) for n, f in found.items()],
+            ignore_index=True,
+        ),
         "sim_comparisons",
     )
     chosen = picks[0].loc[picks[0]["selected"]].iloc[0]
@@ -448,7 +452,196 @@ def run_event(meta: pd.DataFrame) -> None:
     _write(pd.concat(frames, ignore_index=True), "event_paths")
 
 
-STAGES = {"sim": run_sim, "stacks": run_stacks, "event": run_event}
+# ---------------------------------------------------------------------------------------------
+# The chosen estimator on returns (Amendment 2)
+# ---------------------------------------------------------------------------------------------
+
+APPLIED = {"dcdh_annual": True, "dcdh_monthly": False}
+LIMITS = (
+    "Limits of the chosen yearly-cell estimator (Amendment 2): its zero bias follows from the "
+    "simulation design, where the fall at sample end differs only between sample-end years, "
+    "and real falls may also differ within them; it is imprecise (a 16 bps fall was found "
+    "about 20% of the time in simulations); the sign-flip check rejected a true zero 7.5% of "
+    "the time, so it is slightly too lenient; the choice between yearly and monthly cells was "
+    "not in Amendment 1 and was made on the simulations."
+)
+NOT_IN_RULE = "Does not enter the decision rule. " + LIMITS
+FULL_STACK_NOTE = (
+    "Full 24-month publication stack, repeated for comparison. This is the stack of the "
+    "decision rule (two-way); the rows beside it do not enter the rule. " + LIMITS
+)
+
+
+def _inference_row(effect: s2.Effect, bench: dict[str, float]) -> dict[str, object]:
+    """Estimate columns in bps. Inputs are already in bps."""
+    mde = POWER_MULTIPLE * effect.se
+    return {
+        "estimate_bps": effect.estimate,
+        "se_bps": effect.se,
+        "t": effect.t,
+        "p_two_sided": effect.p,
+        "ci_low_bps": effect.ci_low,
+        "ci_high_bps": effect.ci_high,
+        "df": effect.df,
+        "one_way_fallback": effect.fallback,
+        "benchmark_23_7_bps": bench["main_23.7pct"],
+        "benchmark_32_bps": bench["larger_32pct"],
+        "excludes_fall_23_7pct": effect.ci_low > -bench["main_23.7pct"],
+        "excludes_fall_32pct": effect.ci_low > -bench["larger_32pct"],
+        "mde_2_80_se_bps": mde,
+        "mde_below_main_benchmark": mde < bench["main_23.7pct"],
+    }
+
+
+def _coverage(
+    design: s2.Design,
+    v: np.ndarray,
+    found: pd.DataFrame,
+    names: np.ndarray,
+    years: pd.DataFrame,
+    stack_names: set[str],
+) -> pd.DataFrame:
+    """One row per predictor: whether it is used as treated and its weight as a control."""
+    used = design.treated & (v != 0)
+    months = np.bincount(design.unit[used], minlength=names.size)
+    control = s2.control_weights(found).reindex(range(names.size), fill_value=0.0)
+    out = years.loc[names, ["end", "pub"]].reset_index()
+    out.columns = pd.Index(["anomaly", "sample_end_year", "publication_year"])
+    out["supported"] = months > 0
+    out["treated_months_used"] = months
+    out["treated_weight_share"] = months / months.sum()
+    out["control_weight_share"] = control.to_numpy()
+    out["in_full_stack"] = out["anomaly"].isin(stack_names)
+    # A predictor needs another one with the same sample end that is published later.
+    latest = out.groupby("sample_end_year")["publication_year"].transform("max")
+    out["why_dropped"] = np.where(
+        months > 0,
+        "",
+        np.where(
+            out["publication_year"] == latest,
+            "no predictor with the same sample end is published later",
+            "no usable returns for a comparison",
+        ),
+    )
+    return out
+
+
+def apply_tables(panel: pd.DataFrame, bench: dict[str, float]) -> dict[str, pd.DataFrame]:
+    """The estimator of Amendment 2 on a panel with decimal returns, and the matching stacks.
+
+    Inputs: panel as from ``load_panel``; bench, benchmark falls in bps. Output: frames for
+    the estimates, predictor coverage, sample-end years and control concentration.
+    """
+    design = s2.make_design(panel)
+    y = panel["ret"].to_numpy(dtype=float)[s2.design_rows(panel)] * BPS
+    imputer = s2.Imputer(design)
+    names = np.sort(panel["anomaly"].unique())
+    years = panel.groupby("anomaly")[["end", "pub"]].first()
+    full = s2.build_stack(panel, "publication", HEADLINE_MONTHS)
+    stack_names = set(full.signals.loc[full.signals["status"] == "kept", "anomaly"])
+    rows: list[dict[str, object]] = []
+    coverage, by_year, summary = [], [], []
+    supported: dict[str, set[str]] = {}
+    for name, annual in APPLIED.items():
+        v, found = s2.did_weights(design, annual=annual, same_sample_end=True)
+        # Each estimator gets the same seed, so its check does not depend on run order.
+        effect, flip, n_units, n_months = s2.estimate_weighted(
+            design, v, imputer, y, flips=SIM_FLIPS, rng=np.random.default_rng(SEED)
+        )
+        cov = _coverage(design, v, found, names, years, stack_names)
+        supported[name] = set(cov.loc[cov["supported"], "anomaly"])
+        rows.append(
+            {"method": name, "predictors": "supported", "clustering": "two-way"}
+            | _inference_row(effect, bench)
+            | {
+                "sign_flip_p_two_sided": flip,
+                "sign_flip_draws": SIM_FLIPS,
+                "seed": SEED,
+                "n_treated_predictors": len(supported[name]),
+                "n_predictor_clusters": n_units,
+                "n_month_clusters": n_months,
+                "note": NOT_IN_RULE,
+            }
+        )
+        coverage.append(cov.assign(estimator=name, note=NOT_IN_RULE))
+        part = cov[cov["supported"]].groupby("sample_end_year")
+        by_year.append(
+            part.agg(
+                treated_predictors=("anomaly", "size"),
+                treated_months=("treated_months_used", "sum"),
+                treated_weight_share=("treated_weight_share", "sum"),
+            )
+            .reset_index()
+            .assign(estimator=name, note=NOT_IN_RULE)
+        )
+        summary.append(_concentration(name, cov, found) | {"note": NOT_IN_RULE})
+    if len(set(map(frozenset, supported.values()))) != 1:
+        raise StatsInputError("the two estimators support different predictors")
+    chosen = supported["dcdh_annual"]
+    restricted = s2.build_stack(panel, "publication", HEADLINE_MONTHS, treated_only=sorted(chosen))
+    for label, stack, note in (
+        ("supported", restricted, NOT_IN_RULE),
+        ("full_stack", full, FULL_STACK_NOTE),
+    ):
+        kept = int((stack.signals["status"] == "kept").sum())
+        for clustering in s2.CLUSTERINGS:
+            effect, n_units, n_months = s2.fit_stack(
+                stack.rows.assign(ret=stack.rows["ret"] * BPS), clustering
+            )
+            rows.append(
+                {"method": "stack_24m", "predictors": label, "clustering": clustering}
+                | _inference_row(effect, bench)
+                | {
+                    "n_treated_predictors": kept,
+                    "n_predictor_clusters": n_units,
+                    "n_month_clusters": n_months,
+                    "note": note,
+                }
+            )
+    return {
+        "staggered": pd.DataFrame(rows),
+        "staggered_coverage": pd.concat(coverage, ignore_index=True),
+        "staggered_years": pd.concat(by_year, ignore_index=True),
+        "staggered_controls": pd.DataFrame(summary),
+    }
+
+
+def _concentration(name: str, cov: pd.DataFrame, found: pd.DataFrame) -> dict[str, object]:
+    """How much of the control weight rests on the most-used controls."""
+    share = cov.set_index("anomaly")["control_weight_share"]
+    share = share[share > 0].sort_values(ascending=False)
+    single = found["n_controls"] == 1
+    return {
+        "estimator": name,
+        "predictors_total": len(cov),
+        "predictors_supported": int(cov["supported"].sum()),
+        "predictors_dropped": int((~cov["supported"]).sum()),
+        "stack_predictors_supported": int((cov["supported"] & cov["in_full_stack"]).sum()),
+        "supported_outside_full_stack": ";".join(
+            cov.loc[cov["supported"] & ~cov["in_full_stack"], "anomaly"]
+        ),
+        "sample_end_years_used": ";".join(
+            str(y) for y in sorted(cov.loc[cov["supported"], "sample_end_year"].unique())
+        ),
+        "control_predictors": len(share),
+        "effective_control_predictors": float(1.0 / (share**2).sum()),
+        "top1_control_share": float(share.iloc[:1].sum()),
+        "top5_control_share": float(share.iloc[:5].sum()),
+        "top10_control_share": float(share.iloc[:10].sum()),
+        "top10_controls": "; ".join(f"{k} {v:.3f}" for k, v in share.iloc[:10].items()),
+        "treated_weight_with_one_control": float(
+            found.loc[single, "n_treated_months"].sum() / found["n_treated_months"].sum()
+        ),
+    }
+
+
+def run_apply(meta: pd.DataFrame) -> None:
+    """The estimator of Amendment 2 on real returns."""
+    for stem, frame in apply_tables(load_panel(meta, with_returns=True), benchmarks()).items():
+        _write(frame, stem)
+
+
+STAGES = {"sim": run_sim, "stacks": run_stacks, "event": run_event, "apply": run_apply}
 
 
 def main() -> None:

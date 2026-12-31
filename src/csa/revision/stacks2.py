@@ -392,6 +392,13 @@ class Design:
         return int(self.unit.size)
 
 
+def design_rows(panel: pd.DataFrame) -> NDArray[np.bool_]:
+    """Which rows of a (mo, end, pub) panel a publication estimator may use, in panel order."""
+    mo = panel["mo"].to_numpy(dtype=np.int64)
+    after_end = mo > dec_ordinal(panel["end"])
+    return np.asarray(after_end & (mo - dec_ordinal(panel["pub"]) <= PUB_WINDOW_MONTHS))
+
+
 def make_design(panel: pd.DataFrame) -> Design:
     """The rows of a (anomaly, mo, end, pub) panel that the publication estimators can use."""
     mo = panel["mo"].to_numpy(dtype=np.int64)
@@ -400,7 +407,7 @@ def make_design(panel: pd.DataFrame) -> Design:
     if (pub <= end).any():
         raise StatsInputError("every publication year must be after the sample end year")
     since = mo - dec_ordinal(pub)
-    keep = (mo > dec_ordinal(end)) & (since <= PUB_WINDOW_MONTHS)
+    keep = design_rows(panel)
     unit = pd.factorize(panel["anomaly"], sort=True)[0][keep]
     return Design(unit.astype(np.int64), mo[keep], end[keep], pub[keep], since[keep] > 0)
 
@@ -501,7 +508,8 @@ def did_weights(
 
     Each comparison is weighted by its treated months, so every supported treated
     predictor-month counts equally. Output: v (n,) and one row per comparison with its
-    cohort (publication year), sample end, horizon period and counts.
+    cohort (publication year), sample end, horizon period, counts and, in control_shares, the
+    part of the control mean that each control predictor (by unit code) carries.
     """
     period = 1970 + design.mo // 12 if annual else design.mo
     cells = _cells(design, period)
@@ -529,6 +537,8 @@ def did_weights(
             continue
         n_treated = int(now.loc[units, "n"].sum())
         total += n_treated
+        weight = now.loc[pool, "n"]
+        shares_by_unit = dict(zip(weight.index, weight / weight.sum(), strict=True))
         for members, sign in ((units, 1.0), (pool.to_numpy(), -1.0)):
             months = now.loc[members, "n"].to_numpy()
             shares = months / months.sum()
@@ -544,6 +554,7 @@ def did_weights(
                 "n_treated_predictors": int(units.size),
                 "n_treated_months": n_treated,
                 "n_controls": int(pool.size),
+                "control_shares": shares_by_unit,
             }
         )
     if not total:
@@ -620,6 +631,42 @@ def sign_flip_p(estimate: FloatArray, blocks: FloatArray, signs: FloatArray) -> 
     """
     null = np.abs(signs @ blocks)
     return np.asarray(((null >= np.abs(estimate)).sum(axis=0) + 1.0) / (len(signs) + 1.0))
+
+
+def control_weights(found: pd.DataFrame) -> pd.Series:
+    """Share of all control weight carried by each control unit of ``did_weights`` (sums to 1)."""
+    total = found["n_treated_months"].sum()
+    out: dict[int, float] = {}
+    for n, shares in zip(found["n_treated_months"], found["control_shares"], strict=True):
+        for unit, share in shares.items():
+            out[int(unit)] = out.get(int(unit), 0.0) + n / total * share
+    return pd.Series(out).sort_values(ascending=False)
+
+
+def estimate_weighted(
+    design: Design,
+    v: FloatArray,
+    imputer: Imputer,
+    y: FloatArray,
+    *,
+    flips: int,
+    rng: np.random.Generator,
+) -> tuple[Effect, float, int, int]:
+    """One weighted estimator on one return series.
+
+    Inputs: y (n,) aligned with the design rows; flips, number of sign draws. Output: the
+    effect in the units of y (two-way clustered, variance as in the simulations), the
+    two-sided p of the 12-month sign-flip check, and the predictor and month cluster counts.
+    """
+    if y.shape != (design.n,) or not np.isfinite(y).all():
+        raise StatsInputError("y must be finite with one value per design row")
+    estimate = float(v @ y)
+    total = scores(design, v, imputer.residuals(y[:, None]))
+    var, fallback, df = two_way_variance(total)
+    signs = rng.choice((-1.0, 1.0), size=(flips, total.year.shape[0]))
+    flip = sign_flip_p(np.array([estimate]), total.year, signs)
+    effect = _effect(estimate, float(var[0]), df, bool(fallback[0]))
+    return effect, float(flip[0]), total.unit.shape[0], total.month.shape[0]
 
 
 # ---------------------------------------------------------------------------------------------

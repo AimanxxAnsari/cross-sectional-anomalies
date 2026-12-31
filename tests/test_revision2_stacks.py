@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import importlib.util
+from pathlib import Path
+from types import ModuleType
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -331,3 +335,58 @@ def test_choice_order_and_failed_label() -> None:
     out = s2.choose(worse, support, 190, ["a", "b", "c"])
     assert out.loc[out["selected"], "estimator"].tolist() == ["b"]
     assert out.loc[out["selected"], "selection_failed_label"].all()
+
+
+# The estimator on returns (Amendment 2), on synthetic returns -----------------------------------
+
+
+def _script() -> ModuleType:
+    path = Path(__file__).resolve().parents[1] / "scripts" / "revision2_stacks.py"
+    spec = importlib.util.spec_from_file_location("revision2_stacks_script", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+BENCH = {"main_23.7pct": 15.96, "larger_32pct": 21.55, "in_sample_mean": 67.35}
+
+
+def test_apply_path_recovers_the_publication_effect() -> None:
+    script = _script()
+    panel = _panel(noise=1e-5)
+    tables = script.apply_tables(panel, BENCH)
+    rows = tables["staggered"]
+    # Decimal returns come out in bps, with no leak from the fall at sample end.
+    np.testing.assert_allclose(rows["estimate_bps"], B_PUB * 1e4, atol=0.2)
+    assert list(rows["method"]) == ["dcdh_annual", "dcdh_monthly"] + ["stack_24m"] * 4
+    own = rows[rows["predictors"] != "full_stack"]
+    assert own["note"].str.startswith("Does not enter the decision rule.").all()
+    assert (rows["ci_low_bps"] < rows["estimate_bps"]).all()
+    cover = tables["staggered_coverage"]
+    for _, part in cover.groupby("estimator"):
+        assert part["treated_weight_share"].sum() == pytest.approx(1.0)
+        assert part["control_weight_share"].sum() == pytest.approx(1.0)
+        assert (part.loc[~part["supported"], "why_dropped"] != "").all()
+        latest = part.groupby("sample_end_year")["publication_year"].transform("max")
+        assert not part.loc[part["publication_year"] == latest, "supported"].any()
+    assert tables["staggered_years"].groupby("estimator")[
+        "treated_weight_share"
+    ].sum().tolist() == (pytest.approx([1.0, 1.0]))
+
+
+def test_estimate_weighted_matches_direct_computation() -> None:
+    design = _design()
+    imputer = s2.Imputer(design)
+    v, found = s2.did_weights(design, annual=True, same_sample_end=True)
+    y = np.random.default_rng(8).normal(size=design.n)
+    effect, flip, _, _ = s2.estimate_weighted(
+        design, v, imputer, y, flips=199, rng=np.random.default_rng(9)
+    )
+    var, _, _ = s2.two_way_variance(s2.scores(design, v, imputer.residuals(y[:, None])))
+    assert effect.estimate == pytest.approx(v @ y)
+    assert effect.se == pytest.approx(float(np.sqrt(var[0])))
+    assert 0 < flip <= 1
+    assert s2.control_weights(found).sum() == pytest.approx(1.0)
+    with pytest.raises(StatsInputError):
+        s2.estimate_weighted(design, v, imputer, y[:-1], flips=9, rng=np.random.default_rng(1))
