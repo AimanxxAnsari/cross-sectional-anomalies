@@ -1,0 +1,3 @@
+version,newey_west_lags,used_as_second_version,formula,n_predictors,mean_d_bps,var_d_bps2,mean_se2_bps2,tau2_bps2,tau_bps,negative_variance_set_to_zero,label
+hetero_nw12,12,True,"tau^2 = var(d_i, ddof 1) - mean(se_i^2); tau = sqrt(max(tau^2, 0))",208,0.6707721228195862,5491.639130570982,4463.244762033272,1028.3943685377099,32.06858850242258,False,post-registration
+hetero_plain,0,False,"tau^2 = var(d_i, ddof 1) - mean(se_i^2); tau = sqrt(max(tau^2, 0))",208,0.6707721228195862,5491.639130570982,4019.826411562467,1471.812719008515,38.364211434728,False,post-registration
