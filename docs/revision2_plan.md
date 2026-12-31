@@ -365,3 +365,29 @@ the indicator of a draw as extreme as the estimate. Otherwise the test is report
 extended. The two-sided p-value is twice the smaller tail, capped at one, with one added to each count and to
 the number of draws. The draws are not recentred, and their mean is reported. Predictors from the same paper
 share dates, so swapping single predictors may make p-values too small. This is stated with the result.
+
+### Amendment 2, 31 December 2026: the staggered-timing estimator
+
+**Choice.** The estimator for several treatments of de Chaisemartin and D'Haultfoeuille (2023), on cells of
+one predictor and one calendar year. It compares predictors that share a sample-end year. It was chosen by the
+four criteria in Amendment 1, on simulated data and design counts. It had not been applied to returns.
+
+| Candidate | Supported, of 193 | Largest absolute bias (bps) | Rejection of a true zero | Root mean squared error (bps) | Result |
+|---|---|---|---|---|---|
+| Imputation | 193 | 5.1 | 5.6 to 9.5% | 9.3 | fails on bias and rejection |
+| Several treatments, yearly cells | 147 | 0.0 | 4.4 to 4.5% | 14.7 | chosen |
+| Several treatments, monthly cells | 147 | 0.0 | 4.0 to 4.1% | 39.4 | passes, less precise |
+
+Source: `results/revision2_stacks_sim_selection.csv`. The monthly version is applied and reported as well.
+
+**Limits, stated with the result.**
+
+* The zero bias follows from the simulation's design, in which the fall at sample end differs only between
+  sample-end years. Real falls may also differ within them.
+* The estimator is imprecise. In the simulations it found a 16 bps fall about 20% of the time.
+* The check that flips signs rejected a true zero 7.5% of the time, so it is slightly too lenient.
+* The choice between yearly and monthly cells was not in Amendment 1. It was made on the simulations.
+
+**Already seen.** The core estimates, the supporting evidence, the calendar-time and date-shift results, and
+the stacks. The 24-month publication stack gives +11.8 bps (95% interval -20.8 to 44.5) and the sample-end
+stack -16.3 (-37.1 to 4.5). This estimator does not enter the decision rule.
