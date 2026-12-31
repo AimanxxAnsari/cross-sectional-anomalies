@@ -1,10 +1,16 @@
 # Status
 
-**Phase:** revision round 2, on the branch `revision-2`. The plan (`docs/revision2_plan.md`) was
-approved by the owner on 2026-12-30 (Gate 1). No round 2 analysis has been run on returns. Work waits
-for the owner to confirm that the plan is deposited somewhere with an independent public timestamp.
-Round 1 is merged into `main` (pull request 2, `9ad8ac3`). The registered results are frozen and
-unchanged.
+**Phase:** revision round 2, wave 1, on the branch `revision-2`. The owner approved the plan
+(`docs/revision2_plan.md`) on 2026-12-30 (Gate 1). Round 1 is merged into `main` (pull request 2,
+`9ad8ac3`). The registered results are frozen and unchanged.
+
+**Plan deposit.** Published on Zenodo before any round 2 analysis was run on returns.
+
+* DOI: [10.5281/zenodo.25817625](https://doi.org/10.5281/zenodo.25817625)
+* Publication date: 2026-12-31 (record created 2026-12-31T00:51:27Z)
+* Commit of the deposited file: `2348458`. The MD5 on the record, `4921cb21b1a78ad4b60d79caff1ca17f`,
+  matches the file at that commit.
+* The design was first committed in `ca2185f` on 2026-12-30.
 
 ## Done on main
 
@@ -40,10 +46,10 @@ unchanged.
 
 ## Next
 
-1. The owner deposits `docs/revision2_plan.md` (OSF or Zenodo) and confirms it.
-2. Wave 1, in parallel: `r2-core` (A1, A2), `r2-literature`, `r2-survivors` (B1 to B6). Then the
-   `reviewer` agent and `r2-advisor`, then stop and show the owner A1 and A2.
-3. Wave 2, after the owner says "Start wave 2": `r2-stacks`, `r2-era`, `r2-inference`,
+1. Wave 1, started 2026-12-31, in parallel: `r2-core` (A1, A2), `r2-literature`, `r2-survivors`
+   (B1 to B6). Then the `reviewer` agent and `r2-advisor`, then stop and show the owner A1, A2 and
+   the literature findings.
+2. Wave 2, after the owner says "Start wave 2": `r2-stacks`, `r2-era`, `r2-inference`,
    `r2-dependence`. Then stop at Gate 2 and name the outcome. No paper text before that.
 
 Advice and what was done about it is logged in `docs/revision2_advice.md`.
