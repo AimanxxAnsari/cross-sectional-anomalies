@@ -29,3 +29,27 @@ An Opus planning agent without edit tools followed `r2-advisor.md` instead.
 
 **Risk it named in its own advice.** Under the new conflict rule the stack will probably be too imprecise to count, which
 leaves the primary model to decide almost alone. It inferred this from the old 60-month stack.
+
+## 2. A1 and A2 before the owner sees them (2026-12-31)
+
+**Asked.** Whether to accept the results; how to read an interval that excludes the benchmark when the
+design has under 80% power; how to disclose that the benchmark moved with the window; whether to go on
+to wave 2 and with which claim; which wave 2 task matters most. Run with `r2-advisor`.
+
+**Verdict.** Accept the numbers, and fix the account of them. Continue as a pre-specified test of a known
+pattern with its precision stated.
+
+| Advice | Action |
+|---|---|
+| "Excluded" describes this interval; 2.80 x SE describes what the design finds 80% of the time. Say the interval narrowly excludes the benchmark and power was below 80% | Adopted in the report to the owner |
+| Disclose that the benchmark rose from 14.0 to 16.0 bps with the corrected window, that the rule was fixed first, and that the bootstrap, 2016-12 and equal-weight intervals would not exclude 14.0 | Reported to the owner; for the paper |
+| On the old window the benchmark was not excluded; on the corrected window it is | Reported to the owner |
+| b1 is not significant in the pooled break models for 2001 to 2005; explain it | Reported; A5 covers it |
+| H4 one-sided p moves from 0.048 to 0.051 | Reported to the owner |
+| The owner should rule on the plan's stop clause, given earlier work, before wave 2 | Put to the owner |
+| A4's 24-month publication stack matters most. It needs a standard error below about 5.7 bps to count | Noted for wave 2 |
+
+**Risk it named.** Wave 2 may be spent on a result that is unsurprising and fragile.
+
+The `reviewer` agent also checked wave 1 and reproduced the primary numbers. It found no blocker. It found
+that 16 earlier break-year models with anomaly fixed effects were missing. They have been added, and no earlier number changed.

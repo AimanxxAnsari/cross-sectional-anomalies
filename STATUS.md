@@ -1,6 +1,6 @@
 # Status
 
-**Phase:** revision round 2, wave 1, on the branch `revision-2`. The owner approved the plan
+**Phase:** revision round 2, wave 1 finished and waiting for the owner (Stop 2), on the branch `revision-2`. The owner approved the plan
 (`docs/revision2_plan.md`) on 2026-12-30 (Gate 1). Round 1 is merged into `main` (pull request 2,
 `9ad8ac3`). The registered results are frozen and unchanged.
 
@@ -35,6 +35,17 @@
 * Two automated review passes checked the work, one on numbers and code and one on the claims.
   Their findings are fixed, or listed as open below. No independent human review has been done.
 
+## Done in round 2, wave 1 (post-registration)
+
+* **A1, A2** (`results/revision2_core_*.csv`). In the primary model b1 is -20.16 bps (t -3.17) and
+  b2 - b1 is -0.45 (95% interval -13.30 to 12.40). The main benchmark is 15.96. Without month effects
+  b2 - b1 is -9.56 to -12.38 and the benchmark is not excluded. No outcome is named before Gate 2.
+* **B1 to B6** (`results/revision2_survivors_*.csv`). All 31 numbers quoted in the plan reproduce.
+* **Literature and text corrections** (`docs/revision/literature2.md`, `docs/revision2_text_fixes.md`).
+  Google Scholar, SSRN and Web of Science were not searched directly.
+* Checked by the lead with separate code, by the `reviewer` agent and by `r2-advisor`
+  (`docs/revision2_advice.md`).
+
 ## Open points
 
 * Six-factor survivors: 34 here, 33 in the earlier review. Cause not found.
@@ -46,9 +57,8 @@
 
 ## Next
 
-1. Wave 1, started 2026-12-31, in parallel: `r2-core` (A1, A2), `r2-literature`, `r2-survivors`
-   (B1 to B6). Then the `reviewer` agent and `r2-advisor`, then stop and show the owner A1, A2 and
-   the literature findings.
+1. The owner reviews wave 1 and decides whether to go on, given that earlier papers already answer
+   part of the question (`docs/revision/literature2.md`). Record that decision here.
 2. Wave 2, after the owner says "Start wave 2": `r2-stacks`, `r2-era`, `r2-inference`,
    `r2-dependence`. Then stop at Gate 2 and name the outcome. No paper text before that.
 

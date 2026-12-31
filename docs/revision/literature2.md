@@ -248,8 +248,10 @@ the paper level (Jacobs and Mueller, section 3.2, online appendix, not read).
 
 **On the benchmark.** The published month-effects differences I computed above are about 22.5% of
 the in-sample mean (McLean and Pontiff), 7% (Jacobs and Mueller, equal weighted) and 16% (value
-weighted: 0.073 / 0.464). All are below the plan's 23.7%. So outcome A would rule out the stated
-benchmark but not these earlier like-for-like estimates. The design is not changed here.
+weighted: 0.073 / 0.464). All are below the plan's 23.7%. So excluding the
+benchmark does not by itself exclude these earlier estimates. Whether an interval also excludes them
+has to be read from that interval, on a stated scale: bps, or a share of this study's in-sample mean.
+The design is not changed here.
 
 These are gains in rigour, not a new finding. This study is also not blind (plan section 2), which
 limits what "fixed in advance" can carry.
