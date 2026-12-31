@@ -1,327 +1,326 @@
-# Revision round 2: plan (post-registration)
+# When do stock anomalies fade? Analysis plan
 
-Status: approved by the owner on 2026-12-30 (Gate 1). Written 2026-12-30 on branch
-`revision-2`, from `main` at `9ad8ac3`. No round 2 analysis had been run on returns when this was
-written.
+**Authors:** Aiman Ansari and Kaustubh Jagtap
+**Date:** 31 December 2026
+**Status:** fixed before the analysis described here was run on returns
 
-Everything in this round is **post-registration and not blind**. It changes no registered result.
-The question moves from "how many anomalies survive?" to "when does the decay start: at the end of
-the original sample, or at publication?"
+**Version note.** The design was first committed to the project repository on 30 December 2026 (commit
+`ca2185f`). This version changes the wording and layout only. The models, decision rule, settings and
+checks are the same.
 
-Sections 1 and 2 are the owner's design, copied as given. IDs such as [D2] refer to the owner's
-review list. Section 3 adds the details that design left open. Where section 3 is more specific, it
-applies.
+## Summary
 
-## 0. What was already seen
+Returns on published stock anomalies are lower after publication than in the original samples. This study
+asks when the fall begins: at the end of the original sample, or at publication. The two are often
+combined in one estimate, but they point to different explanations.
 
-| Evidence already seen | Post-sample b1 | Post-publication b2 | b2 - b1 |
+The study uses 208 published predictors and estimates the two changes separately. This plan fixes the
+primary model, the size of effect that counts as large, the rule for reading the result and the
+robustness checks.
+
+**This plan is not blind.** It follows an earlier registered study on the same data, and many related
+estimates have already been seen. Section 2 lists them. The plan changes no result of the earlier study.
+
+## 1. Data and windows
+
+Returns are monthly long-short portfolio returns from the October 2026 release of Open Source Asset
+Pricing (Chen and Zimmermann, 2022), up to December 2023. The sample is the 208 predictors in the earlier
+registered decay test, in every version of the analysis. The holdout period, January 2024 to December
+2025, is not used.
+
+The source gives years, not months. Each anomaly has four windows, which do not overlap and cover every month:
+
+| Window | Months |
+|---|---|
+| Pre-start | before January of the first year of the original sample |
+| In-sample | January of the first year to December of the last year of the original sample |
+| Post-sample | the next January to December of the publication year |
+| Post-publication | the following January to December 2023 |
+
+The earlier study counted pre-start months as in-sample. By start and end years, at least 36,782 of its
+110,474 in-sample months (33%) came before the original samples, across 165 of the 208 predictors. This
+study corrects that and reports the exact count. After the correction no predictor should have fewer than 12 in-sample months; the
+lowest, from dates alone, is 49. Any that do are listed.
+
+## 2. Evidence already seen
+
+These estimates come from the earlier study and use its uncorrected in-sample window. Units are basis
+points (bps) a month. Here b1 is the change from the in-sample to the post-sample window, and b2 is the
+change from the in-sample to the post-publication window.
+
+| Model | b1 | b2 | b2 - b1 |
 |---|---|---|---|
 | Registered pooled model | -14.8 | -24.3 | -9.6 |
 | Anomaly fixed effects | -14.2 | -26.4 | -12.2 |
 | Month fixed effects | -21.9 | -19.8 | +2.0 |
 | Anomaly and month fixed effects | -21.2 | -23.1 | -1.9 |
 
-Units: bps a month. Source: `results/revision_decay_models.csv`; the last column is simple subtraction.
-No standard error for b2 - b1 exists yet. The stacked design gives -12.3 (t -1.74) around publication
-against controls past their sample end, which leans towards a publication effect. All of these
-numbers also use an in-sample window that is wrong for this question (task A1).
+The last column is simple subtraction. No standard error for b2 - b1 had been calculated.
 
-### Other evidence seen before this plan
+Also seen:
 
-* **Stacked design.** The t of -1.74 above is clustered by month. Clustered by month and anomaly it is
-  -1.50 (standard error 8.17). With any unpublished signal as a control the estimate is -6.8 (t -0.93
-  by month, -0.81 two-way). `results/revision_decay_stacked.csv`.
-* **The primary model on the old window.** b1 is -21.2 with a two-way t of -3.32, so outcome A or C is
-  likely to turn on how precise b2 - b1 is. `results/revision_decay_models.csv`, model 3c2.
-* **Same month, published minus unpublished.** The figures in A5 (+0.3 overall, -23.3 in 1995 to 2004)
-  use all unpublished signals as controls, including those still in sample. With controls past their
-  sample end they are +10.7 (t 1.06) and -8.7 (t -0.84). `results/revision_decay_same_month.csv`.
-* **Breaks after 2002 to 2005 in other portfolios.** The range in A5 (-7.5 to -15.6) is for
-  value-weighted deciles. Above the NYSE 20th size percentile it is +1.5 to -7.5.
-  `results/revision_tiny_decay.csv`.
-* **Shuffles.** Shuffling pairs of dates gave 0 of 1,000 draws as negative as the estimate. Shuffling
-  publication years only gave 23.1%. `results/revision_decay_permutation_pairs.csv`.
-* **Published work.** McLean and Pontiff (2016), Table I, report mean returns of 0.582, 0.402 and
-  0.264% a month in sample, out of sample and after publication. Meng and Chen (2026), Table 1,
-  report post-sample -0.16 and post-publication -0.28% a month on nearly the same data.
-* **Dates.** The feasibility counts in section 3.4 were made from `results/family.csv`, which holds
-  dates and no returns.
+* **Primary model on the old window.** b1 has a two-way clustered t of -3.32. Whether the outcome is A or C
+  (section 3) is therefore likely to depend on how precisely b2 - b1 is estimated.
+* **Stacked design around publication.** -12.3, with t of -1.74 clustered by month and -1.50 clustered by
+  month and anomaly (standard error 8.17). This leans towards a publication effect. With any unpublished
+  predictor as a control it is -6.8 (t -0.93 by month, -0.81 two-way).
+* **Published minus unpublished in the same months.** With all unpublished predictors as controls, +0.3
+  (t 0.03) overall and -23.3 (t -2.38) in 1995 to 2004. With controls past their sample end, +10.7 (t 1.06) and -8.7 (t -0.84).
+* **Calendar breaks after 2002 to 2005.** b2 is -7.5 to -15.6 in value-weighted deciles and +1.5 to -7.5
+  above the NYSE 20th size percentile.
+* **Reassigned dates.** Shuffling pairs of dates between predictors gave 0 of 1,000 draws as negative as the
+  estimate. Shuffling publication years only gave 23.1%.
+* **Published work.** McLean and Pontiff (2016), Table I, report mean returns of 0.582, 0.402 and 0.264% a
+  month in sample, out of sample and after publication. Meng and Chen (2026), Table 1, report -0.16%
+  post-sample and -0.28% post-publication on nearly the same data.
+* **Feasibility counts** in section 5.3, which use dates and no returns.
 
-## 1. Question, estimands and decision rule
+## 3. Primary model and decision rule
 
-Four windows per anomaly:
+### 3.1 What is estimated
 
-| Window | Months |
-|---|---|
-| pre-start | before January of `sample_start_year` |
-| in-sample | January of `sample_start_year` to December of `sample_end_year` |
-| post-sample | the next January to December of the publication year |
-| post-publication | the January after that, to December 2023 |
+* **Sample-end effect:** b1, the post-sample mean minus the in-sample mean.
+* **Publication effect:** b2 - b1, the post-publication mean minus the post-sample mean.
 
-Two estimands:
+### 3.2 Primary model
 
-* **Sample-end effect** = b1 (post-sample minus in-sample).
-* **Publication effect** = b2 - b1 (post-publication minus post-sample).
+Monthly returns are regressed on post-sample and post-publication indicators, with anomaly and month fixed
+effects. Pre-start months are dropped. Standard errors are clustered by month and anomaly (CR1). Tests and
+95% intervals use a Student t reference with degrees of freedom equal to the smaller number of clusters
+minus one. Tests of both effects are two-sided at 5%. The variance of b2 - b1 comes from the full
+clustered covariance matrix.
 
-**Primary model.** Monthly returns on the post-sample and post-publication indicators, with anomaly and
-month fixed effects, pre-start months dropped, standard errors clustered by month and anomaly. Tests
-of both estimands are two-sided at 5%. All other models are robustness checks.
+**Assumption.** The last original sample ends in 2014 and the last publication is in 2016. From 2017 every
+predictor is published, so later months contain no comparison with an unpublished one. They enter
+through the anomaly effects, and b2 relies on decay not varying by predictor or by time since
+publication. The estimates are read as averages under that assumption. A version ending in December 2016 is always reported beside the primary model.
 
-**Benchmark for "large".** McLean and Pontiff (2016) report returns 26% lower out of sample and 58%
-lower after publication, a gap of 32 points. Benchmark = 0.32 x the re-estimated in-sample mean.
+### 3.3 What counts as a large publication effect
 
-**Decision rule, fixed now.** "Interval" means the 95% interval for b2 - b1.
+The benchmarks come from McLean and Pontiff (2016), as a share of the in-sample mean:
 
-| Outcome | Condition | What the paper may say |
+* **Main benchmark, 23.7%.** From their raw means: (0.402 - 0.264) / 0.582.
+* **Larger benchmark, 32%.** From their headline declines of 26% out of sample and 58% after publication.
+
+On the earlier in-sample mean of 58.9 bps, these are about 14.0 and 18.9 bps. The study uses the re-estimated
+in-sample mean, taken from the pooled model without fixed effects on the corrected window. The benchmark
+is treated as fixed. A version that lets the in-sample mean vary, using the block bootstrap in section 4 (A2),
+is reported beside it.
+
+### 3.4 Decision rule
+
+"Interval" means the 95% interval for b2 - b1.
+
+| Outcome | Condition | Conclusion |
 |---|---|---|
-| A | b1 is significantly negative; the interval includes zero and excludes a fall as large as the benchmark | The decay begins before publication. A publication effect of the size in the literature is ruled out here |
-| B | b2 - b1 is significantly negative | There is a further fall after publication, on top of any fall at sample end |
-| C | Anything else, including an interval that contains both zero and the benchmark | The data cannot separate the two. The paper reports how wide the uncertainty is |
+| A | b1 is significantly negative, and the interval includes zero and excludes a fall as large as the main benchmark | The decay begins before publication. A publication effect as large as the main benchmark is ruled out in these data |
+| B | b2 - b1 is significantly negative | Returns fall further after publication, on top of any fall at sample end |
+| C | Neither A, B nor D | The data cannot separate the two. The width of the uncertainty is reported |
+| D | b2 - b1 is significantly positive | Returns are higher after publication than between sample end and publication |
 
-If the primary model and the stacked design (A4) land on different outcomes, the paper says so in the
-abstract and uses the weaker claim.
+If the interval excludes only the larger benchmark, the outcome is C and this is stated. Results against
+both benchmarks are always reported.
 
-## 2. Analysis tasks
+Outcome A is about timing only. It does not show why returns fall at sample end. Selection in the original
+papers, calendar time and early trading could each produce it.
 
-### Block A: the new core
+### 3.5 Role of the stacked design
 
-**A1. Fix the in-sample window. [D2]**
-* Now, "in-sample" starts at the first available month. Measured against `sample_start_year`, at least
-  36,782 of 110,474 in-sample months (33%) come before the original samples, across 165 of 208 signals.
-* `label_windows` in `src/csa/stats/decay.py` is frozen. Put a wrapper that adds a
-  `pre_start` flag in a new file, `src/csa/revision/windows2.py`. `results/family.csv` already has `sample_start_year`.
-* Run each decay model three ways: registered window, pre-start dropped (main), and pre-start kept with
-  its own indicator.
-* List any signal left with under 12 in-sample months. Do not drop it silently.
-* Re-run H1 and H4 on the corrected window. For H4, both the in-sample mean and the in-sample spread change.
-* Accept when: the registered-window run reproduces -24.3307 and 110,474 exactly, and the exact
-  pre-start count is written to file.
+The stacked design (section 5.3) is a second way to estimate both effects. Its 24-month version, with
+two-way clustering and the main benchmark, is classified by the same rule.
 
-**A2. Estimate both effects everywhere. [D1, D20]**
-* For every model in `run_models` (`src/csa/revision/decay_models.py`, reused, not edited), report b1, b2 and b2 - b1 with
-  standard error, t, two-sided p and 95% interval, using the full covariance matrix. `Fit` stores only
-  standard errors today, so the new module
-  `src/csa/revision/contrast.py` needs its own fit that keeps the covariance.
-* Report month clustering and two-way clustering side by side, for the stacked design too.
-* Add a bootstrap that resamples blocks of 12 months, since month clustering ignores serial correlation.
-* Add a version that weights each anomaly equally. The current pooling favours long histories.
-* Accept when: a test on synthetic data with known b1 and b2 recovers both, and the contrast equals the
-  one from a re-parameterised regression.
+* The publication stack counts as **informative** if 2.80 times its two-way standard error is smaller than the
+  main benchmark.
+* If it is informative and its outcome differs from the primary model's, the overall outcome is C.
+* If it is not informative, the primary model stands, unless the two contradict each other (A against B, or D
+  against A or B). In that case the outcome is C.
 
-**A3. Event-time path.**
-* Plot returns by year relative to sample end (-5 to +10), and separately relative to publication.
-* With anomaly and month fixed effects and no never-treated group, a full event-time path is only
-  identified up to a linear trend. Bin the end points, state the reference periods, and say this in the
-  caption.
+The abstract of the paper will state the stacked design's outcome and precision in either case.
 
-**A4. Two clean stacked designs.**
-* The current `build_stack` uses 60 months before publication, which can mix in-sample and post-sample
-  months. Build two:
-  * Sample-end stack: before = in-sample only; controls = signals still in sample.
-  * Publication stack: before = post-sample only; controls = signals past sample end and unpublished.
-* Controls must keep their status through the comparison window. Report how many cohorts and signals
-  are lost to this.
-* Run windows of 24, 36 and 60 months. The gap between sample end and publication has a median of 4
-  years and ranges from 2 to 11, so 60 months will be thin.
-* Add one estimator that is robust to staggered timing with varying effects. Verify the method and its
-  citation before using it.
+Only the primary model and the 24-month stacks can determine the outcome. All other analyses are reported
+beside it, including any that disagree.
 
-**A5. Calendar time. [D7, D8, D9]**
-* Month fixed effects absorb every possible break date, so the paper must not present a break dummy as
-  the stricter control. Re-run the break-year curve for b1 and b2 - b1 and explain why it differs from
-  the month-effects model.
-* Repeat in value-weighted deciles and above the NYSE 20th size percentile. With breaks after 2002 to
-  2005, the value-weighted b2 is -7.5 to -15.6, not near zero.
-* Report the same-month comparisons by era, including +0.3 (t 0.03) overall and -23.3 (t -2.38) in
-  1995 to 2004.
+## 4. Core estimates
 
-**A6. Repair the shuffle test. [C3]**
-* In 996 of 1,000 paired draws, some signal had no in-sample window. Build a constrained shuffle that
-  leaves each signal at least 12 in-sample and 12 post-publication months. Plain rejection will almost
-  never succeed, so use random valid swaps and check that they mix.
-* Run it for b1 and for b2 - b1. Keep the old results and label them.
+**A1. Corrected window.** Every decay model is estimated in three ways: with the earlier study's window, with
+pre-start months dropped (main), and with pre-start months kept under their own indicator. The earlier
+study's decay test (H1) and its test of trading costs and decay (H4) are repeated on the corrected window
+with their original settings and one-sided tests, with two-sided p-values beside them. For H4, both the
+in-sample mean and the in-sample spread are recalculated. As a check, the earlier window must
+reproduce the published estimate of -24.3307 bps and 110,474 in-sample months.
 
-**A7. Imprecise dates.**
-* Move publication one year earlier (a stand-in for working-paper circulation) and one and two years
-  later. Move sample end one year each way. Skip and count any case with no valid window.
-* Working-paper dates are [MISSING] from the data. Do not fill them in. State it as a limitation.
+**A2. Both effects in every model.** For each model in the earlier study, b1, b2 and b2 - b1 are reported with
+standard errors, t-statistics, two-sided p-values and 95% intervals. Clustering by month and by month and
+anomaly are shown side by side. Two further versions are reported:
 
-**A8. Dependence between signals. [D14]**
-* The 208 signals come from about 139 papers (author and year strings in `SignalDoc.csv`; confirm the
-  count). Re-run A2 clustered by paper and month, and with one randomly drawn signal per paper, 1,000 draws.
-* Re-run on the 162 "clear" predictors, leaving out the 46 "likely" ones.
+* **Block bootstrap.** Whole months are resampled across all predictors in circular blocks of 12 months, with
+  2,000 draws (seed 20261230). All fixed effects are re-estimated in each draw, and a month drawn twice has
+  weight two and one month effect. The standard error and the 2.5 to 97.5 percentile interval are reported,
+  with the number of draws that could not be estimated. This is done for the primary, pooled and
+  anomaly-effects models.
+* **Equal weight per anomaly.** Weighted least squares with weight equal to one over the number of months kept,
+  applied to the fixed effects as well,
+  because pooling gives more influence to predictors with long histories.
 
-**A9. Power.**
-* Simulate the smallest b2 - b1 detectable with 80% power, keeping the real windows and correlation.
-* Put it beside the benchmark in the main text. If it exceeds the benchmark, outcome C is likely and the
-  owner should know before the paper is written.
+An early estimate of precision, 2.80 times the standard error of b2 - b1, is reported beside the benchmark.
+The power analysis (A9) replaces it.
 
-**A10. Why would returns fall at sample end? (exploratory)**
-* Relate each signal's fall at sample end to its in-sample t-statistic. A steeper fall for weaker
-  t-statistics would fit selection, but would not prove it.
+All estimators are first tested on simulated data with known effects. The core estimates are accepted only if they
+recover known values of b1 and b2, and if b2 - b1 equals the estimate from a re-parameterised regression in
+which it is a single coefficient.
 
-### Block B: the survivor count, now supporting evidence
+## 5. Robustness
 
-**B1. Gross and net. [D3, D10, C1, C5]** `PREREGISTRATION.md` section 6 defines "survives" on net returns.
-Write "gross survivors" for the 11 of 208 and give the registered net result, 1 of 22, beside it. Add net
-mean, turnover and cost to the survivor table. SmileSlope is -51, AnalystRevision -153 and dCPVolSpread
--161 bps net. Add a full table for all 22 signals.
+### 5.1 Event-time path (A3)
 
-**B2. Short interest. [D11, C7]** Report p at lags 0, 2, 4, 8, 12 and 18 (0.396, 0.117, 0.045, 0.026,
-0.025, 0.012), and without the six best months (p 0.75).
+Mean returns are plotted by year relative to sample end, from -5 to +10, and separately relative to
+publication. Years at or beyond the end points are grouped. With anomaly and month effects and no
+never-published group, the path is identified only up to a linear trend, so two reference years are set: the
+last year before the event and the earliest grouped year. The path is descriptive.
 
-**B3. Specification grid. [D12, D13]** Report by return measure and correction, not one pooled median.
-Medians are 2 raw, 13 CAPM and 10 six-factor. Only 9 of 216 raw-return BY specifications reach 11 or more.
-Of the 142 with zero survivors, 131 start in 2006 or 2014. Say that alpha tests ask about incremental
-return, and that the six factors overlap with signals in the family.
+### 5.2 Calendar time (A5)
 
-**B4. Weighting. [C4]** Either test the difference in means between the original and alternative
-portfolios, or replace "depend on small stocks" with "are not detected".
+Month fixed effects absorb every possible break date, so a single break dummy is not a stricter control.
+Break-year estimates are reported for every year from 1995 to 2010, for b1 and b2 - b1, with an explanation
+of why they differ from the month-effects model. They are repeated in value-weighted deciles and above the
+NYSE 20th size percentile. Same-month comparisons of published and unpublished predictors are shown by era
+for both control groups together.
 
-**B5. Smaller fixes. [D17, D18, D19, D23]**
-* Romano-Wolf: say 7 to 8. EarningsSurprise passes in 6 of 10 seeds.
-* Flag dCPVolSpread (97 months) as a short window, as the registration promised.
-* Report the registered deflated Sharpe ratio for the best anomaly (SmileSlope, 0.970).
-* Label all registered p-values as one-sided. H4 is 0.097 two-sided.
-* Pick one convention for detectable effects (6.7% one-sided, 7.6% two-sided) if the case study is kept.
+### 5.3 Stacked design (A4)
 
-**B6. Costs wording. [C6]** The check validates leg sizes, not turnover. Say so, and report the membership
-check (21 of 22 agree; AnalystRevision fails).
+The earlier stacked design could mix in-sample and post-sample months before publication. Two separate stacks
+replace it.
 
-## 3. Details fixed here, before anything is run
+* **Sample-end stack.** The months before are in-sample only. The months after stop at the treated predictor's
+  publication, so a publication effect cannot enter. Controls are past their own sample start and still in
+  sample.
+* **Publication stack.** The months before are post-sample only, and treated predictors must have the full number
+  of them. A version that allows fewer is reported beside it. Controls are past their sample end and
+  unpublished.
 
-### 3.1 Primary model and decision rule
+Controls must keep their status through the whole window, and the number of cohorts and predictors lost to this
+is reported. Fixed effects are cohort by month and cohort by predictor. The stacked b1 comes from the first
+stack and the stacked b2 - b1 from the second. Both are reported with clustering by month and with clustering by month and anomaly, side by side. The two-way version is the
+one used in the decision rule.
 
-* **Family.** The 208 signals of the registered H1 sample, in every version of the window. After
-  pre-start months are dropped, no signal falls below 12 in-sample months (the lowest is 49, from
-  dates alone). The worker confirms this on the real months.
-* **Primary standard errors.** Two-way clustered by month and anomaly, CR1 as in statsmodels. Tests
-  and intervals both use Student t with (smaller cluster count - 1) degrees of freedom, so a test and
-  its interval cannot disagree.
-* **In-sample mean for the benchmark.** The intercept of the pooled model without fixed effects, on
-  the corrected window. The fixed-effects model has no intercept. The benchmark is treated as a fixed
-  number. A version that lets the in-sample mean vary, by the bootstrap of 3.3, is reported beside it.
-* **What the primary model assumes.** The last sample ends in 2014 and the last publication is in 2016.
-  From 2017 every signal is published, so later months compare no published signal with an unpublished
-  one. They enter through the signal effects, and b2 relies on decay not varying by signal or by time
-  since publication. The estimates are read as averages under that assumption. A run that stops at
-  2016-12 is always reported beside the primary model.
-* **What cannot change the outcome.** Only the primary model and the 24-month stacks enter the rule.
-  The bootstrap, equal weighting, the 2016-12 run, A3 and A5 to A10 cannot change it. Any that disagree
-  are reported beside it.
-* **Wording.** Outcome A is a statement about timing. It does not say why returns fall at sample end.
-  Selection in the original papers, calendar era and early trading could all produce it.
+Counts from dates alone:
 
-**Changes to the rule in section 1, decided by the owner at Gate 1.** Where these differ from
-section 1, these apply.
-
-1. **Benchmark.** Outcome A must exclude a fall of 0.237 x the in-sample mean, not 0.32. It comes from the
-   raw means in McLean and Pontiff's Table I: (0.402 - 0.264) / 0.582 = 23.7%. On the registered
-   in-sample mean of 58.9 bps the two are about 14.0 and 18.9 bps. If only the larger fall is excluded,
-   the outcome is C and the paper says so. Both are always reported.
-2. **When the stack and the primary model differ.** The publication stack counts as informative if 2.80
-   times its two-way standard error is below the 0.237 benchmark. If it is informative, any disagreement
-   gives C. If it is not, the primary model stands, unless the two contradict each other (A against B,
-   or D against A or B), which gives C. The abstract states the stack's outcome and precision either way.
-3. **Outcome D.** If b2 - b1 is significantly positive, the outcome is D: "returns are higher after
-   publication than between sample end and publication". It is no longer part of C.
-4. **Stack window.** 24 months each side counts for the rule. 36 and 60 are run and reported.
-
-### 3.2 A1: windows and counts
-
-* `windows2.py` adds `pre_start`, `in_sample`, `post_sample` and `post_publication` flags. The four are
-  exclusive and cover every row. "Pre-start kept" adds a pre-start dummy, so b1 and b2 are still
-  measured against the corrected in-sample window.
-* H1 and H4 are re-run with their registered settings and one-sided tests. Two-sided p-values are
-  shown beside them.
-
-### 3.3 A2: estimates, bootstrap and weighting
-
-* **Contrast.** Var(b2 - b1) = Var(b1) + Var(b2) - 2 Cov(b1, b2), from the full clustered covariance.
-* **Bootstrap.** Circular blocks of 12 calendar months, resampling whole months across all signals.
-  2,000 draws, seed 20261230. A month drawn twice counts with weight two and keeps one
-  month effect. Every fixed effect is re-estimated in each draw. Reported: the bootstrap standard error and the 2.5 to 97.5 percentile interval. Draws that cannot be estimated are counted.
-  Run for the primary model, the pooled model and the anomaly-effects model.
-* **Equal weight per anomaly.** Weighted least squares with weight 1 / (number of kept months), applied
-  to the fixed effects as well.
-* **Early view of power.** With A2, report 2.80 times the standard error of b2 - b1, the usual
-  approximation for a two-sided 5% test with 80% power, beside the benchmark. A9 replaces it.
-
-### 3.4 A4: stacks
-
-Feasibility, from dates only. "Controls" keep their status through the whole window, before and after.
-
-| Months each side | Publication stack: cohorts of 35 | Treated signals | Median controls per cohort | Sample-end stack: cohorts of 34 | Treated signals |
+| Months each side | Publication stack: cohorts of 35 | Treated predictors | Median controls per cohort | Sample-end stack: cohorts of 34 | Treated predictors |
 |---|---|---|---|---|---|
 | 24 | 29 | 193 | 11 | 33 | 205 |
 | 36 | 19 | 142 | 5 | 32 | 201 |
 | 60 | 4 | 16 | 1 | 30 | 189 |
 
-* **24 months is the headline stack,** because it is the only one with wide coverage. It was chosen
-  from these counts. 36 and 60 are reported in full and labelled thin.
-* **Sample-end stack:** the "after" months stop at the treated signal's publication month, so a
-  publication effect cannot enter. Controls are past their own sample start.
-* **Publication stack:** treated signals need the full number of post-sample months before
-  publication. A version that allows shorter ones is reported beside it.
-* **Fixed effects:** cohort by month, and cohort by signal.
-* **For the decision rule,** the stack's b1 comes from the sample-end stack and its b2 - b1 from the
-  publication stack, both at 24 months with two-way clustering and the same benchmark.
-* A stack measures the first 24 months after an event. The primary model averages over all later
-  months. They can differ because the effect grows with time, and the paper must say so.
-* **Staggered-timing estimator.** Chosen after the citation is verified, on synthetic data and design
-  counts only. The choice is added to this file as an amendment and committed before it runs on
-  returns.
+The gap between sample end and publication ranges from 2 to 11 years, with a median of 4. The 24-month
+version is the main one because only it has wide coverage. The 36- and 60-month versions are reported in full
+and described as thin.
 
-### 3.5 A3 and A5 to A10
+The stacks measure the first 24 months after an event, while the primary model averages over all later
+months. The two can differ if the effect grows with time, and the paper will say so.
 
-* **A3.** Years at or beyond the end points are binned. The two reference years are the last year
-  before the event and the earliest binned year. The path is descriptive and decides nothing.
-* **A5.** Break years 1995 to 2010, all reported, for b1 and b2 - b1. Same-month comparisons are shown
-  for both control groups, always together.
-* **A6.** Two shuffles, both always reported, with two-sided p-values. Neither enters the decision rule.
-  * *Main for b2 - b1:* the publication lag (publication year minus sample-end year) is swapped between
-    signals. Starts and sample ends stay fixed, so the panel does not change and the real gaps of 2 to
-    11 years are kept.
-  * *Main for b1:* the start, sample-end and publication dates move together as one set. This changes
-    which months are dropped, so the fixed-panel shortcut in `FastTwoWay` cannot be reused as it is.
-  * A swap is accepted only if both signals keep at least 12 in-sample and 12 post-publication months.
-    A rejected swap counts as a step that stays where it is, or the draws would not be uniform.
-  * 1,000 kept draws from each of 4 chains with different seeds. The acceptance rate, autocorrelation
-    and agreement between chains are reported. If the chains do not agree, the test is reported as failed.
-* **A7.** One date moves at a time. A shift that puts publication before the sample end is skipped for
-  that signal and counted.
-* **A8.** Clustered by paper and month. The one-signal-per-paper version reports the median and the 2.5
-  to 97.5 percentile range over 1,000 draws, seed 20261230. That range shows sensitivity to the draw.
-  It is not a confidence interval.
-* **A9.** Residuals from the primary model are resampled in 12-month blocks of whole months, a known
-  b2 - b1 is added, and the primary test is run. Effects from 0 to 40 bps in steps of 5, 1,000 draws
-  each, seed 20261230. The size of the test at zero effect is reported too. A second version
-  lets the effect differ by signal, with a spread estimated from the per-signal contrasts net of their
-  sampling error, because whole-month resampling alone may make detectable effects look too small.
-* **A10.** Exploratory. The in-sample mean enters both the fall and the t-statistic, so noise alone
-  gives a negative link. The worker simulates that link under no true relation and shows it beside the
-  estimate.
+One estimator that is robust to staggered timing with varying effects will be added. The method and its citation
+will be verified first. The choice will then be made using simulated data and design counts only, and
+recorded as an amendment before the estimator is applied to returns.
 
-### 3.6 Block B
+### 5.4 Reassigned dates (A6)
 
-* B4 tests the difference in means between original and alternative portfolios for the 11 gross
-  survivors, on common months, with Newey-West errors and a BY correction over the 11.
-* Every reference number in Block B is reproduced from a results file or reported as not reproducing.
+In the earlier test, 996 of 1,000 draws left at least one predictor with no in-sample window. Two constrained
+versions replace it, both with two-sided p-values:
 
-### 3.7 Files, order and stops
+* **For b2 - b1:** the publication lag, the publication year minus the last sample year, is swapped between
+  predictors. Sample dates stay fixed and the real lags of 2 to 11 years are kept.
+* **For b1:** the sample start, sample end and publication dates are swapped as one set.
 
-* New code: `src/csa/revision/` and `scripts/revision2_*.py`. New results: `results/revision2_*.csv`.
-  Existing results, both pre-registrations, `logs/`, `src/csa/v2/` and existing `csa.stats` behaviour
-  are frozen. Returns are read only through `csa.data.load_returns`, which stops at 2023-12. The
-  holdout stays shut.
-* **Wave 1:** A1 and A2, Block B, and a literature search for papers that already separate sample end
-  from publication. Then stop and report.
-* **Wave 2:** A3 to A10. Then stop and name the outcome (Gate 2). No results prose is written before
-  that.
-* If a paper already settles the question, or a result goes against the framing, the work stops and it
-  is reported. The design is not adjusted to fit.
-* Any later change to this plan is added below as a dated amendment, with what had been seen by then.
+A swap is accepted only if both predictors keep at least 12 in-sample and 12 post-publication months. A
+rejected swap counts as a step without change, which keeps the draws uniform. Each version uses 1,000 kept
+draws from each of four chains with different seeds. Acceptance rates, autocorrelation and agreement between
+chains are reported. If the chains disagree, the test is reported as failed. The earlier results are kept and
+labelled.
+
+### 5.5 Imprecise dates (A7)
+
+The publication year is moved one year earlier, as a stand-in for circulation as a working paper, and one and
+two years later. The last sample year is moved one year each way. One date moves at a time. Cases where
+publication would fall before sample end are skipped and counted. Actual working-paper dates are not in the
+data, which is a limitation.
+
+### 5.6 Related predictors (A8)
+
+The 208 predictors come from about 139 papers, a count that will be confirmed. The core estimates are
+repeated with clustering by paper and month, and with one randomly chosen predictor per paper over 1,000 draws
+(seed 20261230). For the second, the median and the 2.5 to 97.5 percentile range are reported. This range
+shows sensitivity to the draw and is not a confidence interval. The estimates are also repeated on the 162
+predictors classed as "clear" by the data source, leaving out the 46 classed as "likely".
+
+### 5.7 Statistical power (A9)
+
+Residuals from the primary model are resampled in 12-month blocks of whole months, a known b2 - b1 is added, and
+the primary test is applied. Effects run from 0 to 40 bps in steps of 5, with 1,000 draws each (seed 20261230).
+The rejection rate at zero effect is reported. A second version lets the effect differ between predictors, with
+a spread estimated from the individual contrasts net of sampling error, because resampling whole months
+alone may make detectable effects look too small. The smallest effect detectable with 80% power is reported
+beside the benchmark in the main text.
+
+### 5.8 Selection (A10, exploratory)
+
+Each predictor's fall at sample end is related to its in-sample t-statistic. A steeper fall for weaker
+t-statistics would be consistent with selection but would not prove it. The in-sample mean enters both
+measures, so noise alone creates a negative link. That link is simulated under no true relation and shown
+beside the estimate.
+
+## 6. Supporting evidence: which anomalies survive
+
+The earlier study's survivor tests are supporting evidence. They are reported more completely than before.
+
+* **B1. Gross and net.** The earlier registration defined survival on returns net of costs. The 11 of 208 that
+  pass before costs are called gross survivors, and the registered net result, 1 of 22, is reported beside
+  them. Net mean, turnover and cost are reported for all 22 predictors with a cost estimate. Three gross
+  survivors have negative net means: SmileSlope (-51 bps), AnalystRevision (-153) and dCPVolSpread (-161).
+* **B2. Short interest.** Adjusted p-values are reported at 0, 2, 4, 8, 12 and 18 lags (0.396, 0.117, 0.045,
+  0.026, 0.025 and 0.012), and without the six best months (0.75).
+* **B3. Specification grid.** Results are reported by return measure and correction, not as one pooled median.
+  Median counts are 2 for raw returns, 13 for CAPM alphas and 10 for six-factor alphas. Of the 216 raw-return
+  specifications with the Benjamini-Yekutieli correction, 9 give 11 or more survivors. Of the 142
+  specifications with none, 131 start in 2006 or 2014. Alpha tests ask about incremental return, and the six
+  factors overlap with predictors in the sample.
+* **B4. Weighting.** For the 11 gross survivors, the difference in means between original and alternative
+  portfolios is tested on common months, with Newey-West errors and a Benjamini-Yekutieli correction over
+  the 11.
+* **B5. Reporting.** The Romano-Wolf count is given as 7 to 8, because EarningsSurprise passes in 6 of 10 random
+  seeds. dCPVolSpread (97 months) is flagged as a short window. The registered deflated Sharpe ratio for
+  the best anomaly (SmileSlope, 0.970) is reported. The earlier registered p-values are labelled one-sided;
+  the H4 value is 0.097 two-sided. Detectable effects use one convention throughout.
+* **B6. Costs.** The accuracy check compares portfolio sizes, not turnover, and is described that way. The
+  separate check on portfolio membership, which 21 of 22 predictors pass (AnalystRevision does not), is
+  reported beside it.
+
+Every figure in this section will be reproduced from the results files or reported as not reproducing.
+
+## 7. Order of work and reporting
+
+1. The corrected windows and core estimates (A1, A2), the supporting evidence (section 6), and a search for
+   papers that already separate sample end from publication.
+2. The robustness analyses (A3 to A10).
+3. The outcome is classified under section 3.4 before any results are written up.
+
+Every specification that is run is reported, whatever it shows. If existing work already answers the question,
+or the results do not support the study's framing, work stops, that is reported, and the design is not changed
+to fit.
+Any later change is listed below with its date, the reason and what had been seen by then.
+
+## 8. Code and data
+
+The code and results are at https://github.com/AimanxxAnsari/cross-sectional-anomalies. New code is in
+`src/csa/revision/` (including `windows2.py` for the windows and `contrast.py` for the contrasts) and
+`scripts/revision2_*.py`. New results are in `results/revision2_*.csv`. The earlier study's results,
+registrations and access logs are not altered.
+
+## References
+
+* Chen, A. Y. and Zimmermann, T. (2022). Open source cross-sectional asset pricing. *Critical Finance Review*, 11(2), 207-264.
+* McLean, R. D. and Pontiff, J. (2016). Does academic research destroy stock return predictability? *The Journal of Finance*, 71(1), 5-32.
+* Meng, S. and Chen, X. (2026). Published return predictors from machine learning to large language models. Working paper, arXiv:2605.23905v2.
 
 ## Amendments
 
-None yet.
+None.
