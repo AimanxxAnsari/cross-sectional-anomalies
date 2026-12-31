@@ -1,0 +1,6 @@
+first,second,year,decision,reason,first_journal,second_journal,task,label
+Dharan and Ikenberry | 1995,"Ikenberry, Lakonishok, Vermaelen | 1995",1995,kept apart,different journal (JF vs JFE),JF,JFE,A8,post-registration
+Hirshleifer et al. | 2004,"Hirshleifer, Hou, Teoh, Zhang | 2004",2004,merged,"same year, journal and first author; one list contained in the other",JAE,JAE,A8,post-registration
+Ang et al. | 2006,"Ang, Chen and Xing | 2006",2006,kept apart,different journal (JF vs RFS),JF,RFS,A8,post-registration
+"Cen, Wei, and Zhang | 2006",Zhang | 2006,2006,kept apart,different journal (WP vs JF),WP,JF,A8,post-registration
+"Bazdresch, Belo and Lin | 2014","Belo, Lin and Vitorino | 2014",2014,kept apart,different journal (JPE vs RED),JPE,RED,A8,post-registration
