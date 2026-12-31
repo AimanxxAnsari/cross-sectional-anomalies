@@ -1,6 +1,6 @@
 # Status
 
-**Phase:** revision round 2, wave 1 finished and waiting for the owner (Stop 2), on the branch `revision-2`. The owner approved the plan
+**Phase:** revision round 2, wave 2 running, on the branch `revision-2`. The owner approved the plan
 (`docs/revision2_plan.md`) on 2026-12-30 (Gate 1). Round 1 is merged into `main` (pull request 2,
 `9ad8ac3`). The registered results are frozen and unchanged.
 
@@ -57,10 +57,15 @@
 
 ## Next
 
-1. The owner reviews wave 1 and decides whether to go on, given that earlier papers already answer
-   part of the question (`docs/revision/literature2.md`). Record that decision here.
-2. Wave 2, after the owner says "Start wave 2": `r2-stacks`, `r2-era`, `r2-inference`,
-   `r2-dependence`. Then stop at Gate 2 and name the outcome. No paper text before that.
+1. Wave 2, started 2026-12-31, in parallel: `r2-stacks` (A3, A4), `r2-era` (A5, A7), `r2-inference`
+   (A6, A9), `r2-dependence` (A8, A10). The staggered-timing estimator in A4 is chosen on simulated
+   data and design counts, then added to the plan as an amendment before it is run on returns.
+2. The `reviewer` agent and `r2-advisor`, then stop at Gate 2 and name the outcome. No paper text
+   before that.
+
+**Owner's decision, 2026-12-31.** Wave 2 goes ahead. The owner had seen the A1 and A2 results and the
+literature findings. The plan's stop clause does not apply: earlier papers answer part of the question,
+but no peer-reviewed paper found so far tests the difference with calendar time held fixed.
 
 Advice and what was done about it is logged in `docs/revision2_advice.md`.
 
