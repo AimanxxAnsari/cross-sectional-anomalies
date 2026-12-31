@@ -1,0 +1,1873 @@
+anomaly,status,cohort,stack,months,variant,label
+AM,kept,1990,sample_end,24,main,post-registration
+AOP,kept,1993,sample_end,24,main,post-registration
+AbnormalAccruals,kept,1992,sample_end,24,main,post-registration
+Accruals,kept,1991,sample_end,24,main,post-registration
+AccrualsBM,kept,1998,sample_end,24,main,post-registration
+AdExp,kept,1996,sample_end,24,main,post-registration
+AgeIPO,kept,1987,sample_end,24,main,post-registration
+AnalystRevision,kept,1980,sample_end,24,main,post-registration
+AnalystValue,kept,1993,sample_end,24,main,post-registration
+AnnouncementReturn,kept,1992,sample_end,24,main,post-registration
+AssetGrowth,kept,2003,sample_end,24,main,post-registration
+BM,kept,1976,sample_end,24,main,post-registration
+BMdec,kept,1990,sample_end,24,main,post-registration
+BPEBM,kept,2001,sample_end,24,main,post-registration
+Beta,kept,1968,sample_end,24,main,post-registration
+BetaFP,kept,2012,sample_end,24,main,post-registration
+BetaLiquidityPS,kept,1999,sample_end,24,main,post-registration
+BetaTailRisk,kept,2010,sample_end,24,main,post-registration
+BidAskSpread,kept,1980,sample_end,24,main,post-registration
+BookLeverage,kept,1990,sample_end,24,main,post-registration
+BrandInvest,kept,2010,sample_end,24,main,post-registration
+CBOperProf,lost: cohort has no eligible control,2014,sample_end,24,main,post-registration
+CF,kept,1990,sample_end,24,main,post-registration
+CPVolSpread,kept,2004,sample_end,24,main,post-registration
+Cash,kept,2009,sample_end,24,main,post-registration
+CashProd,kept,2003,sample_end,24,main,post-registration
+ChAssetTurnover,kept,2002,sample_end,24,main,post-registration
+ChEQ,kept,2007,sample_end,24,main,post-registration
+ChForecastAccrual,kept,1996,sample_end,24,main,post-registration
+ChInv,kept,1997,sample_end,24,main,post-registration
+ChInvIA,kept,1988,sample_end,24,main,post-registration
+ChNAnalyst,kept,2005,sample_end,24,main,post-registration
+ChNNCOA,kept,2002,sample_end,24,main,post-registration
+ChNWC,kept,2002,sample_end,24,main,post-registration
+ChTax,kept,2006,sample_end,24,main,post-registration
+ChangeInRecommendation,kept,1998,sample_end,24,main,post-registration
+CitationsRD,kept,2008,sample_end,24,main,post-registration
+CompEquIss,kept,2003,sample_end,24,main,post-registration
+CompositeDebtIssuance,kept,2005,sample_end,24,main,post-registration
+ConsRecomm,kept,1997,sample_end,24,main,post-registration
+ConvDebt,kept,2012,sample_end,24,main,post-registration
+CoskewACX,kept,2001,sample_end,24,main,post-registration
+Coskewness,kept,1993,sample_end,24,main,post-registration
+CredRatDG,kept,1998,sample_end,24,main,post-registration
+CustomerMomentum,kept,2004,sample_end,24,main,post-registration
+DebtIssuance,kept,1989,sample_end,24,main,post-registration
+DelBreadth,kept,1998,sample_end,24,main,post-registration
+DelCOA,kept,2001,sample_end,24,main,post-registration
+DelCOL,kept,2001,sample_end,24,main,post-registration
+DelDRC,kept,2007,sample_end,24,main,post-registration
+DelEqu,kept,2001,sample_end,24,main,post-registration
+DelFINL,kept,2001,sample_end,24,main,post-registration
+DelLTI,kept,2001,sample_end,24,main,post-registration
+DelNetFin,kept,2001,sample_end,24,main,post-registration
+DivInit,kept,1988,sample_end,24,main,post-registration
+DivOmit,kept,1988,sample_end,24,main,post-registration
+DivSeason,kept,2011,sample_end,24,main,post-registration
+DivYieldST,kept,1977,sample_end,24,main,post-registration
+DolVol,kept,1995,sample_end,24,main,post-registration
+DownRecomm,kept,1997,sample_end,24,main,post-registration
+EBM,kept,2001,sample_end,24,main,post-registration
+EP,kept,1971,sample_end,24,main,post-registration
+EarnSupBig,kept,2001,sample_end,24,main,post-registration
+EarningsConsistency,kept,2002,sample_end,24,main,post-registration
+EarningsForecastDisparity,kept,2006,sample_end,24,main,post-registration
+EarningsStreak,kept,2009,sample_end,24,main,post-registration
+EarningsSurprise,kept,1981,sample_end,24,main,post-registration
+EntMult,kept,2009,sample_end,24,main,post-registration
+EquityDuration,kept,1998,sample_end,24,main,post-registration
+ExchSwitch,kept,1990,sample_end,24,main,post-registration
+ExclExp,kept,1999,sample_end,24,main,post-registration
+FEPS,kept,2002,sample_end,24,main,post-registration
+FR,kept,2002,sample_end,24,main,post-registration
+FirmAge,kept,1980,sample_end,24,main,post-registration
+FirmAgeMom,kept,2001,sample_end,24,main,post-registration
+ForecastDispersion,kept,2000,sample_end,24,main,post-registration
+Frontier,kept,2003,sample_end,24,main,post-registration
+GP,kept,2010,sample_end,24,main,post-registration
+GrAdExp,kept,2010,sample_end,24,main,post-registration
+GrLTNOA,kept,1993,sample_end,24,main,post-registration
+GrSaleToGrInv,kept,1988,sample_end,24,main,post-registration
+GrSaleToGrOverhead,kept,1988,sample_end,24,main,post-registration
+Herf,kept,2001,sample_end,24,main,post-registration
+HerfAsset,kept,2001,sample_end,24,main,post-registration
+HerfBE,kept,2001,sample_end,24,main,post-registration
+High52,kept,2001,sample_end,24,main,post-registration
+IO_ShortInterest,kept,2002,sample_end,24,main,post-registration
+IdioVol3F,kept,2000,sample_end,24,main,post-registration
+IdioVolAHT,kept,1997,sample_end,24,main,post-registration
+Illiquidity,kept,1997,sample_end,24,main,post-registration
+IndIPO,kept,1987,sample_end,24,main,post-registration
+IndMom,kept,1995,sample_end,24,main,post-registration
+IndRetBig,kept,2001,sample_end,24,main,post-registration
+IntMom,kept,2010,sample_end,24,main,post-registration
+IntanBM,kept,2003,sample_end,24,main,post-registration
+IntanCFP,kept,2003,sample_end,24,main,post-registration
+IntanEP,kept,2003,sample_end,24,main,post-registration
+IntanSP,kept,2003,sample_end,24,main,post-registration
+InvGrowth,kept,2009,sample_end,24,main,post-registration
+InvestPPEInv,kept,2005,sample_end,24,main,post-registration
+Investment,kept,1996,sample_end,24,main,post-registration
+LRreversal,kept,1982,sample_end,24,main,post-registration
+Leverage,kept,1981,sample_end,24,main,post-registration
+MRreversal,kept,1980,sample_end,24,main,post-registration
+MS,kept,2001,sample_end,24,main,post-registration
+MaxRet,kept,2005,sample_end,24,main,post-registration
+MeanRankRevGrowth,kept,1990,sample_end,24,main,post-registration
+Mom12m,kept,1989,sample_end,24,main,post-registration
+Mom12mOffSeason,kept,2002,sample_end,24,main,post-registration
+Mom6m,kept,1989,sample_end,24,main,post-registration
+Mom6mJunk,kept,2003,sample_end,24,main,post-registration
+MomOffSeason,kept,2002,sample_end,24,main,post-registration
+MomOffSeason06YrPlus,kept,2002,sample_end,24,main,post-registration
+MomOffSeason11YrPlus,kept,2002,sample_end,24,main,post-registration
+MomOffSeason16YrPlus,kept,2002,sample_end,24,main,post-registration
+MomRev,kept,2001,sample_end,24,main,post-registration
+MomSeason,kept,2002,sample_end,24,main,post-registration
+MomSeason06YrPlus,kept,2002,sample_end,24,main,post-registration
+MomSeason11YrPlus,kept,2002,sample_end,24,main,post-registration
+MomSeason16YrPlus,kept,2002,sample_end,24,main,post-registration
+MomSeasonShort,kept,2002,sample_end,24,main,post-registration
+MomVol,kept,1995,sample_end,24,main,post-registration
+NOA,kept,2002,sample_end,24,main,post-registration
+NetDebtFinance,kept,2000,sample_end,24,main,post-registration
+NetDebtPrice,kept,2001,sample_end,24,main,post-registration
+NetEquityFinance,kept,2000,sample_end,24,main,post-registration
+NetPayoutYield,kept,2003,sample_end,24,main,post-registration
+NumEarnIncrease,kept,2009,sample_end,24,main,post-registration
+OPLeverage,kept,2008,sample_end,24,main,post-registration
+OScore,kept,1995,sample_end,24,main,post-registration
+OperProf,kept,2003,sample_end,24,main,post-registration
+OperProfRD,lost: cohort has no eligible control,2014,sample_end,24,main,post-registration
+OptionVolume1,kept,2010,sample_end,24,main,post-registration
+OptionVolume2,kept,2010,sample_end,24,main,post-registration
+OrderBacklog,kept,1999,sample_end,24,main,post-registration
+OrderBacklogChg,kept,1999,sample_end,24,main,post-registration
+OrgCap,kept,2008,sample_end,24,main,post-registration
+PS,kept,1996,sample_end,24,main,post-registration
+PayoutYield,kept,2003,sample_end,24,main,post-registration
+PctAcc,kept,2008,sample_end,24,main,post-registration
+PctTotAcc,kept,2008,sample_end,24,main,post-registration
+PredictedFE,kept,1993,sample_end,24,main,post-registration
+Price,kept,1971,sample_end,24,main,post-registration
+PriceDelayRsq,kept,2001,sample_end,24,main,post-registration
+PriceDelaySlope,kept,2001,sample_end,24,main,post-registration
+PriceDelayTstat,kept,2001,sample_end,24,main,post-registration
+ProbInformedTrading,kept,1998,sample_end,24,main,post-registration
+RD,kept,1995,sample_end,24,main,post-registration
+RDAbility,kept,2009,sample_end,24,main,post-registration
+RDIPO,kept,1995,sample_end,24,main,post-registration
+RDS,kept,2003,sample_end,24,main,post-registration
+RDcap,kept,2007,sample_end,24,main,post-registration
+REV6,kept,1992,sample_end,24,main,post-registration
+RIO_Disp,kept,2003,sample_end,24,main,post-registration
+RIO_MB,kept,2003,sample_end,24,main,post-registration
+RIO_Turnover,kept,2003,sample_end,24,main,post-registration
+RIO_Volatility,kept,2003,sample_end,24,main,post-registration
+RIVolSpread,kept,2004,sample_end,24,main,post-registration
+RealizedVol,kept,2000,sample_end,24,main,post-registration
+Recomm_ShortInterest,kept,2006,sample_end,24,main,post-registration
+ResidualMomentum,kept,2009,sample_end,24,main,post-registration
+ReturnSkew,kept,2012,sample_end,24,main,post-registration
+ReturnSkew3F,kept,2012,sample_end,24,main,post-registration
+RevenueSurprise,kept,2003,sample_end,24,main,post-registration
+RoE,kept,1993,sample_end,24,main,post-registration
+SP,kept,1991,sample_end,24,main,post-registration
+STreversal,kept,1987,sample_end,24,main,post-registration
+ShareIss1Y,kept,2003,sample_end,24,main,post-registration
+ShareIss5Y,kept,2003,sample_end,24,main,post-registration
+ShareRepurchase,kept,1990,sample_end,24,main,post-registration
+ShareVol,kept,1991,sample_end,24,main,post-registration
+ShortInterest,kept,1993,sample_end,24,main,post-registration
+Size,kept,1975,sample_end,24,main,post-registration
+SmileSlope,kept,2005,sample_end,24,main,post-registration
+Spinoff,kept,1988,sample_end,24,main,post-registration
+SurpriseRD,kept,2001,sample_end,24,main,post-registration
+Tax,kept,2000,sample_end,24,main,post-registration
+TotalAccruals,kept,2001,sample_end,24,main,post-registration
+TrendFactor,lost: cohort has no eligible control,2014,sample_end,24,main,post-registration
+UpRecomm,kept,1997,sample_end,24,main,post-registration
+VarCF,kept,1993,sample_end,24,main,post-registration
+VolMkt,kept,1993,sample_end,24,main,post-registration
+VolSD,kept,1995,sample_end,24,main,post-registration
+VolumeTrend,kept,1993,sample_end,24,main,post-registration
+XFIN,kept,2000,sample_end,24,main,post-registration
+betaVIX,kept,2000,sample_end,24,main,post-registration
+cfp,kept,1997,sample_end,24,main,post-registration
+dCPVolSpread,kept,2011,sample_end,24,main,post-registration
+dNoa,kept,2002,sample_end,24,main,post-registration
+dVolCall,kept,2011,sample_end,24,main,post-registration
+dVolPut,kept,2011,sample_end,24,main,post-registration
+fgr5yrLag,kept,1990,sample_end,24,main,post-registration
+grcapx,kept,1999,sample_end,24,main,post-registration
+grcapx3y,kept,1999,sample_end,24,main,post-registration
+hire,kept,2010,sample_end,24,main,post-registration
+iomom_cust,kept,2005,sample_end,24,main,post-registration
+iomom_supp,kept,2005,sample_end,24,main,post-registration
+realestate,kept,2005,sample_end,24,main,post-registration
+retConglomerate,kept,2009,sample_end,24,main,post-registration
+roaq,kept,2005,sample_end,24,main,post-registration
+sfe,kept,1998,sample_end,24,main,post-registration
+sinAlgo,kept,2006,sample_end,24,main,post-registration
+skew1,kept,2005,sample_end,24,main,post-registration
+std_turn,kept,1995,sample_end,24,main,post-registration
+tang,kept,2001,sample_end,24,main,post-registration
+zerotrade12M,kept,2003,sample_end,24,main,post-registration
+zerotrade1M,kept,2003,sample_end,24,main,post-registration
+zerotrade6M,kept,2003,sample_end,24,main,post-registration
+AM,kept,1990,sample_end,36,main,post-registration
+AOP,kept,1993,sample_end,36,main,post-registration
+AbnormalAccruals,kept,1992,sample_end,36,main,post-registration
+Accruals,kept,1991,sample_end,36,main,post-registration
+AccrualsBM,kept,1998,sample_end,36,main,post-registration
+AdExp,kept,1996,sample_end,36,main,post-registration
+AgeIPO,kept,1987,sample_end,36,main,post-registration
+AnalystRevision,kept,1980,sample_end,36,main,post-registration
+AnalystValue,kept,1993,sample_end,36,main,post-registration
+AnnouncementReturn,kept,1992,sample_end,36,main,post-registration
+AssetGrowth,kept,2003,sample_end,36,main,post-registration
+BM,kept,1976,sample_end,36,main,post-registration
+BMdec,kept,1990,sample_end,36,main,post-registration
+BPEBM,kept,2001,sample_end,36,main,post-registration
+Beta,kept,1968,sample_end,36,main,post-registration
+BetaFP,lost: cohort has no eligible control,2012,sample_end,36,main,post-registration
+BetaLiquidityPS,kept,1999,sample_end,36,main,post-registration
+BetaTailRisk,kept,2010,sample_end,36,main,post-registration
+BidAskSpread,kept,1980,sample_end,36,main,post-registration
+BookLeverage,kept,1990,sample_end,36,main,post-registration
+BrandInvest,kept,2010,sample_end,36,main,post-registration
+CBOperProf,lost: cohort has no eligible control,2014,sample_end,36,main,post-registration
+CF,kept,1990,sample_end,36,main,post-registration
+CPVolSpread,kept,2004,sample_end,36,main,post-registration
+Cash,kept,2009,sample_end,36,main,post-registration
+CashProd,kept,2003,sample_end,36,main,post-registration
+ChAssetTurnover,kept,2002,sample_end,36,main,post-registration
+ChEQ,kept,2007,sample_end,36,main,post-registration
+ChForecastAccrual,kept,1996,sample_end,36,main,post-registration
+ChInv,kept,1997,sample_end,36,main,post-registration
+ChInvIA,kept,1988,sample_end,36,main,post-registration
+ChNAnalyst,kept,2005,sample_end,36,main,post-registration
+ChNNCOA,kept,2002,sample_end,36,main,post-registration
+ChNWC,kept,2002,sample_end,36,main,post-registration
+ChTax,kept,2006,sample_end,36,main,post-registration
+ChangeInRecommendation,kept,1998,sample_end,36,main,post-registration
+CitationsRD,kept,2008,sample_end,36,main,post-registration
+CompEquIss,kept,2003,sample_end,36,main,post-registration
+CompositeDebtIssuance,kept,2005,sample_end,36,main,post-registration
+ConsRecomm,kept,1997,sample_end,36,main,post-registration
+ConvDebt,lost: cohort has no eligible control,2012,sample_end,36,main,post-registration
+CoskewACX,kept,2001,sample_end,36,main,post-registration
+Coskewness,kept,1993,sample_end,36,main,post-registration
+CredRatDG,kept,1998,sample_end,36,main,post-registration
+CustomerMomentum,kept,2004,sample_end,36,main,post-registration
+DebtIssuance,kept,1989,sample_end,36,main,post-registration
+DelBreadth,kept,1998,sample_end,36,main,post-registration
+DelCOA,kept,2001,sample_end,36,main,post-registration
+DelCOL,kept,2001,sample_end,36,main,post-registration
+DelDRC,kept,2007,sample_end,36,main,post-registration
+DelEqu,kept,2001,sample_end,36,main,post-registration
+DelFINL,kept,2001,sample_end,36,main,post-registration
+DelLTI,kept,2001,sample_end,36,main,post-registration
+DelNetFin,kept,2001,sample_end,36,main,post-registration
+DivInit,kept,1988,sample_end,36,main,post-registration
+DivOmit,kept,1988,sample_end,36,main,post-registration
+DivSeason,kept,2011,sample_end,36,main,post-registration
+DivYieldST,kept,1977,sample_end,36,main,post-registration
+DolVol,kept,1995,sample_end,36,main,post-registration
+DownRecomm,kept,1997,sample_end,36,main,post-registration
+EBM,kept,2001,sample_end,36,main,post-registration
+EP,kept,1971,sample_end,36,main,post-registration
+EarnSupBig,kept,2001,sample_end,36,main,post-registration
+EarningsConsistency,kept,2002,sample_end,36,main,post-registration
+EarningsForecastDisparity,kept,2006,sample_end,36,main,post-registration
+EarningsStreak,kept,2009,sample_end,36,main,post-registration
+EarningsSurprise,kept,1981,sample_end,36,main,post-registration
+EntMult,kept,2009,sample_end,36,main,post-registration
+EquityDuration,kept,1998,sample_end,36,main,post-registration
+ExchSwitch,kept,1990,sample_end,36,main,post-registration
+ExclExp,kept,1999,sample_end,36,main,post-registration
+FEPS,kept,2002,sample_end,36,main,post-registration
+FR,kept,2002,sample_end,36,main,post-registration
+FirmAge,kept,1980,sample_end,36,main,post-registration
+FirmAgeMom,kept,2001,sample_end,36,main,post-registration
+ForecastDispersion,kept,2000,sample_end,36,main,post-registration
+Frontier,kept,2003,sample_end,36,main,post-registration
+GP,kept,2010,sample_end,36,main,post-registration
+GrAdExp,kept,2010,sample_end,36,main,post-registration
+GrLTNOA,kept,1993,sample_end,36,main,post-registration
+GrSaleToGrInv,kept,1988,sample_end,36,main,post-registration
+GrSaleToGrOverhead,kept,1988,sample_end,36,main,post-registration
+Herf,kept,2001,sample_end,36,main,post-registration
+HerfAsset,kept,2001,sample_end,36,main,post-registration
+HerfBE,kept,2001,sample_end,36,main,post-registration
+High52,kept,2001,sample_end,36,main,post-registration
+IO_ShortInterest,kept,2002,sample_end,36,main,post-registration
+IdioVol3F,kept,2000,sample_end,36,main,post-registration
+IdioVolAHT,kept,1997,sample_end,36,main,post-registration
+Illiquidity,kept,1997,sample_end,36,main,post-registration
+IndIPO,kept,1987,sample_end,36,main,post-registration
+IndMom,kept,1995,sample_end,36,main,post-registration
+IndRetBig,kept,2001,sample_end,36,main,post-registration
+IntMom,kept,2010,sample_end,36,main,post-registration
+IntanBM,kept,2003,sample_end,36,main,post-registration
+IntanCFP,kept,2003,sample_end,36,main,post-registration
+IntanEP,kept,2003,sample_end,36,main,post-registration
+IntanSP,kept,2003,sample_end,36,main,post-registration
+InvGrowth,kept,2009,sample_end,36,main,post-registration
+InvestPPEInv,kept,2005,sample_end,36,main,post-registration
+Investment,kept,1996,sample_end,36,main,post-registration
+LRreversal,kept,1982,sample_end,36,main,post-registration
+Leverage,kept,1981,sample_end,36,main,post-registration
+MRreversal,kept,1980,sample_end,36,main,post-registration
+MS,kept,2001,sample_end,36,main,post-registration
+MaxRet,kept,2005,sample_end,36,main,post-registration
+MeanRankRevGrowth,kept,1990,sample_end,36,main,post-registration
+Mom12m,kept,1989,sample_end,36,main,post-registration
+Mom12mOffSeason,kept,2002,sample_end,36,main,post-registration
+Mom6m,kept,1989,sample_end,36,main,post-registration
+Mom6mJunk,kept,2003,sample_end,36,main,post-registration
+MomOffSeason,kept,2002,sample_end,36,main,post-registration
+MomOffSeason06YrPlus,kept,2002,sample_end,36,main,post-registration
+MomOffSeason11YrPlus,kept,2002,sample_end,36,main,post-registration
+MomOffSeason16YrPlus,kept,2002,sample_end,36,main,post-registration
+MomRev,kept,2001,sample_end,36,main,post-registration
+MomSeason,kept,2002,sample_end,36,main,post-registration
+MomSeason06YrPlus,kept,2002,sample_end,36,main,post-registration
+MomSeason11YrPlus,kept,2002,sample_end,36,main,post-registration
+MomSeason16YrPlus,kept,2002,sample_end,36,main,post-registration
+MomSeasonShort,kept,2002,sample_end,36,main,post-registration
+MomVol,kept,1995,sample_end,36,main,post-registration
+NOA,kept,2002,sample_end,36,main,post-registration
+NetDebtFinance,kept,2000,sample_end,36,main,post-registration
+NetDebtPrice,kept,2001,sample_end,36,main,post-registration
+NetEquityFinance,kept,2000,sample_end,36,main,post-registration
+NetPayoutYield,kept,2003,sample_end,36,main,post-registration
+NumEarnIncrease,kept,2009,sample_end,36,main,post-registration
+OPLeverage,kept,2008,sample_end,36,main,post-registration
+OScore,kept,1995,sample_end,36,main,post-registration
+OperProf,kept,2003,sample_end,36,main,post-registration
+OperProfRD,lost: cohort has no eligible control,2014,sample_end,36,main,post-registration
+OptionVolume1,kept,2010,sample_end,36,main,post-registration
+OptionVolume2,kept,2010,sample_end,36,main,post-registration
+OrderBacklog,kept,1999,sample_end,36,main,post-registration
+OrderBacklogChg,kept,1999,sample_end,36,main,post-registration
+OrgCap,kept,2008,sample_end,36,main,post-registration
+PS,kept,1996,sample_end,36,main,post-registration
+PayoutYield,kept,2003,sample_end,36,main,post-registration
+PctAcc,kept,2008,sample_end,36,main,post-registration
+PctTotAcc,kept,2008,sample_end,36,main,post-registration
+PredictedFE,kept,1993,sample_end,36,main,post-registration
+Price,kept,1971,sample_end,36,main,post-registration
+PriceDelayRsq,kept,2001,sample_end,36,main,post-registration
+PriceDelaySlope,kept,2001,sample_end,36,main,post-registration
+PriceDelayTstat,kept,2001,sample_end,36,main,post-registration
+ProbInformedTrading,kept,1998,sample_end,36,main,post-registration
+RD,kept,1995,sample_end,36,main,post-registration
+RDAbility,kept,2009,sample_end,36,main,post-registration
+RDIPO,kept,1995,sample_end,36,main,post-registration
+RDS,kept,2003,sample_end,36,main,post-registration
+RDcap,kept,2007,sample_end,36,main,post-registration
+REV6,kept,1992,sample_end,36,main,post-registration
+RIO_Disp,kept,2003,sample_end,36,main,post-registration
+RIO_MB,kept,2003,sample_end,36,main,post-registration
+RIO_Turnover,kept,2003,sample_end,36,main,post-registration
+RIO_Volatility,kept,2003,sample_end,36,main,post-registration
+RIVolSpread,kept,2004,sample_end,36,main,post-registration
+RealizedVol,kept,2000,sample_end,36,main,post-registration
+Recomm_ShortInterest,kept,2006,sample_end,36,main,post-registration
+ResidualMomentum,kept,2009,sample_end,36,main,post-registration
+ReturnSkew,lost: cohort has no eligible control,2012,sample_end,36,main,post-registration
+ReturnSkew3F,lost: cohort has no eligible control,2012,sample_end,36,main,post-registration
+RevenueSurprise,kept,2003,sample_end,36,main,post-registration
+RoE,kept,1993,sample_end,36,main,post-registration
+SP,kept,1991,sample_end,36,main,post-registration
+STreversal,kept,1987,sample_end,36,main,post-registration
+ShareIss1Y,kept,2003,sample_end,36,main,post-registration
+ShareIss5Y,kept,2003,sample_end,36,main,post-registration
+ShareRepurchase,kept,1990,sample_end,36,main,post-registration
+ShareVol,kept,1991,sample_end,36,main,post-registration
+ShortInterest,kept,1993,sample_end,36,main,post-registration
+Size,kept,1975,sample_end,36,main,post-registration
+SmileSlope,kept,2005,sample_end,36,main,post-registration
+Spinoff,kept,1988,sample_end,36,main,post-registration
+SurpriseRD,kept,2001,sample_end,36,main,post-registration
+Tax,kept,2000,sample_end,36,main,post-registration
+TotalAccruals,kept,2001,sample_end,36,main,post-registration
+TrendFactor,lost: cohort has no eligible control,2014,sample_end,36,main,post-registration
+UpRecomm,kept,1997,sample_end,36,main,post-registration
+VarCF,kept,1993,sample_end,36,main,post-registration
+VolMkt,kept,1993,sample_end,36,main,post-registration
+VolSD,kept,1995,sample_end,36,main,post-registration
+VolumeTrend,kept,1993,sample_end,36,main,post-registration
+XFIN,kept,2000,sample_end,36,main,post-registration
+betaVIX,kept,2000,sample_end,36,main,post-registration
+cfp,kept,1997,sample_end,36,main,post-registration
+dCPVolSpread,kept,2011,sample_end,36,main,post-registration
+dNoa,kept,2002,sample_end,36,main,post-registration
+dVolCall,kept,2011,sample_end,36,main,post-registration
+dVolPut,kept,2011,sample_end,36,main,post-registration
+fgr5yrLag,kept,1990,sample_end,36,main,post-registration
+grcapx,kept,1999,sample_end,36,main,post-registration
+grcapx3y,kept,1999,sample_end,36,main,post-registration
+hire,kept,2010,sample_end,36,main,post-registration
+iomom_cust,kept,2005,sample_end,36,main,post-registration
+iomom_supp,kept,2005,sample_end,36,main,post-registration
+realestate,kept,2005,sample_end,36,main,post-registration
+retConglomerate,kept,2009,sample_end,36,main,post-registration
+roaq,kept,2005,sample_end,36,main,post-registration
+sfe,kept,1998,sample_end,36,main,post-registration
+sinAlgo,kept,2006,sample_end,36,main,post-registration
+skew1,kept,2005,sample_end,36,main,post-registration
+std_turn,kept,1995,sample_end,36,main,post-registration
+tang,kept,2001,sample_end,36,main,post-registration
+zerotrade12M,kept,2003,sample_end,36,main,post-registration
+zerotrade1M,kept,2003,sample_end,36,main,post-registration
+zerotrade6M,kept,2003,sample_end,36,main,post-registration
+AM,kept,1990,sample_end,60,main,post-registration
+AOP,kept,1993,sample_end,60,main,post-registration
+AbnormalAccruals,kept,1992,sample_end,60,main,post-registration
+Accruals,kept,1991,sample_end,60,main,post-registration
+AccrualsBM,kept,1998,sample_end,60,main,post-registration
+AdExp,kept,1996,sample_end,60,main,post-registration
+AgeIPO,kept,1987,sample_end,60,main,post-registration
+AnalystRevision,kept,1980,sample_end,60,main,post-registration
+AnalystValue,kept,1993,sample_end,60,main,post-registration
+AnnouncementReturn,kept,1992,sample_end,60,main,post-registration
+AssetGrowth,kept,2003,sample_end,60,main,post-registration
+BM,kept,1976,sample_end,60,main,post-registration
+BMdec,kept,1990,sample_end,60,main,post-registration
+BPEBM,kept,2001,sample_end,60,main,post-registration
+Beta,kept,1968,sample_end,60,main,post-registration
+BetaFP,lost: cohort has no eligible control,2012,sample_end,60,main,post-registration
+BetaLiquidityPS,kept,1999,sample_end,60,main,post-registration
+BetaTailRisk,lost: cohort has no eligible control,2010,sample_end,60,main,post-registration
+BidAskSpread,kept,1980,sample_end,60,main,post-registration
+BookLeverage,kept,1990,sample_end,60,main,post-registration
+BrandInvest,lost: cohort has no eligible control,2010,sample_end,60,main,post-registration
+CBOperProf,lost: cohort has no eligible control,2014,sample_end,60,main,post-registration
+CF,kept,1990,sample_end,60,main,post-registration
+CPVolSpread,kept,2004,sample_end,60,main,post-registration
+Cash,kept,2009,sample_end,60,main,post-registration
+CashProd,kept,2003,sample_end,60,main,post-registration
+ChAssetTurnover,kept,2002,sample_end,60,main,post-registration
+ChEQ,kept,2007,sample_end,60,main,post-registration
+ChForecastAccrual,kept,1996,sample_end,60,main,post-registration
+ChInv,kept,1997,sample_end,60,main,post-registration
+ChInvIA,kept,1988,sample_end,60,main,post-registration
+ChNAnalyst,kept,2005,sample_end,60,main,post-registration
+ChNNCOA,kept,2002,sample_end,60,main,post-registration
+ChNWC,kept,2002,sample_end,60,main,post-registration
+ChTax,kept,2006,sample_end,60,main,post-registration
+ChangeInRecommendation,kept,1998,sample_end,60,main,post-registration
+CitationsRD,kept,2008,sample_end,60,main,post-registration
+CompEquIss,kept,2003,sample_end,60,main,post-registration
+CompositeDebtIssuance,kept,2005,sample_end,60,main,post-registration
+ConsRecomm,kept,1997,sample_end,60,main,post-registration
+ConvDebt,lost: cohort has no eligible control,2012,sample_end,60,main,post-registration
+CoskewACX,kept,2001,sample_end,60,main,post-registration
+Coskewness,kept,1993,sample_end,60,main,post-registration
+CredRatDG,kept,1998,sample_end,60,main,post-registration
+CustomerMomentum,kept,2004,sample_end,60,main,post-registration
+DebtIssuance,kept,1989,sample_end,60,main,post-registration
+DelBreadth,kept,1998,sample_end,60,main,post-registration
+DelCOA,kept,2001,sample_end,60,main,post-registration
+DelCOL,kept,2001,sample_end,60,main,post-registration
+DelDRC,kept,2007,sample_end,60,main,post-registration
+DelEqu,kept,2001,sample_end,60,main,post-registration
+DelFINL,kept,2001,sample_end,60,main,post-registration
+DelLTI,kept,2001,sample_end,60,main,post-registration
+DelNetFin,kept,2001,sample_end,60,main,post-registration
+DivInit,kept,1988,sample_end,60,main,post-registration
+DivOmit,kept,1988,sample_end,60,main,post-registration
+DivSeason,lost: cohort has no eligible control,2011,sample_end,60,main,post-registration
+DivYieldST,kept,1977,sample_end,60,main,post-registration
+DolVol,kept,1995,sample_end,60,main,post-registration
+DownRecomm,kept,1997,sample_end,60,main,post-registration
+EBM,kept,2001,sample_end,60,main,post-registration
+EP,kept,1971,sample_end,60,main,post-registration
+EarnSupBig,kept,2001,sample_end,60,main,post-registration
+EarningsConsistency,kept,2002,sample_end,60,main,post-registration
+EarningsForecastDisparity,kept,2006,sample_end,60,main,post-registration
+EarningsStreak,kept,2009,sample_end,60,main,post-registration
+EarningsSurprise,kept,1981,sample_end,60,main,post-registration
+EntMult,kept,2009,sample_end,60,main,post-registration
+EquityDuration,kept,1998,sample_end,60,main,post-registration
+ExchSwitch,kept,1990,sample_end,60,main,post-registration
+ExclExp,kept,1999,sample_end,60,main,post-registration
+FEPS,kept,2002,sample_end,60,main,post-registration
+FR,kept,2002,sample_end,60,main,post-registration
+FirmAge,kept,1980,sample_end,60,main,post-registration
+FirmAgeMom,kept,2001,sample_end,60,main,post-registration
+ForecastDispersion,kept,2000,sample_end,60,main,post-registration
+Frontier,kept,2003,sample_end,60,main,post-registration
+GP,lost: cohort has no eligible control,2010,sample_end,60,main,post-registration
+GrAdExp,lost: cohort has no eligible control,2010,sample_end,60,main,post-registration
+GrLTNOA,kept,1993,sample_end,60,main,post-registration
+GrSaleToGrInv,kept,1988,sample_end,60,main,post-registration
+GrSaleToGrOverhead,kept,1988,sample_end,60,main,post-registration
+Herf,kept,2001,sample_end,60,main,post-registration
+HerfAsset,kept,2001,sample_end,60,main,post-registration
+HerfBE,kept,2001,sample_end,60,main,post-registration
+High52,kept,2001,sample_end,60,main,post-registration
+IO_ShortInterest,kept,2002,sample_end,60,main,post-registration
+IdioVol3F,kept,2000,sample_end,60,main,post-registration
+IdioVolAHT,kept,1997,sample_end,60,main,post-registration
+Illiquidity,kept,1997,sample_end,60,main,post-registration
+IndIPO,kept,1987,sample_end,60,main,post-registration
+IndMom,kept,1995,sample_end,60,main,post-registration
+IndRetBig,kept,2001,sample_end,60,main,post-registration
+IntMom,lost: cohort has no eligible control,2010,sample_end,60,main,post-registration
+IntanBM,kept,2003,sample_end,60,main,post-registration
+IntanCFP,kept,2003,sample_end,60,main,post-registration
+IntanEP,kept,2003,sample_end,60,main,post-registration
+IntanSP,kept,2003,sample_end,60,main,post-registration
+InvGrowth,kept,2009,sample_end,60,main,post-registration
+InvestPPEInv,kept,2005,sample_end,60,main,post-registration
+Investment,kept,1996,sample_end,60,main,post-registration
+LRreversal,kept,1982,sample_end,60,main,post-registration
+Leverage,kept,1981,sample_end,60,main,post-registration
+MRreversal,kept,1980,sample_end,60,main,post-registration
+MS,kept,2001,sample_end,60,main,post-registration
+MaxRet,kept,2005,sample_end,60,main,post-registration
+MeanRankRevGrowth,kept,1990,sample_end,60,main,post-registration
+Mom12m,kept,1989,sample_end,60,main,post-registration
+Mom12mOffSeason,kept,2002,sample_end,60,main,post-registration
+Mom6m,kept,1989,sample_end,60,main,post-registration
+Mom6mJunk,kept,2003,sample_end,60,main,post-registration
+MomOffSeason,kept,2002,sample_end,60,main,post-registration
+MomOffSeason06YrPlus,kept,2002,sample_end,60,main,post-registration
+MomOffSeason11YrPlus,kept,2002,sample_end,60,main,post-registration
+MomOffSeason16YrPlus,kept,2002,sample_end,60,main,post-registration
+MomRev,kept,2001,sample_end,60,main,post-registration
+MomSeason,kept,2002,sample_end,60,main,post-registration
+MomSeason06YrPlus,kept,2002,sample_end,60,main,post-registration
+MomSeason11YrPlus,kept,2002,sample_end,60,main,post-registration
+MomSeason16YrPlus,kept,2002,sample_end,60,main,post-registration
+MomSeasonShort,kept,2002,sample_end,60,main,post-registration
+MomVol,kept,1995,sample_end,60,main,post-registration
+NOA,kept,2002,sample_end,60,main,post-registration
+NetDebtFinance,kept,2000,sample_end,60,main,post-registration
+NetDebtPrice,kept,2001,sample_end,60,main,post-registration
+NetEquityFinance,kept,2000,sample_end,60,main,post-registration
+NetPayoutYield,kept,2003,sample_end,60,main,post-registration
+NumEarnIncrease,kept,2009,sample_end,60,main,post-registration
+OPLeverage,kept,2008,sample_end,60,main,post-registration
+OScore,kept,1995,sample_end,60,main,post-registration
+OperProf,kept,2003,sample_end,60,main,post-registration
+OperProfRD,lost: cohort has no eligible control,2014,sample_end,60,main,post-registration
+OptionVolume1,lost: cohort has no eligible control,2010,sample_end,60,main,post-registration
+OptionVolume2,lost: cohort has no eligible control,2010,sample_end,60,main,post-registration
+OrderBacklog,kept,1999,sample_end,60,main,post-registration
+OrderBacklogChg,kept,1999,sample_end,60,main,post-registration
+OrgCap,kept,2008,sample_end,60,main,post-registration
+PS,kept,1996,sample_end,60,main,post-registration
+PayoutYield,kept,2003,sample_end,60,main,post-registration
+PctAcc,kept,2008,sample_end,60,main,post-registration
+PctTotAcc,kept,2008,sample_end,60,main,post-registration
+PredictedFE,kept,1993,sample_end,60,main,post-registration
+Price,kept,1971,sample_end,60,main,post-registration
+PriceDelayRsq,kept,2001,sample_end,60,main,post-registration
+PriceDelaySlope,kept,2001,sample_end,60,main,post-registration
+PriceDelayTstat,kept,2001,sample_end,60,main,post-registration
+ProbInformedTrading,kept,1998,sample_end,60,main,post-registration
+RD,kept,1995,sample_end,60,main,post-registration
+RDAbility,kept,2009,sample_end,60,main,post-registration
+RDIPO,kept,1995,sample_end,60,main,post-registration
+RDS,kept,2003,sample_end,60,main,post-registration
+RDcap,kept,2007,sample_end,60,main,post-registration
+REV6,kept,1992,sample_end,60,main,post-registration
+RIO_Disp,kept,2003,sample_end,60,main,post-registration
+RIO_MB,kept,2003,sample_end,60,main,post-registration
+RIO_Turnover,kept,2003,sample_end,60,main,post-registration
+RIO_Volatility,kept,2003,sample_end,60,main,post-registration
+RIVolSpread,kept,2004,sample_end,60,main,post-registration
+RealizedVol,kept,2000,sample_end,60,main,post-registration
+Recomm_ShortInterest,kept,2006,sample_end,60,main,post-registration
+ResidualMomentum,kept,2009,sample_end,60,main,post-registration
+ReturnSkew,lost: cohort has no eligible control,2012,sample_end,60,main,post-registration
+ReturnSkew3F,lost: cohort has no eligible control,2012,sample_end,60,main,post-registration
+RevenueSurprise,kept,2003,sample_end,60,main,post-registration
+RoE,kept,1993,sample_end,60,main,post-registration
+SP,kept,1991,sample_end,60,main,post-registration
+STreversal,kept,1987,sample_end,60,main,post-registration
+ShareIss1Y,kept,2003,sample_end,60,main,post-registration
+ShareIss5Y,kept,2003,sample_end,60,main,post-registration
+ShareRepurchase,kept,1990,sample_end,60,main,post-registration
+ShareVol,kept,1991,sample_end,60,main,post-registration
+ShortInterest,kept,1993,sample_end,60,main,post-registration
+Size,kept,1975,sample_end,60,main,post-registration
+SmileSlope,kept,2005,sample_end,60,main,post-registration
+Spinoff,kept,1988,sample_end,60,main,post-registration
+SurpriseRD,kept,2001,sample_end,60,main,post-registration
+Tax,kept,2000,sample_end,60,main,post-registration
+TotalAccruals,kept,2001,sample_end,60,main,post-registration
+TrendFactor,lost: cohort has no eligible control,2014,sample_end,60,main,post-registration
+UpRecomm,kept,1997,sample_end,60,main,post-registration
+VarCF,kept,1993,sample_end,60,main,post-registration
+VolMkt,kept,1993,sample_end,60,main,post-registration
+VolSD,kept,1995,sample_end,60,main,post-registration
+VolumeTrend,kept,1993,sample_end,60,main,post-registration
+XFIN,kept,2000,sample_end,60,main,post-registration
+betaVIX,kept,2000,sample_end,60,main,post-registration
+cfp,kept,1997,sample_end,60,main,post-registration
+dCPVolSpread,lost: cohort has no eligible control,2011,sample_end,60,main,post-registration
+dNoa,kept,2002,sample_end,60,main,post-registration
+dVolCall,lost: cohort has no eligible control,2011,sample_end,60,main,post-registration
+dVolPut,lost: cohort has no eligible control,2011,sample_end,60,main,post-registration
+fgr5yrLag,kept,1990,sample_end,60,main,post-registration
+grcapx,kept,1999,sample_end,60,main,post-registration
+grcapx3y,kept,1999,sample_end,60,main,post-registration
+hire,lost: cohort has no eligible control,2010,sample_end,60,main,post-registration
+iomom_cust,kept,2005,sample_end,60,main,post-registration
+iomom_supp,kept,2005,sample_end,60,main,post-registration
+realestate,kept,2005,sample_end,60,main,post-registration
+retConglomerate,kept,2009,sample_end,60,main,post-registration
+roaq,kept,2005,sample_end,60,main,post-registration
+sfe,kept,1998,sample_end,60,main,post-registration
+sinAlgo,kept,2006,sample_end,60,main,post-registration
+skew1,kept,2005,sample_end,60,main,post-registration
+std_turn,kept,1995,sample_end,60,main,post-registration
+tang,kept,2001,sample_end,60,main,post-registration
+zerotrade12M,kept,2003,sample_end,60,main,post-registration
+zerotrade1M,kept,2003,sample_end,60,main,post-registration
+zerotrade6M,kept,2003,sample_end,60,main,post-registration
+AM,kept,1992,publication,24,main,post-registration
+AOP,kept,1998,publication,24,main,post-registration
+AbnormalAccruals,kept,2001,publication,24,main,post-registration
+Accruals,kept,1996,publication,24,main,post-registration
+AccrualsBM,kept,2004,publication,24,main,post-registration
+AdExp,kept,2001,publication,24,main,post-registration
+AgeIPO,kept,1991,publication,24,main,post-registration
+AnalystRevision,kept,1984,publication,24,main,post-registration
+AnalystValue,kept,1998,publication,24,main,post-registration
+AnnouncementReturn,kept,1996,publication,24,main,post-registration
+AssetGrowth,kept,2008,publication,24,main,post-registration
+BM,lost: cohort has no eligible control,1980,publication,24,main,post-registration
+BMdec,kept,1992,publication,24,main,post-registration
+BPEBM,kept,2007,publication,24,main,post-registration
+Beta,kept,1973,publication,24,main,post-registration
+BetaFP,kept,2014,publication,24,main,post-registration
+BetaLiquidityPS,kept,2003,publication,24,main,post-registration
+BetaTailRisk,kept,2014,publication,24,main,post-registration
+BidAskSpread,kept,1986,publication,24,main,post-registration
+BookLeverage,kept,1992,publication,24,main,post-registration
+BrandInvest,kept,2014,publication,24,main,post-registration
+CBOperProf,lost: cohort has no eligible control,2016,publication,24,main,post-registration
+CF,kept,1994,publication,24,main,post-registration
+CPVolSpread,kept,2009,publication,24,main,post-registration
+Cash,kept,2012,publication,24,main,post-registration
+CashProd,kept,2009,publication,24,main,post-registration
+ChAssetTurnover,kept,2008,publication,24,main,post-registration
+ChEQ,kept,2010,publication,24,main,post-registration
+ChForecastAccrual,kept,2004,publication,24,main,post-registration
+ChInv,kept,2002,publication,24,main,post-registration
+ChInvIA,kept,1998,publication,24,main,post-registration
+ChNAnalyst,kept,2008,publication,24,main,post-registration
+ChNNCOA,kept,2008,publication,24,main,post-registration
+ChNWC,kept,2008,publication,24,main,post-registration
+ChTax,kept,2011,publication,24,main,post-registration
+ChangeInRecommendation,kept,2004,publication,24,main,post-registration
+CitationsRD,lost: cohort has no eligible control,2013,publication,24,main,post-registration
+CompEquIss,kept,2006,publication,24,main,post-registration
+CompositeDebtIssuance,kept,2008,publication,24,main,post-registration
+ConsRecomm,kept,2001,publication,24,main,post-registration
+ConvDebt,lost: cohort has no eligible control,2016,publication,24,main,post-registration
+CoskewACX,kept,2006,publication,24,main,post-registration
+Coskewness,kept,2000,publication,24,main,post-registration
+CredRatDG,kept,2001,publication,24,main,post-registration
+CustomerMomentum,kept,2008,publication,24,main,post-registration
+DebtIssuance,kept,1999,publication,24,main,post-registration
+DelBreadth,kept,2002,publication,24,main,post-registration
+DelCOA,kept,2005,publication,24,main,post-registration
+DelCOL,kept,2005,publication,24,main,post-registration
+DelDRC,lost: cohort has no eligible control,2013,publication,24,main,post-registration
+DelEqu,kept,2005,publication,24,main,post-registration
+DelFINL,kept,2005,publication,24,main,post-registration
+DelLTI,kept,2005,publication,24,main,post-registration
+DelNetFin,kept,2005,publication,24,main,post-registration
+DivInit,kept,1995,publication,24,main,post-registration
+DivOmit,kept,1995,publication,24,main,post-registration
+DivSeason,lost: cohort has no eligible control,2013,publication,24,main,post-registration
+DivYieldST,kept,1979,publication,24,main,post-registration
+DolVol,kept,1998,publication,24,main,post-registration
+DownRecomm,kept,2001,publication,24,main,post-registration
+EBM,kept,2007,publication,24,main,post-registration
+EP,kept,1977,publication,24,main,post-registration
+EarnSupBig,kept,2007,publication,24,main,post-registration
+EarningsConsistency,kept,2009,publication,24,main,post-registration
+EarningsForecastDisparity,kept,2011,publication,24,main,post-registration
+EarningsStreak,kept,2012,publication,24,main,post-registration
+EarningsSurprise,kept,1984,publication,24,main,post-registration
+EntMult,kept,2011,publication,24,main,post-registration
+EquityDuration,kept,2004,publication,24,main,post-registration
+ExchSwitch,kept,1995,publication,24,main,post-registration
+ExclExp,kept,2003,publication,24,main,post-registration
+FEPS,kept,2006,publication,24,main,post-registration
+FR,kept,2006,publication,24,main,post-registration
+FirmAge,kept,1984,publication,24,main,post-registration
+FirmAgeMom,kept,2006,publication,24,main,post-registration
+ForecastDispersion,kept,2002,publication,24,main,post-registration
+Frontier,kept,2009,publication,24,main,post-registration
+GP,lost: cohort has no eligible control,2013,publication,24,main,post-registration
+GrAdExp,kept,2014,publication,24,main,post-registration
+GrLTNOA,kept,2003,publication,24,main,post-registration
+GrSaleToGrInv,kept,1998,publication,24,main,post-registration
+GrSaleToGrOverhead,kept,1998,publication,24,main,post-registration
+Herf,kept,2006,publication,24,main,post-registration
+HerfAsset,kept,2006,publication,24,main,post-registration
+HerfBE,kept,2006,publication,24,main,post-registration
+High52,kept,2004,publication,24,main,post-registration
+IO_ShortInterest,kept,2005,publication,24,main,post-registration
+IdioVol3F,kept,2006,publication,24,main,post-registration
+IdioVolAHT,kept,2003,publication,24,main,post-registration
+Illiquidity,kept,2002,publication,24,main,post-registration
+IndIPO,kept,1991,publication,24,main,post-registration
+IndMom,kept,1999,publication,24,main,post-registration
+IndRetBig,kept,2007,publication,24,main,post-registration
+IntMom,kept,2012,publication,24,main,post-registration
+IntanBM,kept,2006,publication,24,main,post-registration
+IntanCFP,kept,2006,publication,24,main,post-registration
+IntanEP,kept,2006,publication,24,main,post-registration
+IntanSP,kept,2006,publication,24,main,post-registration
+InvGrowth,kept,2012,publication,24,main,post-registration
+InvestPPEInv,kept,2008,publication,24,main,post-registration
+Investment,kept,2004,publication,24,main,post-registration
+LRreversal,kept,1985,publication,24,main,post-registration
+Leverage,lost: cohort has no eligible control,1988,publication,24,main,post-registration
+MRreversal,kept,1985,publication,24,main,post-registration
+MS,kept,2005,publication,24,main,post-registration
+MaxRet,kept,2011,publication,24,main,post-registration
+MeanRankRevGrowth,kept,1994,publication,24,main,post-registration
+Mom12m,kept,1993,publication,24,main,post-registration
+Mom12mOffSeason,kept,2008,publication,24,main,post-registration
+Mom6m,kept,1993,publication,24,main,post-registration
+Mom6mJunk,kept,2007,publication,24,main,post-registration
+MomOffSeason,kept,2008,publication,24,main,post-registration
+MomOffSeason06YrPlus,kept,2008,publication,24,main,post-registration
+MomOffSeason11YrPlus,kept,2008,publication,24,main,post-registration
+MomOffSeason16YrPlus,kept,2008,publication,24,main,post-registration
+MomRev,kept,2006,publication,24,main,post-registration
+MomSeason,kept,2008,publication,24,main,post-registration
+MomSeason06YrPlus,kept,2008,publication,24,main,post-registration
+MomSeason11YrPlus,kept,2008,publication,24,main,post-registration
+MomSeason16YrPlus,kept,2008,publication,24,main,post-registration
+MomSeasonShort,kept,2008,publication,24,main,post-registration
+MomVol,kept,2000,publication,24,main,post-registration
+NOA,kept,2004,publication,24,main,post-registration
+NetDebtFinance,kept,2006,publication,24,main,post-registration
+NetDebtPrice,kept,2007,publication,24,main,post-registration
+NetEquityFinance,kept,2006,publication,24,main,post-registration
+NetPayoutYield,kept,2007,publication,24,main,post-registration
+NumEarnIncrease,kept,2012,publication,24,main,post-registration
+OPLeverage,kept,2011,publication,24,main,post-registration
+OScore,kept,1998,publication,24,main,post-registration
+OperProf,kept,2006,publication,24,main,post-registration
+OperProfRD,lost: cohort has no eligible control,2016,publication,24,main,post-registration
+OptionVolume1,kept,2012,publication,24,main,post-registration
+OptionVolume2,kept,2012,publication,24,main,post-registration
+OrderBacklog,kept,2003,publication,24,main,post-registration
+OrderBacklogChg,kept,2007,publication,24,main,post-registration
+OrgCap,lost: cohort has no eligible control,2013,publication,24,main,post-registration
+PS,kept,2000,publication,24,main,post-registration
+PayoutYield,kept,2007,publication,24,main,post-registration
+PctAcc,kept,2011,publication,24,main,post-registration
+PctTotAcc,kept,2011,publication,24,main,post-registration
+PredictedFE,kept,1998,publication,24,main,post-registration
+Price,kept,1973,publication,24,main,post-registration
+PriceDelayRsq,kept,2005,publication,24,main,post-registration
+PriceDelaySlope,kept,2005,publication,24,main,post-registration
+PriceDelayTstat,kept,2005,publication,24,main,post-registration
+ProbInformedTrading,kept,2002,publication,24,main,post-registration
+RD,kept,2001,publication,24,main,post-registration
+RDAbility,lost: cohort has no eligible control,2013,publication,24,main,post-registration
+RDIPO,kept,2006,publication,24,main,post-registration
+RDS,kept,2011,publication,24,main,post-registration
+RDcap,kept,2011,publication,24,main,post-registration
+REV6,kept,1996,publication,24,main,post-registration
+RIO_Disp,kept,2005,publication,24,main,post-registration
+RIO_MB,kept,2005,publication,24,main,post-registration
+RIO_Turnover,kept,2005,publication,24,main,post-registration
+RIO_Volatility,kept,2005,publication,24,main,post-registration
+RIVolSpread,kept,2009,publication,24,main,post-registration
+RealizedVol,kept,2006,publication,24,main,post-registration
+Recomm_ShortInterest,kept,2011,publication,24,main,post-registration
+ResidualMomentum,kept,2011,publication,24,main,post-registration
+ReturnSkew,lost: cohort has no eligible control,2015,publication,24,main,post-registration
+ReturnSkew3F,lost: cohort has no eligible control,2015,publication,24,main,post-registration
+RevenueSurprise,kept,2006,publication,24,main,post-registration
+RoE,kept,1996,publication,24,main,post-registration
+SP,kept,1996,publication,24,main,post-registration
+STreversal,kept,1990,publication,24,main,post-registration
+ShareIss1Y,kept,2008,publication,24,main,post-registration
+ShareIss5Y,kept,2006,publication,24,main,post-registration
+ShareRepurchase,kept,1995,publication,24,main,post-registration
+ShareVol,kept,1998,publication,24,main,post-registration
+ShortInterest,kept,2001,publication,24,main,post-registration
+Size,lost: cohort has no eligible control,1981,publication,24,main,post-registration
+SmileSlope,kept,2011,publication,24,main,post-registration
+Spinoff,kept,1993,publication,24,main,post-registration
+SurpriseRD,kept,2004,publication,24,main,post-registration
+Tax,kept,2004,publication,24,main,post-registration
+TotalAccruals,kept,2005,publication,24,main,post-registration
+TrendFactor,lost: cohort has no eligible control,2016,publication,24,main,post-registration
+UpRecomm,kept,2001,publication,24,main,post-registration
+VarCF,kept,1996,publication,24,main,post-registration
+VolMkt,kept,1996,publication,24,main,post-registration
+VolSD,kept,2001,publication,24,main,post-registration
+VolumeTrend,kept,1996,publication,24,main,post-registration
+XFIN,kept,2006,publication,24,main,post-registration
+betaVIX,kept,2006,publication,24,main,post-registration
+cfp,kept,2004,publication,24,main,post-registration
+dCPVolSpread,kept,2014,publication,24,main,post-registration
+dNoa,kept,2004,publication,24,main,post-registration
+dVolCall,kept,2014,publication,24,main,post-registration
+dVolPut,kept,2014,publication,24,main,post-registration
+fgr5yrLag,kept,1996,publication,24,main,post-registration
+grcapx,kept,2006,publication,24,main,post-registration
+grcapx3y,kept,2006,publication,24,main,post-registration
+hire,kept,2014,publication,24,main,post-registration
+iomom_cust,kept,2010,publication,24,main,post-registration
+iomom_supp,kept,2010,publication,24,main,post-registration
+realestate,kept,2010,publication,24,main,post-registration
+retConglomerate,kept,2012,publication,24,main,post-registration
+roaq,kept,2010,publication,24,main,post-registration
+sfe,kept,2001,publication,24,main,post-registration
+sinAlgo,kept,2009,publication,24,main,post-registration
+skew1,kept,2010,publication,24,main,post-registration
+std_turn,kept,2001,publication,24,main,post-registration
+tang,kept,2009,publication,24,main,post-registration
+zerotrade12M,kept,2006,publication,24,main,post-registration
+zerotrade1M,kept,2006,publication,24,main,post-registration
+zerotrade6M,kept,2006,publication,24,main,post-registration
+AM,kept,1992,publication,24,fewer_before,post-registration
+AOP,kept,1998,publication,24,fewer_before,post-registration
+AbnormalAccruals,kept,2001,publication,24,fewer_before,post-registration
+Accruals,kept,1996,publication,24,fewer_before,post-registration
+AccrualsBM,kept,2004,publication,24,fewer_before,post-registration
+AdExp,kept,2001,publication,24,fewer_before,post-registration
+AgeIPO,kept,1991,publication,24,fewer_before,post-registration
+AnalystRevision,kept,1984,publication,24,fewer_before,post-registration
+AnalystValue,kept,1998,publication,24,fewer_before,post-registration
+AnnouncementReturn,kept,1996,publication,24,fewer_before,post-registration
+AssetGrowth,kept,2008,publication,24,fewer_before,post-registration
+BM,lost: cohort has no eligible control,1980,publication,24,fewer_before,post-registration
+BMdec,kept,1992,publication,24,fewer_before,post-registration
+BPEBM,kept,2007,publication,24,fewer_before,post-registration
+Beta,kept,1973,publication,24,fewer_before,post-registration
+BetaFP,kept,2014,publication,24,fewer_before,post-registration
+BetaLiquidityPS,kept,2003,publication,24,fewer_before,post-registration
+BetaTailRisk,kept,2014,publication,24,fewer_before,post-registration
+BidAskSpread,kept,1986,publication,24,fewer_before,post-registration
+BookLeverage,kept,1992,publication,24,fewer_before,post-registration
+BrandInvest,kept,2014,publication,24,fewer_before,post-registration
+CBOperProf,lost: cohort has no eligible control,2016,publication,24,fewer_before,post-registration
+CF,kept,1994,publication,24,fewer_before,post-registration
+CPVolSpread,kept,2009,publication,24,fewer_before,post-registration
+Cash,kept,2012,publication,24,fewer_before,post-registration
+CashProd,kept,2009,publication,24,fewer_before,post-registration
+ChAssetTurnover,kept,2008,publication,24,fewer_before,post-registration
+ChEQ,kept,2010,publication,24,fewer_before,post-registration
+ChForecastAccrual,kept,2004,publication,24,fewer_before,post-registration
+ChInv,kept,2002,publication,24,fewer_before,post-registration
+ChInvIA,kept,1998,publication,24,fewer_before,post-registration
+ChNAnalyst,kept,2008,publication,24,fewer_before,post-registration
+ChNNCOA,kept,2008,publication,24,fewer_before,post-registration
+ChNWC,kept,2008,publication,24,fewer_before,post-registration
+ChTax,kept,2011,publication,24,fewer_before,post-registration
+ChangeInRecommendation,kept,2004,publication,24,fewer_before,post-registration
+CitationsRD,lost: cohort has no eligible control,2013,publication,24,fewer_before,post-registration
+CompEquIss,kept,2006,publication,24,fewer_before,post-registration
+CompositeDebtIssuance,kept,2008,publication,24,fewer_before,post-registration
+ConsRecomm,kept,2001,publication,24,fewer_before,post-registration
+ConvDebt,lost: cohort has no eligible control,2016,publication,24,fewer_before,post-registration
+CoskewACX,kept,2006,publication,24,fewer_before,post-registration
+Coskewness,kept,2000,publication,24,fewer_before,post-registration
+CredRatDG,kept,2001,publication,24,fewer_before,post-registration
+CustomerMomentum,kept,2008,publication,24,fewer_before,post-registration
+DebtIssuance,kept,1999,publication,24,fewer_before,post-registration
+DelBreadth,kept,2002,publication,24,fewer_before,post-registration
+DelCOA,kept,2005,publication,24,fewer_before,post-registration
+DelCOL,kept,2005,publication,24,fewer_before,post-registration
+DelDRC,lost: cohort has no eligible control,2013,publication,24,fewer_before,post-registration
+DelEqu,kept,2005,publication,24,fewer_before,post-registration
+DelFINL,kept,2005,publication,24,fewer_before,post-registration
+DelLTI,kept,2005,publication,24,fewer_before,post-registration
+DelNetFin,kept,2005,publication,24,fewer_before,post-registration
+DivInit,kept,1995,publication,24,fewer_before,post-registration
+DivOmit,kept,1995,publication,24,fewer_before,post-registration
+DivSeason,lost: cohort has no eligible control,2013,publication,24,fewer_before,post-registration
+DivYieldST,kept,1979,publication,24,fewer_before,post-registration
+DolVol,kept,1998,publication,24,fewer_before,post-registration
+DownRecomm,kept,2001,publication,24,fewer_before,post-registration
+EBM,kept,2007,publication,24,fewer_before,post-registration
+EP,kept,1977,publication,24,fewer_before,post-registration
+EarnSupBig,kept,2007,publication,24,fewer_before,post-registration
+EarningsConsistency,kept,2009,publication,24,fewer_before,post-registration
+EarningsForecastDisparity,kept,2011,publication,24,fewer_before,post-registration
+EarningsStreak,kept,2012,publication,24,fewer_before,post-registration
+EarningsSurprise,kept,1984,publication,24,fewer_before,post-registration
+EntMult,kept,2011,publication,24,fewer_before,post-registration
+EquityDuration,kept,2004,publication,24,fewer_before,post-registration
+ExchSwitch,kept,1995,publication,24,fewer_before,post-registration
+ExclExp,kept,2003,publication,24,fewer_before,post-registration
+FEPS,kept,2006,publication,24,fewer_before,post-registration
+FR,kept,2006,publication,24,fewer_before,post-registration
+FirmAge,kept,1984,publication,24,fewer_before,post-registration
+FirmAgeMom,kept,2006,publication,24,fewer_before,post-registration
+ForecastDispersion,kept,2002,publication,24,fewer_before,post-registration
+Frontier,kept,2009,publication,24,fewer_before,post-registration
+GP,lost: cohort has no eligible control,2013,publication,24,fewer_before,post-registration
+GrAdExp,kept,2014,publication,24,fewer_before,post-registration
+GrLTNOA,kept,2003,publication,24,fewer_before,post-registration
+GrSaleToGrInv,kept,1998,publication,24,fewer_before,post-registration
+GrSaleToGrOverhead,kept,1998,publication,24,fewer_before,post-registration
+Herf,kept,2006,publication,24,fewer_before,post-registration
+HerfAsset,kept,2006,publication,24,fewer_before,post-registration
+HerfBE,kept,2006,publication,24,fewer_before,post-registration
+High52,kept,2004,publication,24,fewer_before,post-registration
+IO_ShortInterest,kept,2005,publication,24,fewer_before,post-registration
+IdioVol3F,kept,2006,publication,24,fewer_before,post-registration
+IdioVolAHT,kept,2003,publication,24,fewer_before,post-registration
+Illiquidity,kept,2002,publication,24,fewer_before,post-registration
+IndIPO,kept,1991,publication,24,fewer_before,post-registration
+IndMom,kept,1999,publication,24,fewer_before,post-registration
+IndRetBig,kept,2007,publication,24,fewer_before,post-registration
+IntMom,kept,2012,publication,24,fewer_before,post-registration
+IntanBM,kept,2006,publication,24,fewer_before,post-registration
+IntanCFP,kept,2006,publication,24,fewer_before,post-registration
+IntanEP,kept,2006,publication,24,fewer_before,post-registration
+IntanSP,kept,2006,publication,24,fewer_before,post-registration
+InvGrowth,kept,2012,publication,24,fewer_before,post-registration
+InvestPPEInv,kept,2008,publication,24,fewer_before,post-registration
+Investment,kept,2004,publication,24,fewer_before,post-registration
+LRreversal,kept,1985,publication,24,fewer_before,post-registration
+Leverage,lost: cohort has no eligible control,1988,publication,24,fewer_before,post-registration
+MRreversal,kept,1985,publication,24,fewer_before,post-registration
+MS,kept,2005,publication,24,fewer_before,post-registration
+MaxRet,kept,2011,publication,24,fewer_before,post-registration
+MeanRankRevGrowth,kept,1994,publication,24,fewer_before,post-registration
+Mom12m,kept,1993,publication,24,fewer_before,post-registration
+Mom12mOffSeason,kept,2008,publication,24,fewer_before,post-registration
+Mom6m,kept,1993,publication,24,fewer_before,post-registration
+Mom6mJunk,kept,2007,publication,24,fewer_before,post-registration
+MomOffSeason,kept,2008,publication,24,fewer_before,post-registration
+MomOffSeason06YrPlus,kept,2008,publication,24,fewer_before,post-registration
+MomOffSeason11YrPlus,kept,2008,publication,24,fewer_before,post-registration
+MomOffSeason16YrPlus,kept,2008,publication,24,fewer_before,post-registration
+MomRev,kept,2006,publication,24,fewer_before,post-registration
+MomSeason,kept,2008,publication,24,fewer_before,post-registration
+MomSeason06YrPlus,kept,2008,publication,24,fewer_before,post-registration
+MomSeason11YrPlus,kept,2008,publication,24,fewer_before,post-registration
+MomSeason16YrPlus,kept,2008,publication,24,fewer_before,post-registration
+MomSeasonShort,kept,2008,publication,24,fewer_before,post-registration
+MomVol,kept,2000,publication,24,fewer_before,post-registration
+NOA,kept,2004,publication,24,fewer_before,post-registration
+NetDebtFinance,kept,2006,publication,24,fewer_before,post-registration
+NetDebtPrice,kept,2007,publication,24,fewer_before,post-registration
+NetEquityFinance,kept,2006,publication,24,fewer_before,post-registration
+NetPayoutYield,kept,2007,publication,24,fewer_before,post-registration
+NumEarnIncrease,kept,2012,publication,24,fewer_before,post-registration
+OPLeverage,kept,2011,publication,24,fewer_before,post-registration
+OScore,kept,1998,publication,24,fewer_before,post-registration
+OperProf,kept,2006,publication,24,fewer_before,post-registration
+OperProfRD,lost: cohort has no eligible control,2016,publication,24,fewer_before,post-registration
+OptionVolume1,kept,2012,publication,24,fewer_before,post-registration
+OptionVolume2,kept,2012,publication,24,fewer_before,post-registration
+OrderBacklog,kept,2003,publication,24,fewer_before,post-registration
+OrderBacklogChg,kept,2007,publication,24,fewer_before,post-registration
+OrgCap,lost: cohort has no eligible control,2013,publication,24,fewer_before,post-registration
+PS,kept,2000,publication,24,fewer_before,post-registration
+PayoutYield,kept,2007,publication,24,fewer_before,post-registration
+PctAcc,kept,2011,publication,24,fewer_before,post-registration
+PctTotAcc,kept,2011,publication,24,fewer_before,post-registration
+PredictedFE,kept,1998,publication,24,fewer_before,post-registration
+Price,kept,1973,publication,24,fewer_before,post-registration
+PriceDelayRsq,kept,2005,publication,24,fewer_before,post-registration
+PriceDelaySlope,kept,2005,publication,24,fewer_before,post-registration
+PriceDelayTstat,kept,2005,publication,24,fewer_before,post-registration
+ProbInformedTrading,kept,2002,publication,24,fewer_before,post-registration
+RD,kept,2001,publication,24,fewer_before,post-registration
+RDAbility,lost: cohort has no eligible control,2013,publication,24,fewer_before,post-registration
+RDIPO,kept,2006,publication,24,fewer_before,post-registration
+RDS,kept,2011,publication,24,fewer_before,post-registration
+RDcap,kept,2011,publication,24,fewer_before,post-registration
+REV6,kept,1996,publication,24,fewer_before,post-registration
+RIO_Disp,kept,2005,publication,24,fewer_before,post-registration
+RIO_MB,kept,2005,publication,24,fewer_before,post-registration
+RIO_Turnover,kept,2005,publication,24,fewer_before,post-registration
+RIO_Volatility,kept,2005,publication,24,fewer_before,post-registration
+RIVolSpread,kept,2009,publication,24,fewer_before,post-registration
+RealizedVol,kept,2006,publication,24,fewer_before,post-registration
+Recomm_ShortInterest,kept,2011,publication,24,fewer_before,post-registration
+ResidualMomentum,kept,2011,publication,24,fewer_before,post-registration
+ReturnSkew,lost: cohort has no eligible control,2015,publication,24,fewer_before,post-registration
+ReturnSkew3F,lost: cohort has no eligible control,2015,publication,24,fewer_before,post-registration
+RevenueSurprise,kept,2006,publication,24,fewer_before,post-registration
+RoE,kept,1996,publication,24,fewer_before,post-registration
+SP,kept,1996,publication,24,fewer_before,post-registration
+STreversal,kept,1990,publication,24,fewer_before,post-registration
+ShareIss1Y,kept,2008,publication,24,fewer_before,post-registration
+ShareIss5Y,kept,2006,publication,24,fewer_before,post-registration
+ShareRepurchase,kept,1995,publication,24,fewer_before,post-registration
+ShareVol,kept,1998,publication,24,fewer_before,post-registration
+ShortInterest,kept,2001,publication,24,fewer_before,post-registration
+Size,lost: cohort has no eligible control,1981,publication,24,fewer_before,post-registration
+SmileSlope,kept,2011,publication,24,fewer_before,post-registration
+Spinoff,kept,1993,publication,24,fewer_before,post-registration
+SurpriseRD,kept,2004,publication,24,fewer_before,post-registration
+Tax,kept,2004,publication,24,fewer_before,post-registration
+TotalAccruals,kept,2005,publication,24,fewer_before,post-registration
+TrendFactor,lost: cohort has no eligible control,2016,publication,24,fewer_before,post-registration
+UpRecomm,kept,2001,publication,24,fewer_before,post-registration
+VarCF,kept,1996,publication,24,fewer_before,post-registration
+VolMkt,kept,1996,publication,24,fewer_before,post-registration
+VolSD,kept,2001,publication,24,fewer_before,post-registration
+VolumeTrend,kept,1996,publication,24,fewer_before,post-registration
+XFIN,kept,2006,publication,24,fewer_before,post-registration
+betaVIX,kept,2006,publication,24,fewer_before,post-registration
+cfp,kept,2004,publication,24,fewer_before,post-registration
+dCPVolSpread,kept,2014,publication,24,fewer_before,post-registration
+dNoa,kept,2004,publication,24,fewer_before,post-registration
+dVolCall,kept,2014,publication,24,fewer_before,post-registration
+dVolPut,kept,2014,publication,24,fewer_before,post-registration
+fgr5yrLag,kept,1996,publication,24,fewer_before,post-registration
+grcapx,kept,2006,publication,24,fewer_before,post-registration
+grcapx3y,kept,2006,publication,24,fewer_before,post-registration
+hire,kept,2014,publication,24,fewer_before,post-registration
+iomom_cust,kept,2010,publication,24,fewer_before,post-registration
+iomom_supp,kept,2010,publication,24,fewer_before,post-registration
+realestate,kept,2010,publication,24,fewer_before,post-registration
+retConglomerate,kept,2012,publication,24,fewer_before,post-registration
+roaq,kept,2010,publication,24,fewer_before,post-registration
+sfe,kept,2001,publication,24,fewer_before,post-registration
+sinAlgo,kept,2009,publication,24,fewer_before,post-registration
+skew1,kept,2010,publication,24,fewer_before,post-registration
+std_turn,kept,2001,publication,24,fewer_before,post-registration
+tang,kept,2009,publication,24,fewer_before,post-registration
+zerotrade12M,kept,2006,publication,24,fewer_before,post-registration
+zerotrade1M,kept,2006,publication,24,fewer_before,post-registration
+zerotrade6M,kept,2006,publication,24,fewer_before,post-registration
+AM,lost: too few post-sample years before publication,1992,publication,36,main,post-registration
+AOP,kept,1998,publication,36,main,post-registration
+AbnormalAccruals,kept,2001,publication,36,main,post-registration
+Accruals,kept,1996,publication,36,main,post-registration
+AccrualsBM,kept,2004,publication,36,main,post-registration
+AdExp,kept,2001,publication,36,main,post-registration
+AgeIPO,kept,1991,publication,36,main,post-registration
+AnalystRevision,kept,1984,publication,36,main,post-registration
+AnalystValue,kept,1998,publication,36,main,post-registration
+AnnouncementReturn,kept,1996,publication,36,main,post-registration
+AssetGrowth,kept,2008,publication,36,main,post-registration
+BM,lost: cohort has no eligible control,1980,publication,36,main,post-registration
+BMdec,lost: too few post-sample years before publication,1992,publication,36,main,post-registration
+BPEBM,kept,2007,publication,36,main,post-registration
+Beta,lost: cohort has no eligible control,1973,publication,36,main,post-registration
+BetaFP,lost: too few post-sample years before publication,2014,publication,36,main,post-registration
+BetaLiquidityPS,kept,2003,publication,36,main,post-registration
+BetaTailRisk,lost: cohort has no eligible control,2014,publication,36,main,post-registration
+BidAskSpread,lost: cohort has no eligible control,1986,publication,36,main,post-registration
+BookLeverage,lost: too few post-sample years before publication,1992,publication,36,main,post-registration
+BrandInvest,lost: cohort has no eligible control,2014,publication,36,main,post-registration
+CBOperProf,lost: too few post-sample years before publication,2016,publication,36,main,post-registration
+CF,kept,1994,publication,36,main,post-registration
+CPVolSpread,lost: cohort has no eligible control,2009,publication,36,main,post-registration
+Cash,lost: cohort has no eligible control,2012,publication,36,main,post-registration
+CashProd,lost: cohort has no eligible control,2009,publication,36,main,post-registration
+ChAssetTurnover,kept,2008,publication,36,main,post-registration
+ChEQ,kept,2010,publication,36,main,post-registration
+ChForecastAccrual,kept,2004,publication,36,main,post-registration
+ChInv,kept,2002,publication,36,main,post-registration
+ChInvIA,kept,1998,publication,36,main,post-registration
+ChNAnalyst,kept,2008,publication,36,main,post-registration
+ChNNCOA,kept,2008,publication,36,main,post-registration
+ChNWC,kept,2008,publication,36,main,post-registration
+ChTax,lost: cohort has no eligible control,2011,publication,36,main,post-registration
+ChangeInRecommendation,kept,2004,publication,36,main,post-registration
+CitationsRD,lost: cohort has no eligible control,2013,publication,36,main,post-registration
+CompEquIss,kept,2006,publication,36,main,post-registration
+CompositeDebtIssuance,kept,2008,publication,36,main,post-registration
+ConsRecomm,kept,2001,publication,36,main,post-registration
+ConvDebt,lost: cohort has no eligible control,2016,publication,36,main,post-registration
+CoskewACX,kept,2006,publication,36,main,post-registration
+Coskewness,kept,2000,publication,36,main,post-registration
+CredRatDG,kept,2001,publication,36,main,post-registration
+CustomerMomentum,kept,2008,publication,36,main,post-registration
+DebtIssuance,kept,1999,publication,36,main,post-registration
+DelBreadth,kept,2002,publication,36,main,post-registration
+DelCOA,kept,2005,publication,36,main,post-registration
+DelCOL,kept,2005,publication,36,main,post-registration
+DelDRC,lost: cohort has no eligible control,2013,publication,36,main,post-registration
+DelEqu,kept,2005,publication,36,main,post-registration
+DelFINL,kept,2005,publication,36,main,post-registration
+DelLTI,kept,2005,publication,36,main,post-registration
+DelNetFin,kept,2005,publication,36,main,post-registration
+DivInit,kept,1995,publication,36,main,post-registration
+DivOmit,kept,1995,publication,36,main,post-registration
+DivSeason,lost: too few post-sample years before publication,2013,publication,36,main,post-registration
+DivYieldST,lost: too few post-sample years before publication,1979,publication,36,main,post-registration
+DolVol,kept,1998,publication,36,main,post-registration
+DownRecomm,kept,2001,publication,36,main,post-registration
+EBM,kept,2007,publication,36,main,post-registration
+EP,lost: cohort has no eligible control,1977,publication,36,main,post-registration
+EarnSupBig,kept,2007,publication,36,main,post-registration
+EarningsConsistency,lost: cohort has no eligible control,2009,publication,36,main,post-registration
+EarningsForecastDisparity,lost: cohort has no eligible control,2011,publication,36,main,post-registration
+EarningsStreak,lost: cohort has no eligible control,2012,publication,36,main,post-registration
+EarningsSurprise,kept,1984,publication,36,main,post-registration
+EntMult,lost: too few post-sample years before publication,2011,publication,36,main,post-registration
+EquityDuration,kept,2004,publication,36,main,post-registration
+ExchSwitch,kept,1995,publication,36,main,post-registration
+ExclExp,kept,2003,publication,36,main,post-registration
+FEPS,kept,2006,publication,36,main,post-registration
+FR,kept,2006,publication,36,main,post-registration
+FirmAge,kept,1984,publication,36,main,post-registration
+FirmAgeMom,kept,2006,publication,36,main,post-registration
+ForecastDispersion,lost: too few post-sample years before publication,2002,publication,36,main,post-registration
+Frontier,lost: cohort has no eligible control,2009,publication,36,main,post-registration
+GP,lost: cohort has no eligible control,2013,publication,36,main,post-registration
+GrAdExp,lost: cohort has no eligible control,2014,publication,36,main,post-registration
+GrLTNOA,kept,2003,publication,36,main,post-registration
+GrSaleToGrInv,kept,1998,publication,36,main,post-registration
+GrSaleToGrOverhead,kept,1998,publication,36,main,post-registration
+Herf,kept,2006,publication,36,main,post-registration
+HerfAsset,kept,2006,publication,36,main,post-registration
+HerfBE,kept,2006,publication,36,main,post-registration
+High52,kept,2004,publication,36,main,post-registration
+IO_ShortInterest,kept,2005,publication,36,main,post-registration
+IdioVol3F,kept,2006,publication,36,main,post-registration
+IdioVolAHT,kept,2003,publication,36,main,post-registration
+Illiquidity,kept,2002,publication,36,main,post-registration
+IndIPO,kept,1991,publication,36,main,post-registration
+IndMom,kept,1999,publication,36,main,post-registration
+IndRetBig,kept,2007,publication,36,main,post-registration
+IntMom,lost: too few post-sample years before publication,2012,publication,36,main,post-registration
+IntanBM,kept,2006,publication,36,main,post-registration
+IntanCFP,kept,2006,publication,36,main,post-registration
+IntanEP,kept,2006,publication,36,main,post-registration
+IntanSP,kept,2006,publication,36,main,post-registration
+InvGrowth,lost: cohort has no eligible control,2012,publication,36,main,post-registration
+InvestPPEInv,kept,2008,publication,36,main,post-registration
+Investment,kept,2004,publication,36,main,post-registration
+LRreversal,kept,1985,publication,36,main,post-registration
+Leverage,lost: cohort has no eligible control,1988,publication,36,main,post-registration
+MRreversal,kept,1985,publication,36,main,post-registration
+MS,kept,2005,publication,36,main,post-registration
+MaxRet,lost: cohort has no eligible control,2011,publication,36,main,post-registration
+MeanRankRevGrowth,kept,1994,publication,36,main,post-registration
+Mom12m,kept,1993,publication,36,main,post-registration
+Mom12mOffSeason,kept,2008,publication,36,main,post-registration
+Mom6m,kept,1993,publication,36,main,post-registration
+Mom6mJunk,kept,2007,publication,36,main,post-registration
+MomOffSeason,kept,2008,publication,36,main,post-registration
+MomOffSeason06YrPlus,kept,2008,publication,36,main,post-registration
+MomOffSeason11YrPlus,kept,2008,publication,36,main,post-registration
+MomOffSeason16YrPlus,kept,2008,publication,36,main,post-registration
+MomRev,kept,2006,publication,36,main,post-registration
+MomSeason,kept,2008,publication,36,main,post-registration
+MomSeason06YrPlus,kept,2008,publication,36,main,post-registration
+MomSeason11YrPlus,kept,2008,publication,36,main,post-registration
+MomSeason16YrPlus,kept,2008,publication,36,main,post-registration
+MomSeasonShort,kept,2008,publication,36,main,post-registration
+MomVol,kept,2000,publication,36,main,post-registration
+NOA,lost: too few post-sample years before publication,2004,publication,36,main,post-registration
+NetDebtFinance,kept,2006,publication,36,main,post-registration
+NetDebtPrice,kept,2007,publication,36,main,post-registration
+NetEquityFinance,kept,2006,publication,36,main,post-registration
+NetPayoutYield,kept,2007,publication,36,main,post-registration
+NumEarnIncrease,lost: cohort has no eligible control,2012,publication,36,main,post-registration
+OPLeverage,lost: cohort has no eligible control,2011,publication,36,main,post-registration
+OScore,kept,1998,publication,36,main,post-registration
+OperProf,kept,2006,publication,36,main,post-registration
+OperProfRD,lost: too few post-sample years before publication,2016,publication,36,main,post-registration
+OptionVolume1,lost: too few post-sample years before publication,2012,publication,36,main,post-registration
+OptionVolume2,lost: too few post-sample years before publication,2012,publication,36,main,post-registration
+OrderBacklog,kept,2003,publication,36,main,post-registration
+OrderBacklogChg,kept,2007,publication,36,main,post-registration
+OrgCap,lost: cohort has no eligible control,2013,publication,36,main,post-registration
+PS,kept,2000,publication,36,main,post-registration
+PayoutYield,kept,2007,publication,36,main,post-registration
+PctAcc,lost: cohort has no eligible control,2011,publication,36,main,post-registration
+PctTotAcc,lost: cohort has no eligible control,2011,publication,36,main,post-registration
+PredictedFE,kept,1998,publication,36,main,post-registration
+Price,lost: too few post-sample years before publication,1973,publication,36,main,post-registration
+PriceDelayRsq,kept,2005,publication,36,main,post-registration
+PriceDelaySlope,kept,2005,publication,36,main,post-registration
+PriceDelayTstat,kept,2005,publication,36,main,post-registration
+ProbInformedTrading,kept,2002,publication,36,main,post-registration
+RD,kept,2001,publication,36,main,post-registration
+RDAbility,lost: cohort has no eligible control,2013,publication,36,main,post-registration
+RDIPO,kept,2006,publication,36,main,post-registration
+RDS,lost: cohort has no eligible control,2011,publication,36,main,post-registration
+RDcap,lost: cohort has no eligible control,2011,publication,36,main,post-registration
+REV6,kept,1996,publication,36,main,post-registration
+RIO_Disp,lost: too few post-sample years before publication,2005,publication,36,main,post-registration
+RIO_MB,lost: too few post-sample years before publication,2005,publication,36,main,post-registration
+RIO_Turnover,lost: too few post-sample years before publication,2005,publication,36,main,post-registration
+RIO_Volatility,lost: too few post-sample years before publication,2005,publication,36,main,post-registration
+RIVolSpread,lost: cohort has no eligible control,2009,publication,36,main,post-registration
+RealizedVol,kept,2006,publication,36,main,post-registration
+Recomm_ShortInterest,lost: cohort has no eligible control,2011,publication,36,main,post-registration
+ResidualMomentum,lost: too few post-sample years before publication,2011,publication,36,main,post-registration
+ReturnSkew,lost: cohort has no eligible control,2015,publication,36,main,post-registration
+ReturnSkew3F,lost: cohort has no eligible control,2015,publication,36,main,post-registration
+RevenueSurprise,kept,2006,publication,36,main,post-registration
+RoE,kept,1996,publication,36,main,post-registration
+SP,kept,1996,publication,36,main,post-registration
+STreversal,lost: cohort has no eligible control,1990,publication,36,main,post-registration
+ShareIss1Y,kept,2008,publication,36,main,post-registration
+ShareIss5Y,kept,2006,publication,36,main,post-registration
+ShareRepurchase,kept,1995,publication,36,main,post-registration
+ShareVol,kept,1998,publication,36,main,post-registration
+ShortInterest,kept,2001,publication,36,main,post-registration
+Size,lost: cohort has no eligible control,1981,publication,36,main,post-registration
+SmileSlope,lost: cohort has no eligible control,2011,publication,36,main,post-registration
+Spinoff,kept,1993,publication,36,main,post-registration
+SurpriseRD,kept,2004,publication,36,main,post-registration
+Tax,kept,2004,publication,36,main,post-registration
+TotalAccruals,kept,2005,publication,36,main,post-registration
+TrendFactor,lost: too few post-sample years before publication,2016,publication,36,main,post-registration
+UpRecomm,kept,2001,publication,36,main,post-registration
+VarCF,kept,1996,publication,36,main,post-registration
+VolMkt,kept,1996,publication,36,main,post-registration
+VolSD,kept,2001,publication,36,main,post-registration
+VolumeTrend,kept,1996,publication,36,main,post-registration
+XFIN,kept,2006,publication,36,main,post-registration
+betaVIX,kept,2006,publication,36,main,post-registration
+cfp,kept,2004,publication,36,main,post-registration
+dCPVolSpread,lost: cohort has no eligible control,2014,publication,36,main,post-registration
+dNoa,lost: too few post-sample years before publication,2004,publication,36,main,post-registration
+dVolCall,lost: cohort has no eligible control,2014,publication,36,main,post-registration
+dVolPut,lost: cohort has no eligible control,2014,publication,36,main,post-registration
+fgr5yrLag,kept,1996,publication,36,main,post-registration
+grcapx,kept,2006,publication,36,main,post-registration
+grcapx3y,kept,2006,publication,36,main,post-registration
+hire,lost: cohort has no eligible control,2014,publication,36,main,post-registration
+iomom_cust,kept,2010,publication,36,main,post-registration
+iomom_supp,kept,2010,publication,36,main,post-registration
+realestate,kept,2010,publication,36,main,post-registration
+retConglomerate,lost: cohort has no eligible control,2012,publication,36,main,post-registration
+roaq,kept,2010,publication,36,main,post-registration
+sfe,kept,2001,publication,36,main,post-registration
+sinAlgo,lost: cohort has no eligible control,2009,publication,36,main,post-registration
+skew1,kept,2010,publication,36,main,post-registration
+std_turn,kept,2001,publication,36,main,post-registration
+tang,lost: cohort has no eligible control,2009,publication,36,main,post-registration
+zerotrade12M,kept,2006,publication,36,main,post-registration
+zerotrade1M,kept,2006,publication,36,main,post-registration
+zerotrade6M,kept,2006,publication,36,main,post-registration
+AM,kept,1992,publication,36,fewer_before,post-registration
+AOP,kept,1998,publication,36,fewer_before,post-registration
+AbnormalAccruals,kept,2001,publication,36,fewer_before,post-registration
+Accruals,kept,1996,publication,36,fewer_before,post-registration
+AccrualsBM,kept,2004,publication,36,fewer_before,post-registration
+AdExp,kept,2001,publication,36,fewer_before,post-registration
+AgeIPO,kept,1991,publication,36,fewer_before,post-registration
+AnalystRevision,kept,1984,publication,36,fewer_before,post-registration
+AnalystValue,kept,1998,publication,36,fewer_before,post-registration
+AnnouncementReturn,kept,1996,publication,36,fewer_before,post-registration
+AssetGrowth,kept,2008,publication,36,fewer_before,post-registration
+BM,lost: cohort has no eligible control,1980,publication,36,fewer_before,post-registration
+BMdec,kept,1992,publication,36,fewer_before,post-registration
+BPEBM,kept,2007,publication,36,fewer_before,post-registration
+Beta,lost: cohort has no eligible control,1973,publication,36,fewer_before,post-registration
+BetaFP,lost: cohort has no eligible control,2014,publication,36,fewer_before,post-registration
+BetaLiquidityPS,kept,2003,publication,36,fewer_before,post-registration
+BetaTailRisk,lost: cohort has no eligible control,2014,publication,36,fewer_before,post-registration
+BidAskSpread,lost: cohort has no eligible control,1986,publication,36,fewer_before,post-registration
+BookLeverage,kept,1992,publication,36,fewer_before,post-registration
+BrandInvest,lost: cohort has no eligible control,2014,publication,36,fewer_before,post-registration
+CBOperProf,lost: cohort has no eligible control,2016,publication,36,fewer_before,post-registration
+CF,kept,1994,publication,36,fewer_before,post-registration
+CPVolSpread,lost: cohort has no eligible control,2009,publication,36,fewer_before,post-registration
+Cash,lost: cohort has no eligible control,2012,publication,36,fewer_before,post-registration
+CashProd,lost: cohort has no eligible control,2009,publication,36,fewer_before,post-registration
+ChAssetTurnover,kept,2008,publication,36,fewer_before,post-registration
+ChEQ,kept,2010,publication,36,fewer_before,post-registration
+ChForecastAccrual,kept,2004,publication,36,fewer_before,post-registration
+ChInv,kept,2002,publication,36,fewer_before,post-registration
+ChInvIA,kept,1998,publication,36,fewer_before,post-registration
+ChNAnalyst,kept,2008,publication,36,fewer_before,post-registration
+ChNNCOA,kept,2008,publication,36,fewer_before,post-registration
+ChNWC,kept,2008,publication,36,fewer_before,post-registration
+ChTax,lost: cohort has no eligible control,2011,publication,36,fewer_before,post-registration
+ChangeInRecommendation,kept,2004,publication,36,fewer_before,post-registration
+CitationsRD,lost: cohort has no eligible control,2013,publication,36,fewer_before,post-registration
+CompEquIss,kept,2006,publication,36,fewer_before,post-registration
+CompositeDebtIssuance,kept,2008,publication,36,fewer_before,post-registration
+ConsRecomm,kept,2001,publication,36,fewer_before,post-registration
+ConvDebt,lost: cohort has no eligible control,2016,publication,36,fewer_before,post-registration
+CoskewACX,kept,2006,publication,36,fewer_before,post-registration
+Coskewness,kept,2000,publication,36,fewer_before,post-registration
+CredRatDG,kept,2001,publication,36,fewer_before,post-registration
+CustomerMomentum,kept,2008,publication,36,fewer_before,post-registration
+DebtIssuance,kept,1999,publication,36,fewer_before,post-registration
+DelBreadth,kept,2002,publication,36,fewer_before,post-registration
+DelCOA,kept,2005,publication,36,fewer_before,post-registration
+DelCOL,kept,2005,publication,36,fewer_before,post-registration
+DelDRC,lost: cohort has no eligible control,2013,publication,36,fewer_before,post-registration
+DelEqu,kept,2005,publication,36,fewer_before,post-registration
+DelFINL,kept,2005,publication,36,fewer_before,post-registration
+DelLTI,kept,2005,publication,36,fewer_before,post-registration
+DelNetFin,kept,2005,publication,36,fewer_before,post-registration
+DivInit,kept,1995,publication,36,fewer_before,post-registration
+DivOmit,kept,1995,publication,36,fewer_before,post-registration
+DivSeason,lost: cohort has no eligible control,2013,publication,36,fewer_before,post-registration
+DivYieldST,lost: cohort has no eligible control,1979,publication,36,fewer_before,post-registration
+DolVol,kept,1998,publication,36,fewer_before,post-registration
+DownRecomm,kept,2001,publication,36,fewer_before,post-registration
+EBM,kept,2007,publication,36,fewer_before,post-registration
+EP,lost: cohort has no eligible control,1977,publication,36,fewer_before,post-registration
+EarnSupBig,kept,2007,publication,36,fewer_before,post-registration
+EarningsConsistency,lost: cohort has no eligible control,2009,publication,36,fewer_before,post-registration
+EarningsForecastDisparity,lost: cohort has no eligible control,2011,publication,36,fewer_before,post-registration
+EarningsStreak,lost: cohort has no eligible control,2012,publication,36,fewer_before,post-registration
+EarningsSurprise,kept,1984,publication,36,fewer_before,post-registration
+EntMult,lost: cohort has no eligible control,2011,publication,36,fewer_before,post-registration
+EquityDuration,kept,2004,publication,36,fewer_before,post-registration
+ExchSwitch,kept,1995,publication,36,fewer_before,post-registration
+ExclExp,kept,2003,publication,36,fewer_before,post-registration
+FEPS,kept,2006,publication,36,fewer_before,post-registration
+FR,kept,2006,publication,36,fewer_before,post-registration
+FirmAge,kept,1984,publication,36,fewer_before,post-registration
+FirmAgeMom,kept,2006,publication,36,fewer_before,post-registration
+ForecastDispersion,kept,2002,publication,36,fewer_before,post-registration
+Frontier,lost: cohort has no eligible control,2009,publication,36,fewer_before,post-registration
+GP,lost: cohort has no eligible control,2013,publication,36,fewer_before,post-registration
+GrAdExp,lost: cohort has no eligible control,2014,publication,36,fewer_before,post-registration
+GrLTNOA,kept,2003,publication,36,fewer_before,post-registration
+GrSaleToGrInv,kept,1998,publication,36,fewer_before,post-registration
+GrSaleToGrOverhead,kept,1998,publication,36,fewer_before,post-registration
+Herf,kept,2006,publication,36,fewer_before,post-registration
+HerfAsset,kept,2006,publication,36,fewer_before,post-registration
+HerfBE,kept,2006,publication,36,fewer_before,post-registration
+High52,kept,2004,publication,36,fewer_before,post-registration
+IO_ShortInterest,kept,2005,publication,36,fewer_before,post-registration
+IdioVol3F,kept,2006,publication,36,fewer_before,post-registration
+IdioVolAHT,kept,2003,publication,36,fewer_before,post-registration
+Illiquidity,kept,2002,publication,36,fewer_before,post-registration
+IndIPO,kept,1991,publication,36,fewer_before,post-registration
+IndMom,kept,1999,publication,36,fewer_before,post-registration
+IndRetBig,kept,2007,publication,36,fewer_before,post-registration
+IntMom,lost: cohort has no eligible control,2012,publication,36,fewer_before,post-registration
+IntanBM,kept,2006,publication,36,fewer_before,post-registration
+IntanCFP,kept,2006,publication,36,fewer_before,post-registration
+IntanEP,kept,2006,publication,36,fewer_before,post-registration
+IntanSP,kept,2006,publication,36,fewer_before,post-registration
+InvGrowth,lost: cohort has no eligible control,2012,publication,36,fewer_before,post-registration
+InvestPPEInv,kept,2008,publication,36,fewer_before,post-registration
+Investment,kept,2004,publication,36,fewer_before,post-registration
+LRreversal,kept,1985,publication,36,fewer_before,post-registration
+Leverage,lost: cohort has no eligible control,1988,publication,36,fewer_before,post-registration
+MRreversal,kept,1985,publication,36,fewer_before,post-registration
+MS,kept,2005,publication,36,fewer_before,post-registration
+MaxRet,lost: cohort has no eligible control,2011,publication,36,fewer_before,post-registration
+MeanRankRevGrowth,kept,1994,publication,36,fewer_before,post-registration
+Mom12m,kept,1993,publication,36,fewer_before,post-registration
+Mom12mOffSeason,kept,2008,publication,36,fewer_before,post-registration
+Mom6m,kept,1993,publication,36,fewer_before,post-registration
+Mom6mJunk,kept,2007,publication,36,fewer_before,post-registration
+MomOffSeason,kept,2008,publication,36,fewer_before,post-registration
+MomOffSeason06YrPlus,kept,2008,publication,36,fewer_before,post-registration
+MomOffSeason11YrPlus,kept,2008,publication,36,fewer_before,post-registration
+MomOffSeason16YrPlus,kept,2008,publication,36,fewer_before,post-registration
+MomRev,kept,2006,publication,36,fewer_before,post-registration
+MomSeason,kept,2008,publication,36,fewer_before,post-registration
+MomSeason06YrPlus,kept,2008,publication,36,fewer_before,post-registration
+MomSeason11YrPlus,kept,2008,publication,36,fewer_before,post-registration
+MomSeason16YrPlus,kept,2008,publication,36,fewer_before,post-registration
+MomSeasonShort,kept,2008,publication,36,fewer_before,post-registration
+MomVol,kept,2000,publication,36,fewer_before,post-registration
+NOA,kept,2004,publication,36,fewer_before,post-registration
+NetDebtFinance,kept,2006,publication,36,fewer_before,post-registration
+NetDebtPrice,kept,2007,publication,36,fewer_before,post-registration
+NetEquityFinance,kept,2006,publication,36,fewer_before,post-registration
+NetPayoutYield,kept,2007,publication,36,fewer_before,post-registration
+NumEarnIncrease,lost: cohort has no eligible control,2012,publication,36,fewer_before,post-registration
+OPLeverage,lost: cohort has no eligible control,2011,publication,36,fewer_before,post-registration
+OScore,kept,1998,publication,36,fewer_before,post-registration
+OperProf,kept,2006,publication,36,fewer_before,post-registration
+OperProfRD,lost: cohort has no eligible control,2016,publication,36,fewer_before,post-registration
+OptionVolume1,lost: cohort has no eligible control,2012,publication,36,fewer_before,post-registration
+OptionVolume2,lost: cohort has no eligible control,2012,publication,36,fewer_before,post-registration
+OrderBacklog,kept,2003,publication,36,fewer_before,post-registration
+OrderBacklogChg,kept,2007,publication,36,fewer_before,post-registration
+OrgCap,lost: cohort has no eligible control,2013,publication,36,fewer_before,post-registration
+PS,kept,2000,publication,36,fewer_before,post-registration
+PayoutYield,kept,2007,publication,36,fewer_before,post-registration
+PctAcc,lost: cohort has no eligible control,2011,publication,36,fewer_before,post-registration
+PctTotAcc,lost: cohort has no eligible control,2011,publication,36,fewer_before,post-registration
+PredictedFE,kept,1998,publication,36,fewer_before,post-registration
+Price,lost: cohort has no eligible control,1973,publication,36,fewer_before,post-registration
+PriceDelayRsq,kept,2005,publication,36,fewer_before,post-registration
+PriceDelaySlope,kept,2005,publication,36,fewer_before,post-registration
+PriceDelayTstat,kept,2005,publication,36,fewer_before,post-registration
+ProbInformedTrading,kept,2002,publication,36,fewer_before,post-registration
+RD,kept,2001,publication,36,fewer_before,post-registration
+RDAbility,lost: cohort has no eligible control,2013,publication,36,fewer_before,post-registration
+RDIPO,kept,2006,publication,36,fewer_before,post-registration
+RDS,lost: cohort has no eligible control,2011,publication,36,fewer_before,post-registration
+RDcap,lost: cohort has no eligible control,2011,publication,36,fewer_before,post-registration
+REV6,kept,1996,publication,36,fewer_before,post-registration
+RIO_Disp,kept,2005,publication,36,fewer_before,post-registration
+RIO_MB,kept,2005,publication,36,fewer_before,post-registration
+RIO_Turnover,kept,2005,publication,36,fewer_before,post-registration
+RIO_Volatility,kept,2005,publication,36,fewer_before,post-registration
+RIVolSpread,lost: cohort has no eligible control,2009,publication,36,fewer_before,post-registration
+RealizedVol,kept,2006,publication,36,fewer_before,post-registration
+Recomm_ShortInterest,lost: cohort has no eligible control,2011,publication,36,fewer_before,post-registration
+ResidualMomentum,lost: cohort has no eligible control,2011,publication,36,fewer_before,post-registration
+ReturnSkew,lost: cohort has no eligible control,2015,publication,36,fewer_before,post-registration
+ReturnSkew3F,lost: cohort has no eligible control,2015,publication,36,fewer_before,post-registration
+RevenueSurprise,kept,2006,publication,36,fewer_before,post-registration
+RoE,kept,1996,publication,36,fewer_before,post-registration
+SP,kept,1996,publication,36,fewer_before,post-registration
+STreversal,lost: cohort has no eligible control,1990,publication,36,fewer_before,post-registration
+ShareIss1Y,kept,2008,publication,36,fewer_before,post-registration
+ShareIss5Y,kept,2006,publication,36,fewer_before,post-registration
+ShareRepurchase,kept,1995,publication,36,fewer_before,post-registration
+ShareVol,kept,1998,publication,36,fewer_before,post-registration
+ShortInterest,kept,2001,publication,36,fewer_before,post-registration
+Size,lost: cohort has no eligible control,1981,publication,36,fewer_before,post-registration
+SmileSlope,lost: cohort has no eligible control,2011,publication,36,fewer_before,post-registration
+Spinoff,kept,1993,publication,36,fewer_before,post-registration
+SurpriseRD,kept,2004,publication,36,fewer_before,post-registration
+Tax,kept,2004,publication,36,fewer_before,post-registration
+TotalAccruals,kept,2005,publication,36,fewer_before,post-registration
+TrendFactor,lost: cohort has no eligible control,2016,publication,36,fewer_before,post-registration
+UpRecomm,kept,2001,publication,36,fewer_before,post-registration
+VarCF,kept,1996,publication,36,fewer_before,post-registration
+VolMkt,kept,1996,publication,36,fewer_before,post-registration
+VolSD,kept,2001,publication,36,fewer_before,post-registration
+VolumeTrend,kept,1996,publication,36,fewer_before,post-registration
+XFIN,kept,2006,publication,36,fewer_before,post-registration
+betaVIX,kept,2006,publication,36,fewer_before,post-registration
+cfp,kept,2004,publication,36,fewer_before,post-registration
+dCPVolSpread,lost: cohort has no eligible control,2014,publication,36,fewer_before,post-registration
+dNoa,kept,2004,publication,36,fewer_before,post-registration
+dVolCall,lost: cohort has no eligible control,2014,publication,36,fewer_before,post-registration
+dVolPut,lost: cohort has no eligible control,2014,publication,36,fewer_before,post-registration
+fgr5yrLag,kept,1996,publication,36,fewer_before,post-registration
+grcapx,kept,2006,publication,36,fewer_before,post-registration
+grcapx3y,kept,2006,publication,36,fewer_before,post-registration
+hire,lost: cohort has no eligible control,2014,publication,36,fewer_before,post-registration
+iomom_cust,kept,2010,publication,36,fewer_before,post-registration
+iomom_supp,kept,2010,publication,36,fewer_before,post-registration
+realestate,kept,2010,publication,36,fewer_before,post-registration
+retConglomerate,lost: cohort has no eligible control,2012,publication,36,fewer_before,post-registration
+roaq,kept,2010,publication,36,fewer_before,post-registration
+sfe,kept,2001,publication,36,fewer_before,post-registration
+sinAlgo,lost: cohort has no eligible control,2009,publication,36,fewer_before,post-registration
+skew1,kept,2010,publication,36,fewer_before,post-registration
+std_turn,kept,2001,publication,36,fewer_before,post-registration
+tang,lost: cohort has no eligible control,2009,publication,36,fewer_before,post-registration
+zerotrade12M,kept,2006,publication,36,fewer_before,post-registration
+zerotrade1M,kept,2006,publication,36,fewer_before,post-registration
+zerotrade6M,kept,2006,publication,36,fewer_before,post-registration
+AM,lost: too few post-sample years before publication,1992,publication,60,main,post-registration
+AOP,kept,1998,publication,60,main,post-registration
+AbnormalAccruals,kept,2001,publication,60,main,post-registration
+Accruals,lost: cohort has no eligible control,1996,publication,60,main,post-registration
+AccrualsBM,lost: cohort has no eligible control,2004,publication,60,main,post-registration
+AdExp,kept,2001,publication,60,main,post-registration
+AgeIPO,lost: too few post-sample years before publication,1991,publication,60,main,post-registration
+AnalystRevision,lost: too few post-sample years before publication,1984,publication,60,main,post-registration
+AnalystValue,kept,1998,publication,60,main,post-registration
+AnnouncementReturn,lost: too few post-sample years before publication,1996,publication,60,main,post-registration
+AssetGrowth,lost: cohort has no eligible control,2008,publication,60,main,post-registration
+BM,lost: too few post-sample years before publication,1980,publication,60,main,post-registration
+BMdec,lost: too few post-sample years before publication,1992,publication,60,main,post-registration
+BPEBM,lost: cohort has no eligible control,2007,publication,60,main,post-registration
+Beta,lost: cohort has no eligible control,1973,publication,60,main,post-registration
+BetaFP,lost: too few post-sample years before publication,2014,publication,60,main,post-registration
+BetaLiquidityPS,lost: too few post-sample years before publication,2003,publication,60,main,post-registration
+BetaTailRisk,lost: too few post-sample years before publication,2014,publication,60,main,post-registration
+BidAskSpread,lost: cohort has no eligible control,1986,publication,60,main,post-registration
+BookLeverage,lost: too few post-sample years before publication,1992,publication,60,main,post-registration
+BrandInvest,lost: too few post-sample years before publication,2014,publication,60,main,post-registration
+CBOperProf,lost: too few post-sample years before publication,2016,publication,60,main,post-registration
+CF,lost: too few post-sample years before publication,1994,publication,60,main,post-registration
+CPVolSpread,lost: cohort has no eligible control,2009,publication,60,main,post-registration
+Cash,lost: too few post-sample years before publication,2012,publication,60,main,post-registration
+CashProd,lost: cohort has no eligible control,2009,publication,60,main,post-registration
+ChAssetTurnover,lost: cohort has no eligible control,2008,publication,60,main,post-registration
+ChEQ,lost: too few post-sample years before publication,2010,publication,60,main,post-registration
+ChForecastAccrual,lost: cohort has no eligible control,2004,publication,60,main,post-registration
+ChInv,lost: cohort has no eligible control,2002,publication,60,main,post-registration
+ChInvIA,kept,1998,publication,60,main,post-registration
+ChNAnalyst,lost: too few post-sample years before publication,2008,publication,60,main,post-registration
+ChNNCOA,lost: cohort has no eligible control,2008,publication,60,main,post-registration
+ChNWC,lost: cohort has no eligible control,2008,publication,60,main,post-registration
+ChTax,lost: cohort has no eligible control,2011,publication,60,main,post-registration
+ChangeInRecommendation,lost: cohort has no eligible control,2004,publication,60,main,post-registration
+CitationsRD,lost: cohort has no eligible control,2013,publication,60,main,post-registration
+CompEquIss,lost: too few post-sample years before publication,2006,publication,60,main,post-registration
+CompositeDebtIssuance,lost: too few post-sample years before publication,2008,publication,60,main,post-registration
+ConsRecomm,lost: too few post-sample years before publication,2001,publication,60,main,post-registration
+ConvDebt,lost: too few post-sample years before publication,2016,publication,60,main,post-registration
+CoskewACX,lost: cohort has no eligible control,2006,publication,60,main,post-registration
+Coskewness,kept,2000,publication,60,main,post-registration
+CredRatDG,lost: too few post-sample years before publication,2001,publication,60,main,post-registration
+CustomerMomentum,lost: too few post-sample years before publication,2008,publication,60,main,post-registration
+DebtIssuance,lost: cohort has no eligible control,1999,publication,60,main,post-registration
+DelBreadth,lost: too few post-sample years before publication,2002,publication,60,main,post-registration
+DelCOA,lost: too few post-sample years before publication,2005,publication,60,main,post-registration
+DelCOL,lost: too few post-sample years before publication,2005,publication,60,main,post-registration
+DelDRC,lost: cohort has no eligible control,2013,publication,60,main,post-registration
+DelEqu,lost: too few post-sample years before publication,2005,publication,60,main,post-registration
+DelFINL,lost: too few post-sample years before publication,2005,publication,60,main,post-registration
+DelLTI,lost: too few post-sample years before publication,2005,publication,60,main,post-registration
+DelNetFin,lost: too few post-sample years before publication,2005,publication,60,main,post-registration
+DivInit,lost: cohort has no eligible control,1995,publication,60,main,post-registration
+DivOmit,lost: cohort has no eligible control,1995,publication,60,main,post-registration
+DivSeason,lost: too few post-sample years before publication,2013,publication,60,main,post-registration
+DivYieldST,lost: too few post-sample years before publication,1979,publication,60,main,post-registration
+DolVol,lost: too few post-sample years before publication,1998,publication,60,main,post-registration
+DownRecomm,lost: too few post-sample years before publication,2001,publication,60,main,post-registration
+EBM,lost: cohort has no eligible control,2007,publication,60,main,post-registration
+EP,lost: cohort has no eligible control,1977,publication,60,main,post-registration
+EarnSupBig,lost: cohort has no eligible control,2007,publication,60,main,post-registration
+EarningsConsistency,lost: cohort has no eligible control,2009,publication,60,main,post-registration
+EarningsForecastDisparity,lost: cohort has no eligible control,2011,publication,60,main,post-registration
+EarningsStreak,lost: too few post-sample years before publication,2012,publication,60,main,post-registration
+EarningsSurprise,lost: too few post-sample years before publication,1984,publication,60,main,post-registration
+EntMult,lost: too few post-sample years before publication,2011,publication,60,main,post-registration
+EquityDuration,lost: cohort has no eligible control,2004,publication,60,main,post-registration
+ExchSwitch,lost: cohort has no eligible control,1995,publication,60,main,post-registration
+ExclExp,lost: too few post-sample years before publication,2003,publication,60,main,post-registration
+FEPS,lost: too few post-sample years before publication,2006,publication,60,main,post-registration
+FR,lost: too few post-sample years before publication,2006,publication,60,main,post-registration
+FirmAge,lost: too few post-sample years before publication,1984,publication,60,main,post-registration
+FirmAgeMom,lost: cohort has no eligible control,2006,publication,60,main,post-registration
+ForecastDispersion,lost: too few post-sample years before publication,2002,publication,60,main,post-registration
+Frontier,lost: cohort has no eligible control,2009,publication,60,main,post-registration
+GP,lost: too few post-sample years before publication,2013,publication,60,main,post-registration
+GrAdExp,lost: too few post-sample years before publication,2014,publication,60,main,post-registration
+GrLTNOA,lost: cohort has no eligible control,2003,publication,60,main,post-registration
+GrSaleToGrInv,kept,1998,publication,60,main,post-registration
+GrSaleToGrOverhead,kept,1998,publication,60,main,post-registration
+Herf,lost: cohort has no eligible control,2006,publication,60,main,post-registration
+HerfAsset,lost: cohort has no eligible control,2006,publication,60,main,post-registration
+HerfBE,lost: cohort has no eligible control,2006,publication,60,main,post-registration
+High52,lost: too few post-sample years before publication,2004,publication,60,main,post-registration
+IO_ShortInterest,lost: too few post-sample years before publication,2005,publication,60,main,post-registration
+IdioVol3F,lost: cohort has no eligible control,2006,publication,60,main,post-registration
+IdioVolAHT,lost: cohort has no eligible control,2003,publication,60,main,post-registration
+Illiquidity,lost: cohort has no eligible control,2002,publication,60,main,post-registration
+IndIPO,lost: too few post-sample years before publication,1991,publication,60,main,post-registration
+IndMom,lost: too few post-sample years before publication,1999,publication,60,main,post-registration
+IndRetBig,lost: cohort has no eligible control,2007,publication,60,main,post-registration
+IntMom,lost: too few post-sample years before publication,2012,publication,60,main,post-registration
+IntanBM,lost: too few post-sample years before publication,2006,publication,60,main,post-registration
+IntanCFP,lost: too few post-sample years before publication,2006,publication,60,main,post-registration
+IntanEP,lost: too few post-sample years before publication,2006,publication,60,main,post-registration
+IntanSP,lost: too few post-sample years before publication,2006,publication,60,main,post-registration
+InvGrowth,lost: too few post-sample years before publication,2012,publication,60,main,post-registration
+InvestPPEInv,lost: too few post-sample years before publication,2008,publication,60,main,post-registration
+Investment,lost: cohort has no eligible control,2004,publication,60,main,post-registration
+LRreversal,lost: too few post-sample years before publication,1985,publication,60,main,post-registration
+Leverage,lost: cohort has no eligible control,1988,publication,60,main,post-registration
+MRreversal,lost: cohort has no eligible control,1985,publication,60,main,post-registration
+MS,lost: too few post-sample years before publication,2005,publication,60,main,post-registration
+MaxRet,lost: cohort has no eligible control,2011,publication,60,main,post-registration
+MeanRankRevGrowth,lost: too few post-sample years before publication,1994,publication,60,main,post-registration
+Mom12m,lost: too few post-sample years before publication,1993,publication,60,main,post-registration
+Mom12mOffSeason,lost: cohort has no eligible control,2008,publication,60,main,post-registration
+Mom6m,lost: too few post-sample years before publication,1993,publication,60,main,post-registration
+Mom6mJunk,lost: too few post-sample years before publication,2007,publication,60,main,post-registration
+MomOffSeason,lost: cohort has no eligible control,2008,publication,60,main,post-registration
+MomOffSeason06YrPlus,lost: cohort has no eligible control,2008,publication,60,main,post-registration
+MomOffSeason11YrPlus,lost: cohort has no eligible control,2008,publication,60,main,post-registration
+MomOffSeason16YrPlus,lost: cohort has no eligible control,2008,publication,60,main,post-registration
+MomRev,lost: cohort has no eligible control,2006,publication,60,main,post-registration
+MomSeason,lost: cohort has no eligible control,2008,publication,60,main,post-registration
+MomSeason06YrPlus,lost: cohort has no eligible control,2008,publication,60,main,post-registration
+MomSeason11YrPlus,lost: cohort has no eligible control,2008,publication,60,main,post-registration
+MomSeason16YrPlus,lost: cohort has no eligible control,2008,publication,60,main,post-registration
+MomSeasonShort,lost: cohort has no eligible control,2008,publication,60,main,post-registration
+MomVol,kept,2000,publication,60,main,post-registration
+NOA,lost: too few post-sample years before publication,2004,publication,60,main,post-registration
+NetDebtFinance,lost: cohort has no eligible control,2006,publication,60,main,post-registration
+NetDebtPrice,lost: cohort has no eligible control,2007,publication,60,main,post-registration
+NetEquityFinance,lost: cohort has no eligible control,2006,publication,60,main,post-registration
+NetPayoutYield,lost: too few post-sample years before publication,2007,publication,60,main,post-registration
+NumEarnIncrease,lost: too few post-sample years before publication,2012,publication,60,main,post-registration
+OPLeverage,lost: too few post-sample years before publication,2011,publication,60,main,post-registration
+OScore,lost: too few post-sample years before publication,1998,publication,60,main,post-registration
+OperProf,lost: too few post-sample years before publication,2006,publication,60,main,post-registration
+OperProfRD,lost: too few post-sample years before publication,2016,publication,60,main,post-registration
+OptionVolume1,lost: too few post-sample years before publication,2012,publication,60,main,post-registration
+OptionVolume2,lost: too few post-sample years before publication,2012,publication,60,main,post-registration
+OrderBacklog,lost: too few post-sample years before publication,2003,publication,60,main,post-registration
+OrderBacklogChg,lost: cohort has no eligible control,2007,publication,60,main,post-registration
+OrgCap,lost: cohort has no eligible control,2013,publication,60,main,post-registration
+PS,lost: too few post-sample years before publication,2000,publication,60,main,post-registration
+PayoutYield,lost: too few post-sample years before publication,2007,publication,60,main,post-registration
+PctAcc,lost: too few post-sample years before publication,2011,publication,60,main,post-registration
+PctTotAcc,lost: too few post-sample years before publication,2011,publication,60,main,post-registration
+PredictedFE,kept,1998,publication,60,main,post-registration
+Price,lost: too few post-sample years before publication,1973,publication,60,main,post-registration
+PriceDelayRsq,lost: too few post-sample years before publication,2005,publication,60,main,post-registration
+PriceDelaySlope,lost: too few post-sample years before publication,2005,publication,60,main,post-registration
+PriceDelayTstat,lost: too few post-sample years before publication,2005,publication,60,main,post-registration
+ProbInformedTrading,lost: too few post-sample years before publication,2002,publication,60,main,post-registration
+RD,kept,2001,publication,60,main,post-registration
+RDAbility,lost: too few post-sample years before publication,2013,publication,60,main,post-registration
+RDIPO,lost: cohort has no eligible control,2006,publication,60,main,post-registration
+RDS,lost: cohort has no eligible control,2011,publication,60,main,post-registration
+RDcap,lost: too few post-sample years before publication,2011,publication,60,main,post-registration
+REV6,lost: too few post-sample years before publication,1996,publication,60,main,post-registration
+RIO_Disp,lost: too few post-sample years before publication,2005,publication,60,main,post-registration
+RIO_MB,lost: too few post-sample years before publication,2005,publication,60,main,post-registration
+RIO_Turnover,lost: too few post-sample years before publication,2005,publication,60,main,post-registration
+RIO_Volatility,lost: too few post-sample years before publication,2005,publication,60,main,post-registration
+RIVolSpread,lost: cohort has no eligible control,2009,publication,60,main,post-registration
+RealizedVol,lost: cohort has no eligible control,2006,publication,60,main,post-registration
+Recomm_ShortInterest,lost: cohort has no eligible control,2011,publication,60,main,post-registration
+ResidualMomentum,lost: too few post-sample years before publication,2011,publication,60,main,post-registration
+ReturnSkew,lost: too few post-sample years before publication,2015,publication,60,main,post-registration
+ReturnSkew3F,lost: too few post-sample years before publication,2015,publication,60,main,post-registration
+RevenueSurprise,lost: too few post-sample years before publication,2006,publication,60,main,post-registration
+RoE,lost: too few post-sample years before publication,1996,publication,60,main,post-registration
+SP,lost: cohort has no eligible control,1996,publication,60,main,post-registration
+STreversal,lost: too few post-sample years before publication,1990,publication,60,main,post-registration
+ShareIss1Y,lost: cohort has no eligible control,2008,publication,60,main,post-registration
+ShareIss5Y,lost: too few post-sample years before publication,2006,publication,60,main,post-registration
+ShareRepurchase,lost: cohort has no eligible control,1995,publication,60,main,post-registration
+ShareVol,kept,1998,publication,60,main,post-registration
+ShortInterest,kept,2001,publication,60,main,post-registration
+Size,lost: cohort has no eligible control,1981,publication,60,main,post-registration
+SmileSlope,lost: cohort has no eligible control,2011,publication,60,main,post-registration
+Spinoff,kept,1993,publication,60,main,post-registration
+SurpriseRD,lost: too few post-sample years before publication,2004,publication,60,main,post-registration
+Tax,lost: too few post-sample years before publication,2004,publication,60,main,post-registration
+TotalAccruals,lost: too few post-sample years before publication,2005,publication,60,main,post-registration
+TrendFactor,lost: too few post-sample years before publication,2016,publication,60,main,post-registration
+UpRecomm,lost: too few post-sample years before publication,2001,publication,60,main,post-registration
+VarCF,lost: too few post-sample years before publication,1996,publication,60,main,post-registration
+VolMkt,lost: too few post-sample years before publication,1996,publication,60,main,post-registration
+VolSD,kept,2001,publication,60,main,post-registration
+VolumeTrend,lost: too few post-sample years before publication,1996,publication,60,main,post-registration
+XFIN,lost: cohort has no eligible control,2006,publication,60,main,post-registration
+betaVIX,lost: cohort has no eligible control,2006,publication,60,main,post-registration
+cfp,lost: cohort has no eligible control,2004,publication,60,main,post-registration
+dCPVolSpread,lost: too few post-sample years before publication,2014,publication,60,main,post-registration
+dNoa,lost: too few post-sample years before publication,2004,publication,60,main,post-registration
+dVolCall,lost: too few post-sample years before publication,2014,publication,60,main,post-registration
+dVolPut,lost: too few post-sample years before publication,2014,publication,60,main,post-registration
+fgr5yrLag,lost: cohort has no eligible control,1996,publication,60,main,post-registration
+grcapx,lost: cohort has no eligible control,2006,publication,60,main,post-registration
+grcapx3y,lost: cohort has no eligible control,2006,publication,60,main,post-registration
+hire,lost: too few post-sample years before publication,2014,publication,60,main,post-registration
+iomom_cust,lost: cohort has no eligible control,2010,publication,60,main,post-registration
+iomom_supp,lost: cohort has no eligible control,2010,publication,60,main,post-registration
+realestate,lost: cohort has no eligible control,2010,publication,60,main,post-registration
+retConglomerate,lost: too few post-sample years before publication,2012,publication,60,main,post-registration
+roaq,lost: cohort has no eligible control,2010,publication,60,main,post-registration
+sfe,lost: too few post-sample years before publication,2001,publication,60,main,post-registration
+sinAlgo,lost: too few post-sample years before publication,2009,publication,60,main,post-registration
+skew1,lost: cohort has no eligible control,2010,publication,60,main,post-registration
+std_turn,kept,2001,publication,60,main,post-registration
+tang,lost: cohort has no eligible control,2009,publication,60,main,post-registration
+zerotrade12M,lost: too few post-sample years before publication,2006,publication,60,main,post-registration
+zerotrade1M,lost: too few post-sample years before publication,2006,publication,60,main,post-registration
+zerotrade6M,lost: too few post-sample years before publication,2006,publication,60,main,post-registration
+AM,lost: cohort has no eligible control,1992,publication,60,fewer_before,post-registration
+AOP,kept,1998,publication,60,fewer_before,post-registration
+AbnormalAccruals,kept,2001,publication,60,fewer_before,post-registration
+Accruals,lost: cohort has no eligible control,1996,publication,60,fewer_before,post-registration
+AccrualsBM,lost: cohort has no eligible control,2004,publication,60,fewer_before,post-registration
+AdExp,kept,2001,publication,60,fewer_before,post-registration
+AgeIPO,lost: cohort has no eligible control,1991,publication,60,fewer_before,post-registration
+AnalystRevision,lost: cohort has no eligible control,1984,publication,60,fewer_before,post-registration
+AnalystValue,kept,1998,publication,60,fewer_before,post-registration
+AnnouncementReturn,lost: cohort has no eligible control,1996,publication,60,fewer_before,post-registration
+AssetGrowth,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+BM,lost: cohort has no eligible control,1980,publication,60,fewer_before,post-registration
+BMdec,lost: cohort has no eligible control,1992,publication,60,fewer_before,post-registration
+BPEBM,lost: cohort has no eligible control,2007,publication,60,fewer_before,post-registration
+Beta,lost: cohort has no eligible control,1973,publication,60,fewer_before,post-registration
+BetaFP,lost: cohort has no eligible control,2014,publication,60,fewer_before,post-registration
+BetaLiquidityPS,lost: cohort has no eligible control,2003,publication,60,fewer_before,post-registration
+BetaTailRisk,lost: cohort has no eligible control,2014,publication,60,fewer_before,post-registration
+BidAskSpread,lost: cohort has no eligible control,1986,publication,60,fewer_before,post-registration
+BookLeverage,lost: cohort has no eligible control,1992,publication,60,fewer_before,post-registration
+BrandInvest,lost: cohort has no eligible control,2014,publication,60,fewer_before,post-registration
+CBOperProf,lost: cohort has no eligible control,2016,publication,60,fewer_before,post-registration
+CF,kept,1994,publication,60,fewer_before,post-registration
+CPVolSpread,lost: cohort has no eligible control,2009,publication,60,fewer_before,post-registration
+Cash,lost: cohort has no eligible control,2012,publication,60,fewer_before,post-registration
+CashProd,lost: cohort has no eligible control,2009,publication,60,fewer_before,post-registration
+ChAssetTurnover,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+ChEQ,lost: cohort has no eligible control,2010,publication,60,fewer_before,post-registration
+ChForecastAccrual,lost: cohort has no eligible control,2004,publication,60,fewer_before,post-registration
+ChInv,lost: cohort has no eligible control,2002,publication,60,fewer_before,post-registration
+ChInvIA,kept,1998,publication,60,fewer_before,post-registration
+ChNAnalyst,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+ChNNCOA,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+ChNWC,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+ChTax,lost: cohort has no eligible control,2011,publication,60,fewer_before,post-registration
+ChangeInRecommendation,lost: cohort has no eligible control,2004,publication,60,fewer_before,post-registration
+CitationsRD,lost: cohort has no eligible control,2013,publication,60,fewer_before,post-registration
+CompEquIss,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+CompositeDebtIssuance,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+ConsRecomm,kept,2001,publication,60,fewer_before,post-registration
+ConvDebt,lost: cohort has no eligible control,2016,publication,60,fewer_before,post-registration
+CoskewACX,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+Coskewness,kept,2000,publication,60,fewer_before,post-registration
+CredRatDG,kept,2001,publication,60,fewer_before,post-registration
+CustomerMomentum,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+DebtIssuance,lost: cohort has no eligible control,1999,publication,60,fewer_before,post-registration
+DelBreadth,lost: cohort has no eligible control,2002,publication,60,fewer_before,post-registration
+DelCOA,lost: cohort has no eligible control,2005,publication,60,fewer_before,post-registration
+DelCOL,lost: cohort has no eligible control,2005,publication,60,fewer_before,post-registration
+DelDRC,lost: cohort has no eligible control,2013,publication,60,fewer_before,post-registration
+DelEqu,lost: cohort has no eligible control,2005,publication,60,fewer_before,post-registration
+DelFINL,lost: cohort has no eligible control,2005,publication,60,fewer_before,post-registration
+DelLTI,lost: cohort has no eligible control,2005,publication,60,fewer_before,post-registration
+DelNetFin,lost: cohort has no eligible control,2005,publication,60,fewer_before,post-registration
+DivInit,lost: cohort has no eligible control,1995,publication,60,fewer_before,post-registration
+DivOmit,lost: cohort has no eligible control,1995,publication,60,fewer_before,post-registration
+DivSeason,lost: cohort has no eligible control,2013,publication,60,fewer_before,post-registration
+DivYieldST,lost: cohort has no eligible control,1979,publication,60,fewer_before,post-registration
+DolVol,kept,1998,publication,60,fewer_before,post-registration
+DownRecomm,kept,2001,publication,60,fewer_before,post-registration
+EBM,lost: cohort has no eligible control,2007,publication,60,fewer_before,post-registration
+EP,lost: cohort has no eligible control,1977,publication,60,fewer_before,post-registration
+EarnSupBig,lost: cohort has no eligible control,2007,publication,60,fewer_before,post-registration
+EarningsConsistency,lost: cohort has no eligible control,2009,publication,60,fewer_before,post-registration
+EarningsForecastDisparity,lost: cohort has no eligible control,2011,publication,60,fewer_before,post-registration
+EarningsStreak,lost: cohort has no eligible control,2012,publication,60,fewer_before,post-registration
+EarningsSurprise,lost: cohort has no eligible control,1984,publication,60,fewer_before,post-registration
+EntMult,lost: cohort has no eligible control,2011,publication,60,fewer_before,post-registration
+EquityDuration,lost: cohort has no eligible control,2004,publication,60,fewer_before,post-registration
+ExchSwitch,lost: cohort has no eligible control,1995,publication,60,fewer_before,post-registration
+ExclExp,lost: cohort has no eligible control,2003,publication,60,fewer_before,post-registration
+FEPS,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+FR,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+FirmAge,lost: cohort has no eligible control,1984,publication,60,fewer_before,post-registration
+FirmAgeMom,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+ForecastDispersion,lost: cohort has no eligible control,2002,publication,60,fewer_before,post-registration
+Frontier,lost: cohort has no eligible control,2009,publication,60,fewer_before,post-registration
+GP,lost: cohort has no eligible control,2013,publication,60,fewer_before,post-registration
+GrAdExp,lost: cohort has no eligible control,2014,publication,60,fewer_before,post-registration
+GrLTNOA,lost: cohort has no eligible control,2003,publication,60,fewer_before,post-registration
+GrSaleToGrInv,kept,1998,publication,60,fewer_before,post-registration
+GrSaleToGrOverhead,kept,1998,publication,60,fewer_before,post-registration
+Herf,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+HerfAsset,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+HerfBE,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+High52,lost: cohort has no eligible control,2004,publication,60,fewer_before,post-registration
+IO_ShortInterest,lost: cohort has no eligible control,2005,publication,60,fewer_before,post-registration
+IdioVol3F,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+IdioVolAHT,lost: cohort has no eligible control,2003,publication,60,fewer_before,post-registration
+Illiquidity,lost: cohort has no eligible control,2002,publication,60,fewer_before,post-registration
+IndIPO,lost: cohort has no eligible control,1991,publication,60,fewer_before,post-registration
+IndMom,lost: cohort has no eligible control,1999,publication,60,fewer_before,post-registration
+IndRetBig,lost: cohort has no eligible control,2007,publication,60,fewer_before,post-registration
+IntMom,lost: cohort has no eligible control,2012,publication,60,fewer_before,post-registration
+IntanBM,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+IntanCFP,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+IntanEP,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+IntanSP,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+InvGrowth,lost: cohort has no eligible control,2012,publication,60,fewer_before,post-registration
+InvestPPEInv,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+Investment,lost: cohort has no eligible control,2004,publication,60,fewer_before,post-registration
+LRreversal,lost: cohort has no eligible control,1985,publication,60,fewer_before,post-registration
+Leverage,lost: cohort has no eligible control,1988,publication,60,fewer_before,post-registration
+MRreversal,lost: cohort has no eligible control,1985,publication,60,fewer_before,post-registration
+MS,lost: cohort has no eligible control,2005,publication,60,fewer_before,post-registration
+MaxRet,lost: cohort has no eligible control,2011,publication,60,fewer_before,post-registration
+MeanRankRevGrowth,kept,1994,publication,60,fewer_before,post-registration
+Mom12m,kept,1993,publication,60,fewer_before,post-registration
+Mom12mOffSeason,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+Mom6m,kept,1993,publication,60,fewer_before,post-registration
+Mom6mJunk,lost: cohort has no eligible control,2007,publication,60,fewer_before,post-registration
+MomOffSeason,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+MomOffSeason06YrPlus,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+MomOffSeason11YrPlus,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+MomOffSeason16YrPlus,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+MomRev,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+MomSeason,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+MomSeason06YrPlus,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+MomSeason11YrPlus,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+MomSeason16YrPlus,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+MomSeasonShort,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+MomVol,kept,2000,publication,60,fewer_before,post-registration
+NOA,lost: cohort has no eligible control,2004,publication,60,fewer_before,post-registration
+NetDebtFinance,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+NetDebtPrice,lost: cohort has no eligible control,2007,publication,60,fewer_before,post-registration
+NetEquityFinance,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+NetPayoutYield,lost: cohort has no eligible control,2007,publication,60,fewer_before,post-registration
+NumEarnIncrease,lost: cohort has no eligible control,2012,publication,60,fewer_before,post-registration
+OPLeverage,lost: cohort has no eligible control,2011,publication,60,fewer_before,post-registration
+OScore,kept,1998,publication,60,fewer_before,post-registration
+OperProf,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+OperProfRD,lost: cohort has no eligible control,2016,publication,60,fewer_before,post-registration
+OptionVolume1,lost: cohort has no eligible control,2012,publication,60,fewer_before,post-registration
+OptionVolume2,lost: cohort has no eligible control,2012,publication,60,fewer_before,post-registration
+OrderBacklog,lost: cohort has no eligible control,2003,publication,60,fewer_before,post-registration
+OrderBacklogChg,lost: cohort has no eligible control,2007,publication,60,fewer_before,post-registration
+OrgCap,lost: cohort has no eligible control,2013,publication,60,fewer_before,post-registration
+PS,kept,2000,publication,60,fewer_before,post-registration
+PayoutYield,lost: cohort has no eligible control,2007,publication,60,fewer_before,post-registration
+PctAcc,lost: cohort has no eligible control,2011,publication,60,fewer_before,post-registration
+PctTotAcc,lost: cohort has no eligible control,2011,publication,60,fewer_before,post-registration
+PredictedFE,kept,1998,publication,60,fewer_before,post-registration
+Price,lost: cohort has no eligible control,1973,publication,60,fewer_before,post-registration
+PriceDelayRsq,lost: cohort has no eligible control,2005,publication,60,fewer_before,post-registration
+PriceDelaySlope,lost: cohort has no eligible control,2005,publication,60,fewer_before,post-registration
+PriceDelayTstat,lost: cohort has no eligible control,2005,publication,60,fewer_before,post-registration
+ProbInformedTrading,lost: cohort has no eligible control,2002,publication,60,fewer_before,post-registration
+RD,kept,2001,publication,60,fewer_before,post-registration
+RDAbility,lost: cohort has no eligible control,2013,publication,60,fewer_before,post-registration
+RDIPO,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+RDS,lost: cohort has no eligible control,2011,publication,60,fewer_before,post-registration
+RDcap,lost: cohort has no eligible control,2011,publication,60,fewer_before,post-registration
+REV6,lost: cohort has no eligible control,1996,publication,60,fewer_before,post-registration
+RIO_Disp,lost: cohort has no eligible control,2005,publication,60,fewer_before,post-registration
+RIO_MB,lost: cohort has no eligible control,2005,publication,60,fewer_before,post-registration
+RIO_Turnover,lost: cohort has no eligible control,2005,publication,60,fewer_before,post-registration
+RIO_Volatility,lost: cohort has no eligible control,2005,publication,60,fewer_before,post-registration
+RIVolSpread,lost: cohort has no eligible control,2009,publication,60,fewer_before,post-registration
+RealizedVol,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+Recomm_ShortInterest,lost: cohort has no eligible control,2011,publication,60,fewer_before,post-registration
+ResidualMomentum,lost: cohort has no eligible control,2011,publication,60,fewer_before,post-registration
+ReturnSkew,lost: cohort has no eligible control,2015,publication,60,fewer_before,post-registration
+ReturnSkew3F,lost: cohort has no eligible control,2015,publication,60,fewer_before,post-registration
+RevenueSurprise,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+RoE,lost: cohort has no eligible control,1996,publication,60,fewer_before,post-registration
+SP,lost: cohort has no eligible control,1996,publication,60,fewer_before,post-registration
+STreversal,lost: cohort has no eligible control,1990,publication,60,fewer_before,post-registration
+ShareIss1Y,lost: cohort has no eligible control,2008,publication,60,fewer_before,post-registration
+ShareIss5Y,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+ShareRepurchase,lost: cohort has no eligible control,1995,publication,60,fewer_before,post-registration
+ShareVol,kept,1998,publication,60,fewer_before,post-registration
+ShortInterest,kept,2001,publication,60,fewer_before,post-registration
+Size,lost: cohort has no eligible control,1981,publication,60,fewer_before,post-registration
+SmileSlope,lost: cohort has no eligible control,2011,publication,60,fewer_before,post-registration
+Spinoff,kept,1993,publication,60,fewer_before,post-registration
+SurpriseRD,lost: cohort has no eligible control,2004,publication,60,fewer_before,post-registration
+Tax,lost: cohort has no eligible control,2004,publication,60,fewer_before,post-registration
+TotalAccruals,lost: cohort has no eligible control,2005,publication,60,fewer_before,post-registration
+TrendFactor,lost: cohort has no eligible control,2016,publication,60,fewer_before,post-registration
+UpRecomm,kept,2001,publication,60,fewer_before,post-registration
+VarCF,lost: cohort has no eligible control,1996,publication,60,fewer_before,post-registration
+VolMkt,lost: cohort has no eligible control,1996,publication,60,fewer_before,post-registration
+VolSD,kept,2001,publication,60,fewer_before,post-registration
+VolumeTrend,lost: cohort has no eligible control,1996,publication,60,fewer_before,post-registration
+XFIN,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+betaVIX,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+cfp,lost: cohort has no eligible control,2004,publication,60,fewer_before,post-registration
+dCPVolSpread,lost: cohort has no eligible control,2014,publication,60,fewer_before,post-registration
+dNoa,lost: cohort has no eligible control,2004,publication,60,fewer_before,post-registration
+dVolCall,lost: cohort has no eligible control,2014,publication,60,fewer_before,post-registration
+dVolPut,lost: cohort has no eligible control,2014,publication,60,fewer_before,post-registration
+fgr5yrLag,lost: cohort has no eligible control,1996,publication,60,fewer_before,post-registration
+grcapx,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+grcapx3y,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+hire,lost: cohort has no eligible control,2014,publication,60,fewer_before,post-registration
+iomom_cust,lost: cohort has no eligible control,2010,publication,60,fewer_before,post-registration
+iomom_supp,lost: cohort has no eligible control,2010,publication,60,fewer_before,post-registration
+realestate,lost: cohort has no eligible control,2010,publication,60,fewer_before,post-registration
+retConglomerate,lost: cohort has no eligible control,2012,publication,60,fewer_before,post-registration
+roaq,lost: cohort has no eligible control,2010,publication,60,fewer_before,post-registration
+sfe,kept,2001,publication,60,fewer_before,post-registration
+sinAlgo,lost: cohort has no eligible control,2009,publication,60,fewer_before,post-registration
+skew1,lost: cohort has no eligible control,2010,publication,60,fewer_before,post-registration
+std_turn,kept,2001,publication,60,fewer_before,post-registration
+tang,lost: cohort has no eligible control,2009,publication,60,fewer_before,post-registration
+zerotrade12M,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+zerotrade1M,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration
+zerotrade6M,lost: cohort has no eligible control,2006,publication,60,fewer_before,post-registration

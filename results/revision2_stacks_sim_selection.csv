@@ -1,0 +1,16 @@
+rule,estimator,candidate,supported_predictors,stack_treated_predictors,max_abs_bias_bps,min_rejection_at_zero,max_rejection_at_zero,n_zero_cases_outside_3_to_7pct,pooled_rmse_bps,pass_1_support,pass_2_bias,pass_3_size,passes_all,selected,selection_failed_label,label
+main: annual-cell several-treatments estimator,imputation,True,193,193,5.144551621933665,0.05625,0.09475,3,9.293288746126638,True,False,False,False,False,False,post-registration
+main: annual-cell several-treatments estimator,dcdh_annual,True,147,193,1.7763568394002505e-14,0.0435,0.04475,0,14.689006250527033,True,True,True,True,True,False,post-registration
+main: annual-cell several-treatments estimator,dcdh_monthly,False,147,193,2.1316282072803006e-14,0.04,0.04125,0,39.44628182122705,True,True,True,True,False,False,post-registration
+main: annual-cell several-treatments estimator,cs_annual,False,193,193,5.24420879661232,0.05475,0.08325,2,10.628240106342618,True,False,False,False,False,False,post-registration
+main: annual-cell several-treatments estimator,cs_monthly,False,193,193,2.828980064472308,0.0485,0.05,0,26.848851584004553,True,False,True,False,False,False,post-registration
+alternative: monthly several-treatments estimator,imputation,True,193,193,5.144551621933665,0.05625,0.09475,3,9.293288746126638,True,False,False,False,False,False,post-registration
+alternative: monthly several-treatments estimator,dcdh_annual,False,147,193,1.7763568394002505e-14,0.0435,0.04475,0,14.689006250527033,True,True,True,True,False,False,post-registration
+alternative: monthly several-treatments estimator,dcdh_monthly,True,147,193,2.1316282072803006e-14,0.04,0.04125,0,39.44628182122705,True,True,True,True,True,False,post-registration
+alternative: monthly several-treatments estimator,cs_annual,False,193,193,5.24420879661232,0.05475,0.08325,2,10.628240106342618,True,False,False,False,False,False,post-registration
+alternative: monthly several-treatments estimator,cs_monthly,False,193,193,2.828980064472308,0.0485,0.05,0,26.848851584004553,True,False,True,False,False,False,post-registration
+sensitivity: reversed heterogeneity cases added,imputation,True,193,193,5.144551621933665,0.05625,0.09475,4,9.21406634910118,True,False,False,False,False,False,post-registration
+sensitivity: reversed heterogeneity cases added,dcdh_annual,True,147,193,2.1316282072803006e-14,0.0435,0.04475,0,14.689006250527035,True,True,True,True,True,False,post-registration
+sensitivity: reversed heterogeneity cases added,dcdh_monthly,False,147,193,2.1316282072803006e-14,0.04,0.04125,0,39.44628182122705,True,True,True,True,False,False,post-registration
+sensitivity: reversed heterogeneity cases added,cs_annual,False,193,193,5.24420879661232,0.05475,0.08325,2,10.558138815393763,True,False,False,False,False,False,post-registration
+sensitivity: reversed heterogeneity cases added,cs_monthly,False,193,193,2.828980064472308,0.0485,0.05,0,26.83864343674236,True,False,True,False,False,False,post-registration
