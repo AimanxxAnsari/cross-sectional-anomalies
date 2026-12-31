@@ -1,6 +1,6 @@
 # Status
 
-**Phase:** revision round 2, wave 2 running, on the branch `revision-2`. The owner approved the plan
+**Phase:** revision round 2, waiting for the owner at Gate 2, on the branch `revision-2`. The owner approved the plan
 (`docs/revision2_plan.md`) on 2026-12-30 (Gate 1). Round 1 is merged into `main` (pull request 2,
 `9ad8ac3`). The registered results are frozen and unchanged.
 
@@ -46,6 +46,26 @@
 * Checked by the lead with separate code, by the `reviewer` agent and by `r2-advisor`
   (`docs/revision2_advice.md`).
 
+## Done in round 2, wave 2 (post-registration)
+
+**Outcome A under the deposited rule.** b1 is significantly negative. The 95% interval for b2 - b1 (-13.30 to
+12.40) includes zero and excludes the main benchmark of 15.96 bps. This is a bound on timing. It does not show
+that publication has no effect.
+
+* **Stacks, A3 and A4** (`results/revision2_stacks_*.csv`). At 24 months, publication is +11.8 (-20.8 to 44.5),
+  too imprecise to count as informative, and sample end is -16.3 (-37.1 to 4.5). Alone they would give C.
+  The staggered-timing estimator gives -17.1 (-64.4 to 30.2).
+* **Calendar time and dates, A5 and A7** (`results/revision2_era_*.csv`). With the sample end moved one year either
+  way, b1 has p 0.059 and 0.062 and the benchmark is not excluded. In value-weighted deciles it is not
+  excluded either.
+* **Swaps and power, A6 and A9** (`results/revision2_inference_*.csv`). The lag swap gives p 0.96 for b2 - b1. The
+  date-set swap for b1 counts as failed under Amendment 1; its p of 0.0005 is descriptive. The model
+  finds a fall of 18.9 to 20.2 bps 80% of the time, which is larger than the benchmark.
+* **Dependence and selection, A8 and A10** (`results/revision2_dependence_*.csv`). Clustering by paper does not change
+  the result. For the 162 clear signals the 15.96 benchmark is not excluded. No support for selection.
+* Checked by the lead with separate code, by the `reviewer` agent and by `r2-advisor`
+  (`docs/revision2_advice.md`).
+
 ## Open points
 
 * Six-factor survivors: 34 here, 33 in the earlier review. Cause not found.
@@ -57,11 +77,9 @@
 
 ## Next
 
-1. Wave 2, started 2026-12-31, in parallel: `r2-stacks` (A3, A4), `r2-era` (A5, A7), `r2-inference`
-   (A6, A9), `r2-dependence` (A8, A10). The staggered-timing estimator in A4 is chosen on simulated
-   data and design counts, then added to the plan as an amendment before it is run on returns.
-2. The `reviewer` agent and `r2-advisor`, then stop at Gate 2 and name the outcome. No paper text
-   before that.
+1. The owner reviews Gate 2 and chooses the framing. No paper text is written before that.
+2. Then the paper, from the source in the owner's private folder, with the text corrections in
+   `docs/revision2_text_fixes.md`.
 
 **Owner's decision, 2026-12-31.** Wave 2 goes ahead. The owner had seen the A1 and A2 results and the
 literature findings. The plan's stop clause does not apply: earlier papers answer part of the question,

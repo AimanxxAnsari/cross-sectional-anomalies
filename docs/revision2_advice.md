@@ -46,7 +46,7 @@ pattern with its precision stated.
 | On the old window the benchmark was not excluded; on the corrected window it is | Reported to the owner |
 | b1 is not significant in the pooled break models for 2001 to 2005; explain it | Reported; A5 covers it |
 | H4 one-sided p moves from 0.048 to 0.051 | Reported to the owner |
-| The owner should rule on the plan's stop clause, given earlier work, before wave 2 | Put to the owner |
+| The owner should rule on the plan's stop clause, given earlier work, before wave 2 | The owner ruled on 2026-12-31 that wave 2 goes ahead. Recorded in `STATUS.md` |
 | A4's 24-month publication stack matters most. It needs a standard error below about 5.7 bps to count | Noted for wave 2 |
 
 **Risk it named.** Wave 2 may be spent on a result that is unsurprising and fragile.
@@ -71,3 +71,40 @@ chains agreeing; traps in the stacks. Asked before any of these ran on returns. 
 
 **Risk it named.** If returns drift down slowly after sample end, treated signals may still be falling when
 their controls have finished. The stack and the imputation estimator would then lean the same way.
+
+## 4. The outcome at Gate 2 (2026-12-31)
+
+**Asked.** Which outcome the rule gives, how strongly it can be stated, how to report the date-set swap, and
+whether anything is missing. Run with `r2-advisor` after all wave 2 results were in.
+
+| Advice | Action |
+|---|---|
+| Outcome A, as a narrow bound on timing and not as evidence of no publication effect | Agreed. The lead reached the same outcome from the rule |
+| The 24-month stacks alone give C. They are not informative, and A against C is not a contradiction, so A stands | Agreed. The abstract has to state this |
+| Report the date-set swap for b1 as failed, because Amendment 1 needs both agreement statistics | Label changed. The p-value is kept in a separate column, as descriptive |
+| State beside the outcome that models without month effects do not exclude the benchmark, and that the plan was not blind | For the paper |
+| McLean and Pontiff's gap with month effects is 13.1 bps, which is inside the interval. As a share of the mean it is about 15.2 bps here, which is just excluded | For the paper. State both |
+| Run no further analysis. Anything new would be chosen after seeing the results | Agreed |
+| Best alternative framing: what these data can and cannot separate | Put to the owner |
+
+**Risk it named.** The outcome rests on one model with a thin margin. Readers may remember "ruled out" and
+miss the bound.
+
+**Review of wave 2.** The `reviewer` agent found no blocker and nothing that changes a number in the decision
+rule. What was done:
+
+* **Fixed, labels only.** The date-set swap status; the row marked as primary in the paper-cluster table; the
+  selection note, which suggested support for selection when every slope runs the other way; and the 36- and
+  60-month stacks, now marked thin. No estimate changed.
+* **Fixed, tests.** Deliberate errors in seven places had passed the tests. New tests now catch them.
+* **Kept and disclosed.** The power figures are probably optimistic (18.9 to 20.2 bps, against 23.6 to 24.8
+  when whole months are resampled). The weighted selection slope depends on the spread of the simulated
+  t-statistics. The stack on supported predictors has 147 of the estimator's 151. The matched samples in A5
+  and the shrunk versions in A10 were added to the plan without an "added" label in their files.
+* **Not checked by the reviewer.** The event-path figures, full reruns of the chains and simulations, and the
+  value-weighted and shifted-date estimates. The lead recomputed the last two separately.
+
+**Why break-year and month-effects models differ (A5).** A single break date moves returns once, while month
+effects follow every month. The gap is significant for a 2002 break (17.5 bps for b1 with anomaly effects,
+t 2.42) and for 2003 (14.0, t 2.07), but not for 2001 (6.0, t 0.91). The explanation is only partly
+settled.
