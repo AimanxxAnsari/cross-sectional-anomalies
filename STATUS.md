@@ -1,6 +1,6 @@
 # Status
 
-**Phase:** revision round 2, Gate 2 passed, paper being written, on the branch `revision-2`. The owner approved the plan
+**Phase:** revision round 2, Gate 2 passed, first full paper draft ready for the owner, on the branch `revision-2`. The owner approved the plan
 (`docs/revision2_plan.md`) on 2026-12-30 (Gate 1). Round 1 is merged into `main` (pull request 2,
 `9ad8ac3`). The registered results are frozen and unchanged.
 
@@ -77,8 +77,9 @@ that publication has no effect.
 
 ## Next
 
-1. Write the paper in the owner's private folder, outside this repo, with the text corrections in
-   `docs/revision2_text_fixes.md`.
+1. The owner reviews the paper draft, which is kept outside this repo. It was written on 2027-01-01 and its
+   key numbers were checked against `results/`. Some statements in it wait for the owner.
+2. Revise the draft, then decide how `revision-2` is merged and whether `README.md` is updated to match.
 
 **Owner's decisions at Gate 2, 2027-01-01.** The paper keeps the timing question and presents outcome A as a
 pre-specified limit, with its precision and main caveats in the abstract. No further analysis is run.
