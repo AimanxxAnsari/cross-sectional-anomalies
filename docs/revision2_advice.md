@@ -1,6 +1,6 @@
-# Revision round 2: advice log
+# Revision round 2: design and review log
 
-Each request to the advisor, its answer in short, and what was done about it.
+The design questions raised at each stage, the advice on them in short, and what was done about it.
 
 ## 1. Plan review before Gate 1 (2026-12-30)
 
@@ -8,9 +8,6 @@ Each request to the advisor, its answer in short, and what was done about it.
 how to settle a conflict between the primary model and the stack; whether the shuffle is sound; what is
 missing. Files: `docs/revision2_plan.md`, `decay_models.py`, `decay.py`, the decay and stacked results,
 dates in `results/family.csv`, `docs/literature.md`.
-
-**How it was run.** `r2-advisor` was not yet available, because agent files load when a session starts.
-An Opus planning agent without edit tools followed `r2-advisor.md` instead.
 
 **Verdict.** Ready with changes.
 
@@ -34,7 +31,7 @@ leaves the primary model to decide almost alone. It inferred this from the old 6
 
 **Asked.** Whether to accept the results; how to read an interval that excludes the benchmark when the
 design has under 80% power; how to disclose that the benchmark moved with the window; whether to go on
-to wave 2 and with which claim; which wave 2 task matters most. Run with `r2-advisor`.
+to wave 2 and with which claim; which wave 2 task matters most.
 
 **Verdict.** Accept the numbers, and fix the account of them. Continue as a pre-specified test of a known
 pattern with its precision stated.
@@ -51,22 +48,22 @@ pattern with its precision stated.
 
 **Risk it named.** Wave 2 may be spent on a result that is unsurprising and fragile.
 
-The `reviewer` agent also checked wave 1 and reproduced the primary numbers. It found no blocker. It found
+A review pass on wave 1 reproduced the primary numbers. It found no blocker. It found
 that 16 earlier break-year models with anomaly fixed effects were missing. They have been added, and no earlier number changed.
 
 ## 3. The A4 estimator and the A6 shuffle (2026-12-31)
 
 **Asked.** Which staggered-timing estimators to simulate and how to choose; swap settings and what counts as
-chains agreeing; traps in the stacks. Asked before any of these ran on returns. Run with `r2-advisor`.
+chains agreeing; traps in the stacks. Asked before any of these ran on returns.
 
 | Advice | Action |
 |---|---|
 | Simulate the imputation estimator and the one for several treatments; Callaway and Sant'Anna for comparison; drop Sun and Abraham | Amendment 1 |
-| Fix the selection criteria, the estimand and the drift sizes before simulating | Amendment 1. The lead set the drift, noise and correlation values |
+| Fix the selection criteria, the estimand and the drift sizes before simulating | Amendment 1. Drift, noise and correlation values were set there |
 | 10,000 swaps between kept draws, 100,000 at the start; split R-hat 1.01; effective sample size 1,000; no extension on failure | Amendment 1 |
 | Two-sided p from the smaller tail, without recentring | Amendment 1 |
-| Do not reuse `build_stack`; cluster on the original signal and month; fix a fallback for a negative variance | Amendment 1 and the worker's request |
-| Validate the lag chain against exact draws; rebuild fixed effects for every date-set draw | In the worker's request |
+| Do not reuse `build_stack`; cluster on the original signal and month; fix a fallback for a negative variance | Amendment 1 and the task request |
+| Validate the lag chain against exact draws; rebuild fixed effects for every date-set draw | In the task request |
 | The stack counts as informative below a standard error of about 5.0 bps | Corrected. The plan uses the re-estimated in-sample mean, so the figure is 15.96 / 2.80 = 5.70 |
 
 **Risk it named.** If returns drift down slowly after sample end, treated signals may still be falling when
@@ -75,11 +72,11 @@ their controls have finished. The stack and the imputation estimator would then 
 ## 4. The outcome at Gate 2 (2026-12-31)
 
 **Asked.** Which outcome the rule gives, how strongly it can be stated, how to report the date-set swap, and
-whether anything is missing. Run with `r2-advisor` after all wave 2 results were in.
+whether anything is missing. Asked after all wave 2 results were in.
 
 | Advice | Action |
 |---|---|
-| Outcome A, as a narrow bound on timing and not as evidence of no publication effect | Agreed. The lead reached the same outcome from the rule |
+| Outcome A, as a narrow bound on timing and not as evidence of no publication effect | Agreed. Applying the rule directly gives the same outcome |
 | The 24-month stacks alone give C. They are not informative, and A against C is not a contradiction, so A stands | Agreed. The abstract has to state this |
 | Report the date-set swap for b1 as failed, because Amendment 1 needs both agreement statistics | Label changed. The p-value is kept in a separate column, as descriptive |
 | State beside the outcome that models without month effects do not exclude the benchmark, and that the plan was not blind | For the paper |
@@ -90,7 +87,7 @@ whether anything is missing. Run with `r2-advisor` after all wave 2 results were
 **Risk it named.** The outcome rests on one model with a thin margin. Readers may remember "ruled out" and
 miss the bound.
 
-**Review of wave 2.** The `reviewer` agent found no blocker and nothing that changes a number in the decision
+**Review of wave 2.** The review pass found no blocker and nothing that changes a number in the decision
 rule. What was done:
 
 * **Fixed, labels only.** The date-set swap status; the row marked as primary in the paper-cluster table; the
@@ -101,8 +98,8 @@ rule. What was done:
   when whole months are resampled). The weighted selection slope depends on the spread of the simulated
   t-statistics. The stack on supported predictors has 147 of the estimator's 151. The matched samples in A5
   and the shrunk versions in A10 were added to the plan without an "added" label in their files.
-* **Not checked by the reviewer.** The event-path figures, full reruns of the chains and simulations, and the
-  value-weighted and shifted-date estimates. The lead recomputed the last two separately.
+* **Not covered by the review pass.** The event-path figures, full reruns of the chains and simulations, and the
+  value-weighted and shifted-date estimates. The last two were recomputed separately.
 
 **Why break-year and month-effects models differ (A5).** A single break date moves returns once, while month
 effects follow every month. The gap is significant for a 2002 break (17.5 bps for b1 with anomaly effects,

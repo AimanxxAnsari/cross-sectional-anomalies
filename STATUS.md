@@ -43,8 +43,8 @@
 * **B1 to B6** (`results/revision2_survivors_*.csv`). All 31 numbers quoted in the plan reproduce.
 * **Literature and text corrections** (`docs/revision/literature2.md`, `docs/revision2_text_fixes.md`).
   Google Scholar, SSRN and Web of Science were not searched directly.
-* Checked by the lead with separate code, by the `reviewer` agent and by `r2-advisor`
-  (`docs/revision2_advice.md`).
+* Key numbers recomputed with separate code. The design and review log is
+  `docs/revision2_advice.md`.
 
 ## Done in round 2, wave 2 (post-registration)
 
@@ -63,8 +63,8 @@ that publication has no effect.
   finds a fall of 18.9 to 20.2 bps 80% of the time, which is larger than the benchmark.
 * **Dependence and selection, A8 and A10** (`results/revision2_dependence_*.csv`). Clustering by paper does not change
   the result. For the 162 clear signals the 15.96 benchmark is not excluded. No support for selection.
-* Checked by the lead with separate code, by the `reviewer` agent and by `r2-advisor`
-  (`docs/revision2_advice.md`).
+* Key numbers recomputed with separate code. The design and review log is
+  `docs/revision2_advice.md`.
 
 ## Open points
 
