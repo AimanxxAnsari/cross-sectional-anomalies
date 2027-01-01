@@ -23,3 +23,9 @@ __pycache__/
 # OS
 .DS_Store
 
+# Local tool settings and notes
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+local-brain/

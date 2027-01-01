@@ -26,9 +26,9 @@ does not write the paper.
   `less` for decay), Newey-West with the registered lag rule `floor(4 (T/100)^(2/9))` and a
   Student t reference, as in `csa.registered.REGISTERED`, unless a spec says otherwise.
 
-## Shared module (wave 0, lead)
+## Shared module (wave 0)
 
-`csa.revision` provides the following. Every worker uses these instead of writing their own.
+`csa.revision` provides the following. Every work package uses these instead of writing its own.
 
 * `panel`: the v1 test family (`results/family.csv`, `included_h2`), the long return panel
   (anomaly, date, month, ret in decimals) from the locked loader, the sample-end and
@@ -123,7 +123,7 @@ cost; 20 of 22 match; power about 19%; interval about -10% to +7% a year; detect
 **Files.** All from the pinned OSAP release, Hugging Face commit
 `dd1054254c4501776432caa6d7ce5ecd9586f6a9`, folder `Portfolios/Full Sets Alt/`, with the
 sha256 below taken from the Hugging Face LFS metadata before download. Each file is checked
-against its sha256 on download and added to `data/manifest.json` by the lead.
+against its sha256 on download and added to `data/manifest.json`.
 
 | File | Role | sha256 |
 |---|---|---|
@@ -134,7 +134,7 @@ against its sha256 on download and added to `data/manifest.json` by the lead.
 | `PredictorAltPorts_LiqScreen_VWforce.parquet` | secondary: forced value weighting | `e64df0fc189f1a4f4ce3ba39fdbba2ee83dfce871c6bf60f5660cbc9222158db` |
 
 * **Reading.** The long-short series (`port` "LS") is read with the locked loader, so 2024
-  onward is cut on read. If a file has no "LS" rows or a different layout, the worker stops
+  onward is cut on read. If a file has no "LS" rows or a different layout, the run stops
   and reports it. Nothing is guessed.
 * **Family.** The 208 v1 gross families. A signal missing from a file is listed as missing and
   left out of that file's family. BY is applied within each file over the signals it has.
@@ -298,7 +298,7 @@ sample. The two results must be quoted together.
 
 ## Wave 2 files
 
-| Worker | Output |
+| Work package | Output |
 |---|---|
 | W1 | R8: `results/revision_spec_curve*.csv` |
 | W2 | Part 2 claims: README, findings, international findings, literature, claims table, status |
@@ -308,6 +308,6 @@ sample. The two results must be quoted together.
 
 ## Wave 2
 
-Wave 2 starts only after the lead has accepted wave 1, including amendment 1. It runs R8 as fixed
+Wave 2 starts only after wave 1 has passed its checks, including amendment 1. It runs R8 as fixed
 above, corrects the claims in both repos, and builds the figures, tables and text in `paper/pack/`.
-Wave 3 builds `numbers.json` and has the pack checked by two AI review agents.
+Wave 3 builds `numbers.json` and has the pack checked by two automated review passes.

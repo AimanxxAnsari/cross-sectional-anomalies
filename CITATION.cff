@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Cross-Sectional Anomalies"
+authors:
+  - family-names: Ansari
+    given-names: Aiman
+repository-code: "https://github.com/AimanxxAnsari/cross-sectional-anomalies"
+url: "https://github.com/AimanxxAnsari/cross-sectional-anomalies"
+license: MIT

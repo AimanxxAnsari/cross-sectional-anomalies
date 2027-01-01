@@ -1,0 +1,6 @@
+check,n_compared,n_rows,value,ok,label
+max_abs_diff_estimate_bps,314,314,0.0,True,post-registration
+max_abs_diff_se_bps,314,314,0.0,True,post-registration
+max_abs_diff_ci_low_bps,314,314,0.0,True,post-registration
+max_abs_diff_ci_high_bps,314,314,0.0,True,post-registration
+max_abs_diff_n_obs,314,314,0.0,True,post-registration

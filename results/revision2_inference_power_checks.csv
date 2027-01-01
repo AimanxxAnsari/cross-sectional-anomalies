@@ -1,0 +1,6 @@
+check,value,reference,tolerance,ok,label
+primary_b2_minus_b1_bps,-0.4496820203882994,-0.4496820203882994,1e-08,True,post-registration
+primary_se_bps,6.51886365328742,6.51886365328742,1e-08,True,post-registration
+rows_design_vs_a2_bootstrap_max_abs_diff_bps,2.4780177909633494e-12,0.0,1e-07,True,post-registration
+n_rows,132995.0,132995.0,0.0,True,post-registration
+info_fixed_design_mean_share_of_cells_from_backup,0.411698071356066,,,True,post-registration

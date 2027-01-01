@@ -1,0 +1,32 @@
+label,plan_section,quoted,value,decimals,reproduced,source_file,note
+post-registration,B1,11,11.0,0,True,h2_gross.csv,gross survivors
+post-registration,B1,208,208.0,0,True,h2_summary.csv,family size of the earlier H2 test
+post-registration,B1,1,1.0,0,True,h3_summary.csv,net survivors (BY) of the 22 (family_size in same file)
+post-registration,B1,22,22.0,0,True,h3_net_primary.csv,predictors with a net estimate
+post-registration,B1,-51,-51.469922139050155,0,True,h3_net_primary.csv,"net mean of SmileSlope, bps a month"
+post-registration,B1,-153,-153.23886407632193,0,True,h3_net_primary.csv,"net mean of AnalystRevision, bps a month"
+post-registration,B1,-161,-160.84430873092236,0,True,h3_net_primary.csv,"net mean of dCPVolSpread, bps a month"
+post-registration,B1,3,3.0,0,True,h3_net_primary.csv,"plan says three gross survivors have negative net means; among the 4 of 11 with a net estimate, 3 do, and the other 7 have no net estimate"
+post-registration,B2,0.396,0.3958648334407627,3,True,revision_survivors_nw_lags.csv,"BY p for ShortInterest at lag 0, family of 22"
+post-registration,B2,0.117,0.116669209600171,3,True,revision_survivors_nw_lags.csv,"BY p for ShortInterest at lag 2, family of 22"
+post-registration,B2,0.045,0.0448539244671763,3,True,revision_survivors_nw_lags.csv,"BY p for ShortInterest at lag 4, family of 22"
+post-registration,B2,0.026,0.026341614115642245,3,True,revision_survivors_nw_lags.csv,"BY p for ShortInterest at lag 8, family of 22"
+post-registration,B2,0.025,0.024565818141679175,3,True,revision_survivors_nw_lags.csv,"BY p for ShortInterest at lag 12, family of 22"
+post-registration,B2,0.012,0.012353824890949806,3,True,revision_survivors_nw_lags.csv,"BY p for ShortInterest at lag 18, family of 22"
+post-registration,B2,0.75,0.751677969937777,2,True,revision_survivors_shortinterest.csv,"BY p without the six best net months, raw"
+post-registration,B2,6,6.0,0,True,revision_survivors_shortinterest.csv,number of best months removed
+post-registration,B3,2,2.0,0,True,revision_spec_curve.csv,"median survivors, raw, pooling three corrections"
+post-registration,B3,13,13.0,0,True,revision_spec_curve.csv,"median survivors, CAPM, pooling three corrections"
+post-registration,B3,10,10.0,0,True,revision_spec_curve.csv,"median survivors, six-factor, pooling three corrections"
+post-registration,B3,216,216.0,0,True,revision_spec_curve.csv,raw-return specifications with BY
+post-registration,B3,9,9.0,0,True,revision_spec_curve.csv,raw BY specifications with 11 or more survivors
+post-registration,B3,142,142.0,0,True,revision_spec_curve.csv,"zero-survivor specifications, pooling BY, BH and Holm"
+post-registration,B3,131,131.0,0,True,revision_spec_curve.csv,"zero-survivor specifications starting in 2006 or 2014, pooled"
+post-registration,B5,8,8.0,0,True,exploratory_rw_seeds_survivors.csv,"Romano-Wolf count, registered seed"
+post-registration,B5,7 to 8,7 to 8,0,True,exploratory_rw_seeds_survivors.csv,range over the registered and 10 alternative seeds
+post-registration,B5,6,6.0,0,True,exploratory_rw_seeds.csv,"EarningsSurprise passes, 10 alternative seeds"
+post-registration,B5,97,97.0,0,True,h2_gross.csv,dCPVolSpread months
+post-registration,B5,0.97,0.9697859315245452,3,True,h2_summary.csv,SmileSlope deflated Sharpe ratio
+post-registration,B5,0.097,0.09686199804209575,3,True,h4.csv,"H4 p-value, two-sided"
+post-registration,B6,21,21.0,0,True,revision_costs_membership_summary.csv,membership agrees for 21 of 22
+post-registration,B6,22,22.0,0,True,revision_costs_membership_summary.csv,membership signals

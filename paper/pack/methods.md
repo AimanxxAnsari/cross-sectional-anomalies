@@ -8,13 +8,13 @@ Labels used throughout:
 
 * **Registered** means fixed in a committed pre-registration before the data it touches were read
   (`PREREGISTRATION.md` for v1, `PREREGISTRATION_v2.md` for v2). The commit and GitHub Actions times support
-  the order. They do not prove the repository was public at the minute v1 was committed (`disclosure.md`,
-  item 5).
+  the order. They do not prove the repository was public at the minute v1 was committed (see the status
+  header of `PREREGISTRATION.md`).
 * **Post-registration** means run after the registered results were known. Nothing post-registration
   replaces or edits a registered result. Registered results stay exactly as they were at tag
   `v1.0.0`.
 * **Reference numbers were seen beforehand.** Many post-registration checks reproduce numbers from an
-  review of this repository whose author is not recorded (`disclosure.md`, item 2). Those numbers were seen before the checks were written, so those
+  review of this repository whose author is not recorded (`docs/revision_plan.md`). Those numbers were seen before the checks were written, so those
   checks are not blind. Each is reported as reproduced or not reproduced, and nothing was tuned to match.
 
 Numbers are in basis points (bps) a month unless stated. After each number or group of numbers the
@@ -404,7 +404,7 @@ was seen (`PREREGISTRATION_v2.md`, section 1).
 All are logged in `docs/revision_plan.md`.
 
 * **Model 1 intercept.** The plan wrote anomaly intercepts. The registered regression has a common
-  intercept. The worker followed the registered code so that model 1 reproduces
+  intercept. The check followed the registered code so that model 1 reproduces
   `results/h1_decay_pooled.csv`. Anomaly fixed effects are model 3a.
 * **Stacked controls.** The plan did not say which anomalies are controls. Both choices were run and both
   are reported: not yet published and past sample end, and any not yet published.

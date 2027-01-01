@@ -1,0 +1,209 @@
+signalname,authors,year,journal,raw_key,paper_id,paper_size,task,label
+AM,Fama and French,1992,JF,Fama and French | 1992,P064,3,A8,post-registration
+AOP,Frankel and Lee,1998,JAE,Frankel and Lee | 1998,P068,3,A8,post-registration
+AbnormalAccruals,Xie,2001,AR,Xie | 2001,P135,1,A8,post-registration
+Accruals,Sloan,1996,AR,Sloan | 1996,P126,1,A8,post-registration
+AccrualsBM,Bartov and Kim,2004,RFQA,Bartov and Kim | 2004,P023,1,A8,post-registration
+AdExp,"Chan, Lakonishok and Sougiannis",2001,JF,"Chan, Lakonishok and Sougiannis | 2001",P037,2,A8,post-registration
+AgeIPO,Ritter,1991,JF,Ritter | 1991,P124,2,A8,post-registration
+AnalystRevision,"Hawkins, Chamberlin, Daniel",1984,FAJ,"Hawkins, Chamberlin, Daniel | 1984",P080,1,A8,post-registration
+AnalystValue,Frankel and Lee,1998,JAE,Frankel and Lee | 1998,P068,3,A8,post-registration
+AnnouncementReturn,"Chan, Jegadeesh and Lakonishok",1996,JF,"Chan, Jegadeesh and Lakonishok | 1996",P036,2,A8,post-registration
+AssetGrowth,"Cooper, Gulen and Schill",2008,JF,"Cooper, Gulen and Schill | 2008",P044,1,A8,post-registration
+BM,Stattman,1980,Other,Stattman | 1980,P129,1,A8,post-registration
+BMdec,Fama and French,1992,JF,Fama and French | 1992,P064,3,A8,post-registration
+BPEBM,"Penman, Richardson and Tuna",2007,JAR,"Penman, Richardson and Tuna | 2007",P118,3,A8,post-registration
+Beta,Fama and MacBeth,1973,JPE,Fama and MacBeth | 1973,P066,1,A8,post-registration
+BetaFP,Frazzini and Pedersen,2014,JFE,Frazzini and Pedersen | 2014,P070,1,A8,post-registration
+BetaLiquidityPS,Pastor and Stambaugh,2003,JPE,Pastor and Stambaugh | 2003,P117,1,A8,post-registration
+BetaTailRisk,Kelly and Jiang,2014,RFS,Kelly and Jiang | 2014,P094,1,A8,post-registration
+BidAskSpread,Amihud and Mendelson,1986,JFE,Amihud and Mendelson | 1986,P004,1,A8,post-registration
+BookLeverage,Fama and French,1992,JF,Fama and French | 1992,P064,3,A8,post-registration
+BrandInvest,"Belo, Lin and Vitorino",2014,RED,"Belo, Lin and Vitorino | 2014",P027,1,A8,post-registration
+CBOperProf,Ball et al.,2016,JFE,Ball et al. | 2016,P017,2,A8,post-registration
+CF,"Lakonishok, Shleifer, Vishny",1994,JF,"Lakonishok, Shleifer, Vishny | 1994",P096,2,A8,post-registration
+CPVolSpread,Bali and Hovakimian,2009,MS,Bali and Hovakimian | 2009,P014,2,A8,post-registration
+Cash,Palazzo,2012,JFE,Palazzo | 2012,P116,1,A8,post-registration
+CashProd,Chandrashekar and Rao,2009,WP,Chandrashekar and Rao | 2009,P038,1,A8,post-registration
+ChAssetTurnover,Soliman,2008,AR,Soliman | 2008,P127,3,A8,post-registration
+ChEQ,Lockwood and Prombutr,2010,JFR,Lockwood and Prombutr | 2010,P103,1,A8,post-registration
+ChForecastAccrual,Barth and Hutton,2004,RAS,Barth and Hutton | 2004,P022,1,A8,post-registration
+ChInv,Thomas and Zhang,2002,RAS,Thomas and Zhang | 2002,P130,1,A8,post-registration
+ChInvIA,Abarbanell and Bushee,1998,AR,Abarbanell and Bushee | 1998,P001,3,A8,post-registration
+ChNAnalyst,Scherbina,2008,ROF,Scherbina | 2008,P125,1,A8,post-registration
+ChNNCOA,Soliman,2008,AR,Soliman | 2008,P127,3,A8,post-registration
+ChNWC,Soliman,2008,AR,Soliman | 2008,P127,3,A8,post-registration
+ChTax,Thomas and Zhang,2011,JAR,Thomas and Zhang | 2011,P131,1,A8,post-registration
+ChangeInRecommendation,Jegadeesh et al.,2004,JF,Jegadeesh et al. | 2004,P091,1,A8,post-registration
+CitationsRD,"Hirschleifer, Hsu and Li",2013,JFE,"Hirschleifer, Hsu and Li | 2013",P082,1,A8,post-registration
+CompEquIss,Daniel and Titman,2006,JF,Daniel and Titman | 2006,P047,6,A8,post-registration
+CompositeDebtIssuance,"Lyandres, Sun and Zhang",2008,RFS,"Lyandres, Sun and Zhang | 2008",P107,2,A8,post-registration
+ConsRecomm,Barber et al.,2001,JF,Barber et al. | 2001,P020,3,A8,post-registration
+ConvDebt,Valta,2016,JFQA,Valta | 2016,P134,1,A8,post-registration
+CoskewACX,"Ang, Chen and Xing",2006,RFS,"Ang, Chen and Xing | 2006",P009,1,A8,post-registration
+Coskewness,Harvey and Siddique,2000,JF,Harvey and Siddique | 2000,P078,1,A8,post-registration
+CredRatDG,Dichev and Piotroski,2001,JF,Dichev and Piotroski | 2001,P054,1,A8,post-registration
+CustomerMomentum,Cohen and Frazzini,2008,JF,Cohen and Frazzini | 2008,P041,1,A8,post-registration
+DebtIssuance,Spiess and Affleck-Graves,1999,JFE,Spiess and Affleck-Graves | 1999,P128,1,A8,post-registration
+DelBreadth,"Chen, Hong and Stein",2002,JFE,"Chen, Hong and Stein | 2002",P039,1,A8,post-registration
+DelCOA,Richardson et al.,2005,JAE,Richardson et al. | 2005,P123,7,A8,post-registration
+DelCOL,Richardson et al.,2005,JAE,Richardson et al. | 2005,P123,7,A8,post-registration
+DelDRC,Prakash and Sinha,2013,CAR,Prakash and Sinha | 2013,P121,1,A8,post-registration
+DelEqu,Richardson et al.,2005,JAE,Richardson et al. | 2005,P123,7,A8,post-registration
+DelFINL,Richardson et al.,2005,JAE,Richardson et al. | 2005,P123,7,A8,post-registration
+DelLTI,Richardson et al.,2005,JAE,Richardson et al. | 2005,P123,7,A8,post-registration
+DelNetFin,Richardson et al.,2005,JAE,Richardson et al. | 2005,P123,7,A8,post-registration
+DivInit,"Michaely, Thaler and Womack",1995,JF,"Michaely, Thaler and Womack | 1995",P109,2,A8,post-registration
+DivOmit,"Michaely, Thaler and Womack",1995,JF,"Michaely, Thaler and Womack | 1995",P109,2,A8,post-registration
+DivSeason,Hartzmark and Salomon,2013,JFE,Hartzmark and Salomon | 2013,P077,1,A8,post-registration
+DivYieldST,Litzenberger and Ramaswamy,1979,JFE,Litzenberger and Ramaswamy | 1979,P101,1,A8,post-registration
+DolVol,"Brennan, Chordia, Subra",1998,JFE,"Brennan, Chordia, Subra | 1998",P033,1,A8,post-registration
+DownRecomm,Barber et al.,2001,JF,Barber et al. | 2001,P020,3,A8,post-registration
+EBM,"Penman, Richardson and Tuna",2007,JAR,"Penman, Richardson and Tuna | 2007",P118,3,A8,post-registration
+EP,Basu,1977,JF,Basu | 1977,P024,1,A8,post-registration
+EarnSupBig,Hou,2007,RFS,Hou | 2007,P087,2,A8,post-registration
+EarningsConsistency,Alwathainani,2009,BAR,Alwathainani | 2009,P003,1,A8,post-registration
+EarningsForecastDisparity,Da and Warachka,2011,JFE,Da and Warachka | 2011,P046,1,A8,post-registration
+EarningsStreak,Loh and Warachka,2012,MS,Loh and Warachka | 2012,P104,2,A8,post-registration
+EarningsSurprise,"Foster, Olsen and Shevlin",1984,AR,"Foster, Olsen and Shevlin | 1984",P067,1,A8,post-registration
+EntMult,Loughran and Wellman,2011,JFQA,Loughran and Wellman | 2011,P106,1,A8,post-registration
+EquityDuration,"Dechow, Sloan and Soliman",2004,RAS,"Dechow, Sloan and Soliman | 2004",P051,1,A8,post-registration
+ExchSwitch,Dharan and Ikenberry,1995,JF,Dharan and Ikenberry | 1995,P053,1,A8,post-registration
+ExclExp,"Doyle, Lundholm and Soliman",2003,RAS,"Doyle, Lundholm and Soliman | 2003",P057,1,A8,post-registration
+FEPS,"Cen, Wei, and Zhang",2006,WP,"Cen, Wei, and Zhang | 2006",P034,1,A8,post-registration
+FR,Franzoni and Marin,2006,JF,Franzoni and Marin | 2006,P069,1,A8,post-registration
+FirmAge,Barry and Brown,1984,JFE,Barry and Brown | 1984,P021,1,A8,post-registration
+FirmAgeMom,Zhang,2006,JF,Zhang | 2006,P138,1,A8,post-registration
+ForecastDispersion,"Diether, Malloy and Scherbina",2002,JF,"Diether, Malloy and Scherbina | 2002",P056,1,A8,post-registration
+Frontier,Nguyen and Swanson,2009,JFQA,Nguyen and Swanson | 2009,P112,1,A8,post-registration
+GP,Novy-Marx,2013,JFE,Novy-Marx | 2013,P115,1,A8,post-registration
+GrAdExp,Lou,2014,RFS,Lou | 2014,P105,1,A8,post-registration
+GrLTNOA,"Fairfield, Whisenant and Yohn",2003,AR,"Fairfield, Whisenant and Yohn | 2003",P063,1,A8,post-registration
+GrSaleToGrInv,Abarbanell and Bushee,1998,AR,Abarbanell and Bushee | 1998,P001,3,A8,post-registration
+GrSaleToGrOverhead,Abarbanell and Bushee,1998,AR,Abarbanell and Bushee | 1998,P001,3,A8,post-registration
+Herf,Hou and Robinson,2006,JF,Hou and Robinson | 2006,P086,3,A8,post-registration
+HerfAsset,Hou and Robinson,2006,JF,Hou and Robinson | 2006,P086,3,A8,post-registration
+HerfBE,Hou and Robinson,2006,JF,Hou and Robinson | 2006,P086,3,A8,post-registration
+High52,George and Hwang,2004,JF,George and Hwang | 2004,P071,1,A8,post-registration
+IO_ShortInterest,Asquith Pathak and Ritter,2005,JFE,Asquith Pathak and Ritter | 2005,P010,1,A8,post-registration
+IdioVol3F,Ang et al.,2006,JF,Ang et al. | 2006,P008,3,A8,post-registration
+IdioVolAHT,"Ali, Hwang, and Trombley",2003,JFE,"Ali, Hwang, and Trombley | 2003",P002,1,A8,post-registration
+Illiquidity,Amihud,2002,JFM,Amihud | 2002,P005,1,A8,post-registration
+IndIPO,Ritter,1991,JF,Ritter | 1991,P124,2,A8,post-registration
+IndMom,Grinblatt and Moskowitz,1999,JF,Grinblatt and Moskowitz | 1999,P073,1,A8,post-registration
+IndRetBig,Hou,2007,RFS,Hou | 2007,P087,2,A8,post-registration
+IntMom,Novy-Marx,2012,JFE,Novy-Marx | 2012,P114,1,A8,post-registration
+IntanBM,Daniel and Titman,2006,JF,Daniel and Titman | 2006,P047,6,A8,post-registration
+IntanCFP,Daniel and Titman,2006,JF,Daniel and Titman | 2006,P047,6,A8,post-registration
+IntanEP,Daniel and Titman,2006,JF,Daniel and Titman | 2006,P047,6,A8,post-registration
+IntanSP,Daniel and Titman,2006,JF,Daniel and Titman | 2006,P047,6,A8,post-registration
+InvGrowth,Belo and Lin,2012,RFS,Belo and Lin | 2012,P026,1,A8,post-registration
+InvestPPEInv,"Lyandres, Sun and Zhang",2008,RFS,"Lyandres, Sun and Zhang | 2008",P107,2,A8,post-registration
+Investment,"Titman, Wei and Xie",2004,JFQA,"Titman, Wei and Xie | 2004",P132,1,A8,post-registration
+LRreversal,De Bondt and Thaler,1985,JF,De Bondt and Thaler | 1985,P049,2,A8,post-registration
+Leverage,Bhandari,1988,JF,Bhandari | 1988,P028,1,A8,post-registration
+MRreversal,De Bondt and Thaler,1985,JF,De Bondt and Thaler | 1985,P049,2,A8,post-registration
+MS,Mohanram,2005,RAS,Mohanram | 2005,P110,1,A8,post-registration
+MaxRet,"Bali, Cakici, and Whitelaw",2011,JFE,"Bali, Cakici, and Whitelaw | 2011",P015,1,A8,post-registration
+MeanRankRevGrowth,"Lakonishok, Shleifer, Vishny",1994,JF,"Lakonishok, Shleifer, Vishny | 1994",P096,2,A8,post-registration
+Mom12m,Jegadeesh and Titman,1993,JF,Jegadeesh and Titman | 1993,P090,2,A8,post-registration
+Mom12mOffSeason,Heston and Sadka,2008,JFE,Heston and Sadka | 2008,P081,10,A8,post-registration
+Mom6m,Jegadeesh and Titman,1993,JF,Jegadeesh and Titman | 1993,P090,2,A8,post-registration
+Mom6mJunk,Avramov et al,2007,JF,Avramov et al | 2007,P011,1,A8,post-registration
+MomOffSeason,Heston and Sadka,2008,JFE,Heston and Sadka | 2008,P081,10,A8,post-registration
+MomOffSeason06YrPlus,Heston and Sadka,2008,JFE,Heston and Sadka | 2008,P081,10,A8,post-registration
+MomOffSeason11YrPlus,Heston and Sadka,2008,JFE,Heston and Sadka | 2008,P081,10,A8,post-registration
+MomOffSeason16YrPlus,Heston and Sadka,2008,JFE,Heston and Sadka | 2008,P081,10,A8,post-registration
+MomRev,Chan and Ko,2006,JOIM,Chan and Ko | 2006,P035,1,A8,post-registration
+MomSeason,Heston and Sadka,2008,JFE,Heston and Sadka | 2008,P081,10,A8,post-registration
+MomSeason06YrPlus,Heston and Sadka,2008,JFE,Heston and Sadka | 2008,P081,10,A8,post-registration
+MomSeason11YrPlus,Heston and Sadka,2008,JFE,Heston and Sadka | 2008,P081,10,A8,post-registration
+MomSeason16YrPlus,Heston and Sadka,2008,JFE,Heston and Sadka | 2008,P081,10,A8,post-registration
+MomSeasonShort,Heston and Sadka,2008,JFE,Heston and Sadka | 2008,P081,10,A8,post-registration
+MomVol,Lee and Swaminathan,2000,JF,Lee and Swaminathan | 2000,P098,1,A8,post-registration
+NOA,Hirshleifer et al.,2004,JAE,Hirshleifer et al. | 2004,P083,2,A8,post-registration
+NetDebtFinance,"Bradshaw, Richardson, Sloan",2006,JAE,"Bradshaw, Richardson, Sloan | 2006",P032,3,A8,post-registration
+NetDebtPrice,"Penman, Richardson and Tuna",2007,JAR,"Penman, Richardson and Tuna | 2007",P118,3,A8,post-registration
+NetEquityFinance,"Bradshaw, Richardson, Sloan",2006,JAE,"Bradshaw, Richardson, Sloan | 2006",P032,3,A8,post-registration
+NetPayoutYield,Boudoukh et al.,2007,JF,Boudoukh et al. | 2007,P031,2,A8,post-registration
+NumEarnIncrease,Loh and Warachka,2012,MS,Loh and Warachka | 2012,P104,2,A8,post-registration
+OPLeverage,Novy-Marx,2011,ROF,Novy-Marx | 2011,P113,1,A8,post-registration
+OScore,Dichev,1998,JF,Dichev | 1998,P055,1,A8,post-registration
+OperProf,Fama and French,2006,JFE,Fama and French | 2006,P065,1,A8,post-registration
+OperProfRD,Ball et al.,2016,JFE,Ball et al. | 2016,P017,2,A8,post-registration
+OptionVolume1,Johnson and So,2012,JFE,Johnson and So | 2012,P093,2,A8,post-registration
+OptionVolume2,Johnson and So,2012,JFE,Johnson and So | 2012,P093,2,A8,post-registration
+OrderBacklog,"Rajgopal, Shevlin, Venkatachalam",2003,RAS,"Rajgopal, Shevlin, Venkatachalam | 2003",P122,1,A8,post-registration
+OrderBacklogChg,Baik and Ahn,2007,Other,Baik and Ahn | 2007,P012,1,A8,post-registration
+OrgCap,Eisfeldt and Papanikolaou,2013,JF,Eisfeldt and Papanikolaou | 2013,P061,1,A8,post-registration
+PS,Piotroski,2000,JAR,Piotroski | 2000,P119,1,A8,post-registration
+PayoutYield,Boudoukh et al.,2007,JF,Boudoukh et al. | 2007,P031,2,A8,post-registration
+PctAcc,"Hafzalla, Lundholm, Van Winkle",2011,AR,"Hafzalla, Lundholm, Van Winkle | 2011",P074,2,A8,post-registration
+PctTotAcc,"Hafzalla, Lundholm, Van Winkle",2011,AR,"Hafzalla, Lundholm, Van Winkle | 2011",P074,2,A8,post-registration
+PredictedFE,Frankel and Lee,1998,JAE,Frankel and Lee | 1998,P068,3,A8,post-registration
+Price,Blume and Husic,1973,JF,Blume and Husic | 1973,P030,1,A8,post-registration
+PriceDelayRsq,Hou and Moskowitz,2005,RFS,Hou and Moskowitz | 2005,P085,3,A8,post-registration
+PriceDelaySlope,Hou and Moskowitz,2005,RFS,Hou and Moskowitz | 2005,P085,3,A8,post-registration
+PriceDelayTstat,Hou and Moskowitz,2005,RFS,Hou and Moskowitz | 2005,P085,3,A8,post-registration
+ProbInformedTrading,"Easley, Hvidkjaer and O'Hara",2002,JF,"Easley, Hvidkjaer and O'Hara | 2002",P059,1,A8,post-registration
+RD,"Chan, Lakonishok and Sougiannis",2001,JF,"Chan, Lakonishok and Sougiannis | 2001",P037,2,A8,post-registration
+RDAbility,"Cohen, Diether and Malloy",2013,RFS,"Cohen, Diether and Malloy | 2013",P043,1,A8,post-registration
+RDIPO,"Gou, Lev and Shi",2006,JBFA,"Gou, Lev and Shi | 2006",P072,1,A8,post-registration
+RDS,Landsman et al.,2011,AR,Landsman et al. | 2011,P097,1,A8,post-registration
+RDcap,Li,2011,RFS,Li | 2011,P100,1,A8,post-registration
+REV6,"Chan, Jegadeesh and Lakonishok",1996,JF,"Chan, Jegadeesh and Lakonishok | 1996",P036,2,A8,post-registration
+RIO_Disp,Nagel,2005,JFE,Nagel | 2005,P111,4,A8,post-registration
+RIO_MB,Nagel,2005,JFE,Nagel | 2005,P111,4,A8,post-registration
+RIO_Turnover,Nagel,2005,JFE,Nagel | 2005,P111,4,A8,post-registration
+RIO_Volatility,Nagel,2005,JFE,Nagel | 2005,P111,4,A8,post-registration
+RIVolSpread,Bali and Hovakimian,2009,MS,Bali and Hovakimian | 2009,P014,2,A8,post-registration
+RealizedVol,Ang et al.,2006,JF,Ang et al. | 2006,P008,3,A8,post-registration
+Recomm_ShortInterest,"Drake, Rees and Swanson",2011,AR,"Drake, Rees and Swanson | 2011",P058,1,A8,post-registration
+ResidualMomentum,"Blitz, Huij and Martens",2011,JEmpFin,"Blitz, Huij and Martens | 2011",P029,1,A8,post-registration
+ReturnSkew,"Bali, Engle and Murray",2015,Book,"Bali, Engle and Murray | 2015",P016,2,A8,post-registration
+ReturnSkew3F,"Bali, Engle and Murray",2015,Book,"Bali, Engle and Murray | 2015",P016,2,A8,post-registration
+RevenueSurprise,Jegadeesh and Livnat,2006,JAE,Jegadeesh and Livnat | 2006,P089,1,A8,post-registration
+RoE,Haugen and Baker,1996,JFE,Haugen and Baker | 1996,P079,4,A8,post-registration
+SP,"Barbee, Mukherji and Raines",1996,FAJ,"Barbee, Mukherji and Raines | 1996",P019,1,A8,post-registration
+STreversal,Jegadeesh,1990,JF,Jegadeesh | 1990,P092,1,A8,post-registration
+ShareIss1Y,Pontiff and Woodgate,2008,JF,Pontiff and Woodgate | 2008,P120,1,A8,post-registration
+ShareIss5Y,Daniel and Titman,2006,JF,Daniel and Titman | 2006,P047,6,A8,post-registration
+ShareRepurchase,"Ikenberry, Lakonishok, Vermaelen",1995,JFE,"Ikenberry, Lakonishok, Vermaelen | 1995",P088,1,A8,post-registration
+ShareVol,"Datar, Naik and Radcliffe",1998,JFM,"Datar, Naik and Radcliffe | 1998",P048,1,A8,post-registration
+ShortInterest,Dechow et al.,2001,JFE,Dechow et al. | 2001,P050,1,A8,post-registration
+Size,Banz,1981,JFE,Banz | 1981,P018,1,A8,post-registration
+SmileSlope,Yan,2011,JFE,Yan | 2011,P137,1,A8,post-registration
+Spinoff,"Cusatis, Miles and Woolridge",1993,JFE,"Cusatis, Miles and Woolridge | 1993",P045,1,A8,post-registration
+SurpriseRD,"Eberhart, Maxwell and Siddique",2004,JF,"Eberhart, Maxwell and Siddique | 2004",P060,1,A8,post-registration
+Tax,Lev and Nissim,2004,AR,Lev and Nissim | 2004,P099,1,A8,post-registration
+TotalAccruals,Richardson et al.,2005,JAE,Richardson et al. | 2005,P123,7,A8,post-registration
+TrendFactor,"Han, Zhou, Zhu",2016,JFE,"Han, Zhou, Zhu | 2016",P076,1,A8,post-registration
+UpRecomm,Barber et al.,2001,JF,Barber et al. | 2001,P020,3,A8,post-registration
+VarCF,Haugen and Baker,1996,JFE,Haugen and Baker | 1996,P079,4,A8,post-registration
+VolMkt,Haugen and Baker,1996,JFE,Haugen and Baker | 1996,P079,4,A8,post-registration
+VolSD,"Chordia, Subra, Anshuman",2001,JFE,"Chordia, Subra, Anshuman | 2001",P040,2,A8,post-registration
+VolumeTrend,Haugen and Baker,1996,JFE,Haugen and Baker | 1996,P079,4,A8,post-registration
+XFIN,"Bradshaw, Richardson, Sloan",2006,JAE,"Bradshaw, Richardson, Sloan | 2006",P032,3,A8,post-registration
+betaVIX,Ang et al.,2006,JF,Ang et al. | 2006,P008,3,A8,post-registration
+cfp,"Desai, Rajgopal, Venkatachalam",2004,AR,"Desai, Rajgopal, Venkatachalam | 2004",P052,1,A8,post-registration
+dCPVolSpread,"An, Ang, Bali, Cakici",2014,JF,"An, Ang, Bali, Cakici | 2014",P006,3,A8,post-registration
+dNoa,"Hirshleifer, Hou, Teoh, Zhang",2004,JAE,"Hirshleifer, Hou, Teoh, Zhang | 2004",P083,2,A8,post-registration
+dVolCall,"An, Ang, Bali, Cakici",2014,JF,"An, Ang, Bali, Cakici | 2014",P006,3,A8,post-registration
+dVolPut,"An, Ang, Bali, Cakici",2014,JF,"An, Ang, Bali, Cakici | 2014",P006,3,A8,post-registration
+fgr5yrLag,La Porta,1996,JF,La Porta | 1996,P095,1,A8,post-registration
+grcapx,Anderson and Garcia-Feijoo,2006,JF,Anderson and Garcia-Feijoo | 2006,P007,2,A8,post-registration
+grcapx3y,Anderson and Garcia-Feijoo,2006,JF,Anderson and Garcia-Feijoo | 2006,P007,2,A8,post-registration
+hire,"Bazdresch, Belo and Lin",2014,JPE,"Bazdresch, Belo and Lin | 2014",P025,1,A8,post-registration
+iomom_cust,Menzly and Ozbas,2010,JF,Menzly and Ozbas | 2010,P108,2,A8,post-registration
+iomom_supp,Menzly and Ozbas,2010,JF,Menzly and Ozbas | 2010,P108,2,A8,post-registration
+realestate,Tuzel,2010,RFS,Tuzel | 2010,P133,1,A8,post-registration
+retConglomerate,Cohen and Lou,2012,JFE,Cohen and Lou | 2012,P042,1,A8,post-registration
+roaq,"Balakrishnan, Bartov and Faurel",2010,JAE,"Balakrishnan, Bartov and Faurel | 2010",P013,1,A8,post-registration
+sfe,"Elgers, Lo and Pfeiffer",2001,AR,"Elgers, Lo and Pfeiffer | 2001",P062,1,A8,post-registration
+sinAlgo,Hong and Kacperczyk,2009,JFE,Hong and Kacperczyk | 2009,P084,1,A8,post-registration
+skew1,"Xing, Zhang and Zhao",2010,JFQA,"Xing, Zhang and Zhao | 2010",P136,1,A8,post-registration
+std_turn,"Chordia, Subra, Anshuman",2001,JFE,"Chordia, Subra, Anshuman | 2001",P040,2,A8,post-registration
+tang,Hahn and Lee,2009,JF,Hahn and Lee | 2009,P075,1,A8,post-registration
+zerotrade12M,Liu,2006,JFE,Liu | 2006,P102,3,A8,post-registration
+zerotrade1M,Liu,2006,JFE,Liu | 2006,P102,3,A8,post-registration
+zerotrade6M,Liu,2006,JFE,Liu | 2006,P102,3,A8,post-registration

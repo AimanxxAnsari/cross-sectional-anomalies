@@ -1,9 +1,16 @@
 # Status
 
-**Phase:** revision round 1 is finished on the branch `revision-1` and waits for the owner's review.
-Nothing from it is merged. `main` is at `c50d1ad`, with the tags `v1.0.0` (the v1 registered study)
-and `v2-prereg` (the second pre-registration) released. The registered results are frozen and
-unchanged.
+**Phase:** revision round 2, Gate 2 passed, first full paper draft ready for the owner, on the branch `revision-2`. The owner approved the plan
+(`docs/revision2_plan.md`) on 2026-12-30 (Gate 1). Round 1 is merged into `main` (pull request 2,
+`9ad8ac3`). The registered results are frozen and unchanged.
+
+**Plan deposit.** Published on Zenodo before any round 2 analysis was run on returns.
+
+* DOI: [10.5281/zenodo.25817625](https://doi.org/10.5281/zenodo.25817625)
+* Publication date: 2026-12-31 (record created 2026-12-31T00:51:27Z)
+* Commit of the deposited file: `2348458`. The MD5 on the record, `4921cb21b1a78ad4b60d79caff1ca17f`,
+  matches the file at that commit.
+* The design was first committed in `ca2185f` on 2026-12-30.
 
 ## Done on main
 
@@ -15,7 +22,7 @@ unchanged.
 * The v2 international check (I1, I2) is done and written up in `docs/v2_international_findings.md`.
   The forward test (F1) waits for data.
 
-## Done on revision-1 (post-registration)
+## Round 1, merged into main (post-registration)
 
 * `docs/revision_plan.md` fixes the checks before they were run. Results are in
   `results/revision_*.csv`, each labelled post-registration: decay and calendar era, survivor
@@ -23,15 +30,45 @@ unchanged.
   of 1,944 combinations.
 * `README.md`, `docs/findings.md`, `docs/v2_international_findings.md`, `docs/literature.md` and
   `paper/claims.csv` show each registered outcome with the later checks beside it.
-* `paper/pack/` is the evidence pack: text, 7 figures, 10 tables, `numbers.json`, references and a
-  draft disclosure. The white paper itself is not in this repo.
-* Two AI review agents checked the work, one on numbers and code and one on the claims. Their
-  findings are fixed, or listed as open below.
+* `paper/pack/` is the evidence pack: text, 7 figures, 10 tables, `numbers.json` and references.
+  The white paper itself is not in this repo.
+* Two automated review passes checked the work, one on numbers and code and one on the claims.
+  Their findings are fixed, or listed as open below. No independent human review has been done.
+
+## Done in round 2, wave 1 (post-registration)
+
+* **A1, A2** (`results/revision2_core_*.csv`). In the primary model b1 is -20.16 bps (t -3.17) and
+  b2 - b1 is -0.45 (95% interval -13.30 to 12.40). The main benchmark is 15.96. Without month effects
+  b2 - b1 is -9.56 to -12.38 and the benchmark is not excluded. No outcome is named before Gate 2.
+* **B1 to B6** (`results/revision2_survivors_*.csv`). All 31 numbers quoted in the plan reproduce.
+* **Literature and text corrections** (`docs/revision/literature2.md`, `docs/revision2_text_fixes.md`).
+  Google Scholar, SSRN and Web of Science were not searched directly.
+* Key numbers recomputed with separate code. The design and review log is
+  `docs/revision2_advice.md`.
+
+## Done in round 2, wave 2 (post-registration)
+
+**Outcome A under the deposited rule.** b1 is significantly negative. The 95% interval for b2 - b1 (-13.30 to
+12.40) includes zero and excludes the main benchmark of 15.96 bps. This is a bound on timing. It does not show
+that publication has no effect.
+
+* **Stacks, A3 and A4** (`results/revision2_stacks_*.csv`). At 24 months, publication is +11.8 (-20.8 to 44.5),
+  too imprecise to count as informative, and sample end is -16.3 (-37.1 to 4.5). Alone they would give C.
+  The staggered-timing estimator gives -17.1 (-64.4 to 30.2).
+* **Calendar time and dates, A5 and A7** (`results/revision2_era_*.csv`). With the sample end moved one year either
+  way, b1 has p 0.059 and 0.062 and the benchmark is not excluded. In value-weighted deciles it is not
+  excluded either.
+* **Swaps and power, A6 and A9** (`results/revision2_inference_*.csv`). The lag swap gives p 0.96 for b2 - b1. The
+  date-set swap for b1 counts as failed under Amendment 1; its p of 0.0005 is descriptive. The model
+  finds a fall of 18.9 to 20.2 bps 80% of the time, which is larger than the benchmark.
+* **Dependence and selection, A8 and A10** (`results/revision2_dependence_*.csv`). Clustering by paper does not change
+  the result. For the 162 clear signals the 15.96 benchmark is not excluded. No support for selection.
+* Key numbers recomputed with separate code. The design and review log is
+  `docs/revision2_advice.md`.
 
 ## Open points
 
 * Six-factor survivors: 34 here, 33 in the earlier review. Cause not found.
-* The "owner to confirm" items in `paper/pack/disclosure.md` need the owner.
 * The literature search did not cover SSRN, Google Scholar or Web of Science.
 * The number check on the pack text (`tests/test_pack_numbers.py`) can pass a wrong short decimal by
   chance and ignores signs. It is a net, not a proof.
@@ -40,18 +77,23 @@ unchanged.
 
 ## Next
 
-1. The owner reviews the `revision-1` pull request. Merging, tagging and releasing are the owner's
-   decisions.
-2. The white paper is drafted elsewhere from `paper/pack/`.
+1. The owner reviews the paper draft, which is kept outside this repo. It was written on 2027-01-01 and its
+   key numbers were checked against `results/`. Some statements in it wait for the owner.
+2. Revise the draft, then decide how `revision-2` is merged and whether `README.md` is updated to match.
+
+**Owner's decisions at Gate 2, 2027-01-01.** The paper keeps the timing question and presents outcome A as a
+pre-specified limit, with its precision and main caveats in the abstract. No further analysis is run.
+
+**Owner's decision, 2026-12-31.** Wave 2 goes ahead. The owner had seen the A1 and A2 results and the
+literature findings. The plan's stop clause does not apply: earlier papers answer part of the question,
+but no peer-reviewed paper found so far tests the difference with calendar time held fixed.
+
+Advice and what was done about it is logged in `docs/revision2_advice.md`.
 
 ## Resume
 
 ```bash
 cd ~/Documents/codes/cross-sectional-anomalies
-git checkout revision-1
+git checkout revision-2
 uv sync && uv run pytest
-uv run python scripts/write_findings.py
-uv run python scripts/build_pack_figures.py
-uv run python scripts/build_pack_tables.py
-uv run python scripts/build_pack_numbers.py
 ```

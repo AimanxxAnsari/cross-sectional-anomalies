@@ -1,0 +1,13 @@
+period,window,n_obs,mean_bps,label
+1990_1999,in_sample,17990,70.48212112398241,post-registration
+1990_1999,post_publication,3072,57.40379522310347,post-registration
+1990_1999,post_sample,2832,46.59692314354279,post-registration
+2000_2002,in_sample,4056,139.1959075349951,post-registration
+2000_2002,post_publication,1932,102.43732949815802,post-registration
+2000_2002,post_sample,1476,108.8594443382846,post-registration
+2003_on,in_sample,4224,34.98499057800559,post-registration
+2003_on,post_publication,41718,29.82407815055874,post-registration
+2003_on,post_sample,6276,31.264211087921378,post-registration
+to_1989,in_sample,47415,62.90385283595535,post-registration
+to_1989,post_publication,1176,33.57039005804376,post-registration
+to_1989,post_sample,828,18.39918785815973,post-registration

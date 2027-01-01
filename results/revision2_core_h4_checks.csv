@@ -1,0 +1,11 @@
+check,value,reference,ok,label
+h4_spread_max_abs_diff_bps,0.0,0.0,True,post-registration
+h4_primary_spread_estimate,-0.33082014002608173,-0.33082014002608173,True,post-registration
+h4_primary_spread_se,0.19603157497217782,0.19603157497217782,True,post-registration
+h4_primary_spread_n,60.0,60.0,True,post-registration
+h4_secondary_with_pass_dummy_spread_estimate,-0.1517047728516246,-0.1517047728516246,True,post-registration
+h4_secondary_with_pass_dummy_spread_se,0.22179726917395864,0.22179726917395864,True,post-registration
+h4_secondary_with_pass_dummy_spread_n,60.0,60.0,True,post-registration
+h4_secondary_with_pass_dummy_passed_estimate,19.19707331778494,19.19707331778494,True,post-registration
+h4_secondary_with_pass_dummy_passed_se,12.780805912745825,12.780805912745825,True,post-registration
+h4_secondary_with_pass_dummy_passed_n,60.0,60.0,True,post-registration

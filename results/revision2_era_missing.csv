@@ -1,0 +1,35 @@
+file,signalname,reason,n_in_sample,n_post_sample,n_post_publication,label
+PredictorAltPorts_DecilesVW.parquet,AccrualsBM,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,ChForecastAccrual,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,ChNAnalyst,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,CitationsRD,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,ConsRecomm,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,ConvDebt,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,CredRatDG,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,DebtIssuance,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,DivInit,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,DivOmit,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,DivSeason,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,DivYieldST,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,DownRecomm,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,ExchSwitch,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,IndIPO,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,MS,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,MomRev,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,MomVol,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,OScore,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,RDIPO,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,RIO_Disp,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,RIO_MB,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,RIO_Turnover,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,RIO_Volatility,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,Recomm_ShortInterest,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,ShareRepurchase,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,ShareVol,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,Spinoff,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,SurpriseRD,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,UpRecomm,not in file,,,,post-registration
+PredictorAltPorts_DecilesVW.parquet,sinAlgo,not in file,,,,post-registration
+PredictorAltPorts_LiqScreen_ME_gt_NYSE20pct.parquet,ChNAnalyst,under 12 in-sample or post-publication months after pre-start drop,0.0,0.0,111.0,post-registration
+PredictorAltPorts_LiqScreen_ME_gt_NYSE20pct.parquet,ProbInformedTrading,under 12 in-sample or post-publication months after pre-start drop,0.0,32.0,132.0,post-registration
+PredictorAltPorts_LiqScreen_ME_gt_NYSE20pct.parquet,RDcap,under 12 in-sample or post-publication months after pre-start drop,0.0,0.0,20.0,post-registration

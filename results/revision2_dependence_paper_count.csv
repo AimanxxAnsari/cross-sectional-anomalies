@@ -1,0 +1,16 @@
+metric,value,label,task
+rule,"Two Authors/Year strings are one paper if they have the same Year and the same Journal, the same first-listed author, and one author list is contained in the other. 'et al.' counts as the first author alone. Strings with the same Year and a shared author but a different Journal are listed as doubtful and kept apart.",post-registration,A8
+predictors,208,post-registration,A8
+distinct Authors/Year strings (before),139,post-registration,A8
+papers after the rule (after),138,post-registration,A8
+pairs merged,1,post-registration,A8
+pairs listed as doubtful and kept apart,4,post-registration,A8
+Authors/Year strings spanning more than one journal,0,post-registration,A8
+papers within the 162 clear predictors,113,post-registration,A8
+papers with 1 predictor(s),101,post-registration,A8
+papers with 2 predictor(s),20,post-registration,A8
+papers with 3 predictor(s),12,post-registration,A8
+papers with 4 predictor(s),2,post-registration,A8
+papers with 6 predictor(s),1,post-registration,A8
+papers with 7 predictor(s),1,post-registration,A8
+papers with 10 predictor(s),1,post-registration,A8

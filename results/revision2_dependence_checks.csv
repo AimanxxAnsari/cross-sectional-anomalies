@@ -1,0 +1,31 @@
+check,got,want,pass,task,status,label
+anomaly_month pooled b1,-23.18139481809348,-23.18139481809348,True,A8,confirmatory check,post-registration
+anomaly_month pooled b2,-32.73929502557362,-32.73929502557362,True,A8,confirmatory check,post-registration
+anomaly_month pooled b2_minus_b1,-9.557900207480142,-9.557900207480142,True,A8,confirmatory check,post-registration
+anomaly_month pooled b2_minus_b1 se,7.578145691560647,7.578145691560647,True,A8,confirmatory check,post-registration
+anomaly_month anomaly b1,-22.7896830550676,-22.7896830550676,True,A8,confirmatory check,post-registration
+anomaly_month anomaly b2,-35.16570713558897,-35.16570713558897,True,A8,confirmatory check,post-registration
+anomaly_month anomaly b2_minus_b1,-12.376024080521372,-12.376024080521372,True,A8,confirmatory check,post-registration
+anomaly_month anomaly b2_minus_b1 se,7.768305374502361,7.768305374502361,True,A8,confirmatory check,post-registration
+anomaly_month month b1,-21.779020061974464,-21.779020061974464,True,A8,confirmatory check,post-registration
+anomaly_month month b2,-19.68318231021453,-19.68318231021453,True,A8,confirmatory check,post-registration
+anomaly_month month b2_minus_b1,2.0958377517599343,2.0958377517599343,True,A8,confirmatory check,post-registration
+anomaly_month month b2_minus_b1 se,6.047000782939451,6.047000782939451,True,A8,confirmatory check,post-registration
+anomaly_month both b1,-20.162775291035473,-20.162775291035473,True,A8,confirmatory check,post-registration
+anomaly_month both b2,-20.61245731142377,-20.61245731142377,True,A8,confirmatory check,post-registration
+anomaly_month both b2_minus_b1,-0.4496820203882994,-0.4496820203882994,True,A8,confirmatory check,post-registration
+anomaly_month both b2_minus_b1 se,6.51886365328742,6.51886365328742,True,A8,confirmatory check,post-registration
+predictors in the panel,208.0,208.0,True,A8,confirmatory check,post-registration
+in-sample mean vs H1 per-predictor file (max abs bps),4.405364961712621e-13,0.0,True,A8,confirmatory check,post-registration
+predictors,208.0,,True,A10,exploratory,post-registration
+share_defined,205.0,,True,A10,exploratory,post-registration
+share_mean_nonpositive,3.0,,True,A10,exploratory,post-registration
+share_t_below_1_96,30.0,,True,A10,exploratory,post-registration
+in_months_below_12,0.0,,True,A10,exploratory,post-registration
+post_months_below_24,0.0,,True,A10,exploratory,post-registration
+min_post_months,24.0,,True,A10,exploratory,post-registration
+min_in_months,49.0,,True,A10,exploratory,post-registration
+predictors_with_window_gaps,3.0,,True,A10,exploratory,post-registration
+fill_share,0.020865817740817742,,True,A10,exploratory,post-registration
+span_start_slot,732.0,,True,A10,exploratory,post-registration
+span_months,444.0,,True,A10,exploratory,post-registration

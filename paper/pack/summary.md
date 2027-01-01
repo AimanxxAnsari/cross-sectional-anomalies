@@ -73,6 +73,6 @@ Sources: decay in `results/h1_decay_pooled.csv` and `results/revision_decay_*.cs
 * That ShortInterest, or any anomaly, earns money after all costs.
 * That the 11 survivors are real, or that 11 is the right number.
 * That the registration is proven to have been public before the results. GitHub shows it was pushed first, not
-  that the repository was public at that minute (`disclosure.md`, item 5).
+  that the repository was public at that minute (status header of `PREREGISTRATION.md`).
 * That the later checks were blind: their reference numbers were seen first.
-* That a person has independently checked the work. AI review agents did (`disclosure.md`).
+* That a person has independently checked the work. Only automated review has been done.

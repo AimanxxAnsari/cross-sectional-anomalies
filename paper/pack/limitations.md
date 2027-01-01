@@ -139,7 +139,7 @@ The original OSAP long-short portfolios are mostly equal-weighted and include th
 
 ## 6. The reference numbers were seen before the checks were built
 
-An earlier review of this repository (author not recorded, `disclosure.md`, item 2) supplied reference numbers for R1 to R6. They were seen before
+An earlier review of this repository (author not recorded, `docs/revision_plan.md`) supplied reference numbers for R1 to R6. They were seen before
 `docs/revision_plan.md` was written. Each was reproduced from code or reported as not reproducing, and
 nothing was tuned, but these checks are not blind, and the choice of which checks to run was shaped by
 what the review found. R7 (the alternative portfolio files) was not seen before it was fixed, though its
@@ -267,5 +267,5 @@ forward pool and the descriptive net reports were chosen after H5 was seen
 
 ## 16. How the checking was done
 
-All code and results were checked by AI review agents under the owner's direction. No independent human
-reviewer has checked the code, the numbers or the claims. See `disclosure.md`.
+All code and results were checked by automated review under the owner's direction. No independent human
+reviewer has checked the code, the numbers or the claims.

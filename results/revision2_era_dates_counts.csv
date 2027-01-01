@@ -1,0 +1,7 @@
+variant,field,shift_years,n_signals,n_skipped_publication_before_sample_end,n_used,n_no_post_sample_months,n_under_12_in_sample,n_under_12_post_publication,months_in_sample,months_post_sample,months_post_publication,note,label
+unshifted,year,0,208,0,208,0,0,0,73685,11412,47898,Working-paper dates are not in the data; publication year minus 1 is only a stand-in. One date moves at a time.,post-registration
+publication_minus_1,year,-1,208,0,208,0,0,0,73685,8916,50394,Working-paper dates are not in the data; publication year minus 1 is only a stand-in. One date moves at a time.,post-registration
+publication_plus_1,year,1,208,0,208,0,0,0,73685,13908,45402,Working-paper dates are not in the data; publication year minus 1 is only a stand-in. One date moves at a time.,post-registration
+publication_plus_2,year,2,208,0,208,0,0,0,73685,16404,42906,Working-paper dates are not in the data; publication year minus 1 is only a stand-in. One date moves at a time.,post-registration
+sample_end_minus_1,sample_end_year,-1,208,0,208,0,0,0,71189,13908,47898,Working-paper dates are not in the data; publication year minus 1 is only a stand-in. One date moves at a time.,post-registration
+sample_end_plus_1,sample_end_year,1,208,0,208,0,0,0,76181,8916,47898,Working-paper dates are not in the data; publication year minus 1 is only a stand-in. One date moves at a time.,post-registration

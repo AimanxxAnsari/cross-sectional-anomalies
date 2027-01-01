@@ -1,0 +1,29 @@
+label,block,item,value,note,source_file,share_long,share_short,not_comparable_long,not_comparable_short
+post-registration,what_is_compared,turnover_validation,rebuilt long and short leg sizes against published Nlong and Nshort,"sizes, not turnover; src/csa/costs/validate.py",turnover_validation.csv,,,,
+post-registration,what_is_compared,membership,"rebuilt leg-average signal against published signallag, share of months within 5%","indirect evidence on membership, not a stock-by-stock comparison; scripts/revision_costs.py run_membership",revision_costs_membership.csv,,,,
+post-registration,validation_count,pass,22,predictors in the status dimension,turnover_validation_summary.csv,,,,
+post-registration,validation_count,fail,38,predictors in the status dimension,turnover_validation_summary.csv,,,,
+post-registration,validation_count,unsupported,121,predictors in the status dimension,turnover_validation_summary.csv,,,,
+post-registration,membership_summary,signals agreeing,21 of 22,tolerance 0.05; not agreeing: AnalystRevision,revision_costs_membership_summary.csv,,,,
+post-registration,membership_22,AnalystRevision,do not agree,long: 446 published average infinite; short: 464 published average infinite; 10 published average missing,revision_costs_membership.csv,0.875,0.97,446.0,474.0
+post-registration,membership_22,Cash,agree,long: none; short: none,revision_costs_membership.csv,1.0,1.0,0.0,0.0
+post-registration,membership_22,ChangeInRecommendation,agree,long: none; short: none,revision_costs_membership.csv,1.0,1.0,0.0,0.0
+post-registration,membership_22,dVolCall,agree,long: none; short: none,revision_costs_membership.csv,1.0,1.0,0.0,0.0
+post-registration,membership_22,dVolPut,agree,long: none; short: none,revision_costs_membership.csv,1.0,1.0,0.0,0.0
+post-registration,membership_22,dCPVolSpread,agree,long: none; short: none,revision_costs_membership.csv,1.0,1.0,0.0,0.0
+post-registration,membership_22,EarningsForecastDisparity,agree,long: none; short: none,revision_costs_membership.csv,1.0,1.0,0.0,0.0
+post-registration,membership_22,FirmAgeMom,agree,long: none; short: none,revision_costs_membership.csv,0.9678819444444444,0.9713541666666666,0.0,0.0
+post-registration,membership_22,ForecastDispersion,agree,long: none; short: 518 published average infinite,revision_costs_membership.csv,1.0,1.0,0.0,518.0
+post-registration,membership_22,Herf,agree,long: none; short: none,revision_costs_membership.csv,1.0,1.0,0.0,0.0
+post-registration,membership_22,HerfBE,agree,long: none; short: none,revision_costs_membership.csv,0.9988439306358381,0.9722543352601156,0.0,0.0
+post-registration,membership_22,ReturnSkew,agree,long: none; short: none,revision_costs_membership.csv,1.0,1.0,0.0,0.0
+post-registration,membership_22,ReturnSkew3F,agree,long: none; short: none,revision_costs_membership.csv,1.0,1.0,0.0,0.0
+post-registration,membership_22,RevenueSurprise,agree,long: none; short: none,revision_costs_membership.csv,0.9986244841815681,0.9972489683631361,0.0,0.0
+post-registration,membership_22,SmileSlope,agree,long: none; short: none,revision_costs_membership.csv,1.0,1.0,0.0,0.0
+post-registration,membership_22,TrendFactor,agree,long: none; short: none,revision_costs_membership.csv,0.9974446337308348,1.0,0.0,0.0
+post-registration,membership_22,AgeIPO,agree,long: none; short: none,revision_costs_membership.csv,1.0,1.0,0.0,0.0
+post-registration,membership_22,BetaFP,agree,long: none; short: none,revision_costs_membership.csv,1.0,1.0,0.0,0.0
+post-registration,membership_22,BidAskSpread,agree,long: none; short: none,revision_costs_membership.csv,0.9940425531914894,1.0,0.0,0.0
+post-registration,membership_22,HerfAsset,agree,long: none; short: none,revision_costs_membership.csv,1.0,1.0,0.0,0.0
+post-registration,membership_22,ShortInterest,agree,long: none; short: none,revision_costs_membership.csv,1.0,0.9983633387888707,0.0,0.0
+post-registration,membership_22,skew1,agree,long: none; short: none,revision_costs_membership.csv,1.0,1.0,0.0,0.0

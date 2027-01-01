@@ -1,0 +1,26 @@
+label,item,value,unit,convention,note,source_file
+post-registration,romano_wolf_h2_registered_seed,8.0,count of 208,"one-sided signed max-t stepdown, block bootstrap",seed 20261225; h2_summary.csv gives 8,exploratory_rw_seeds_survivors.csv
+post-registration,romano_wolf_h2_alt_seed_20261226,8.0,count of 208,,"exploratory alternative seed, not the registered one",exploratory_rw_seeds_survivors.csv
+post-registration,romano_wolf_h2_alt_seed_20261227,7.0,count of 208,,"exploratory alternative seed, not the registered one",exploratory_rw_seeds_survivors.csv
+post-registration,romano_wolf_h2_alt_seed_20261228,8.0,count of 208,,"exploratory alternative seed, not the registered one",exploratory_rw_seeds_survivors.csv
+post-registration,romano_wolf_h2_alt_seed_20261229,8.0,count of 208,,"exploratory alternative seed, not the registered one",exploratory_rw_seeds_survivors.csv
+post-registration,romano_wolf_h2_alt_seed_20261230,8.0,count of 208,,"exploratory alternative seed, not the registered one",exploratory_rw_seeds_survivors.csv
+post-registration,romano_wolf_h2_alt_seed_20261231,7.0,count of 208,,"exploratory alternative seed, not the registered one",exploratory_rw_seeds_survivors.csv
+post-registration,romano_wolf_h2_alt_seed_20261232,8.0,count of 208,,"exploratory alternative seed, not the registered one",exploratory_rw_seeds_survivors.csv
+post-registration,romano_wolf_h2_alt_seed_20261233,7.0,count of 208,,"exploratory alternative seed, not the registered one",exploratory_rw_seeds_survivors.csv
+post-registration,romano_wolf_h2_alt_seed_20261234,7.0,count of 208,,"exploratory alternative seed, not the registered one",exploratory_rw_seeds_survivors.csv
+post-registration,romano_wolf_h2_alt_seed_20261235,8.0,count of 208,,"exploratory alternative seed, not the registered one",exploratory_rw_seeds_survivors.csv
+post-registration,romano_wolf_h2_all_seeds_min,7.0,count of 208,,registered and alternatives,exploratory_rw_seeds_survivors.csv
+post-registration,romano_wolf_h2_all_seeds_max,8.0,count of 208,,registered and alternatives,exploratory_rw_seeds_survivors.csv
+post-registration,EarningsSurprise_passes_alt_seeds,6.0,seeds of 10,,exploratory alternative seeds,exploratory_rw_seeds.csv
+post-registration,EarningsSurprise_passes_all_seeds,7.0,seeds of 11,,registered seed plus 10 alternatives,exploratory_rw_seeds.csv
+post-registration,dCPVolSpread_months,97.0,months,post-publication months,2015-01 to 2023-01; a short window,h2_gross.csv
+post-registration,SmileSlope_dsr_deflated,0.9697859315245452,probability,registered: PREREGISTRATION.md section 7 (Sharpe-ratio screens),best by annualised Sharpe: SmileSlope; 208 trials; exploratory_dsr_top5.csv gives 0.969786 for the same statistic,h2_summary.csv
+post-registration,H4_p_one_sided,0.048430999021047874,probability,one-sided,"registered H4, one-sided test",h4.csv
+post-registration,H4_p_two_sided,0.09686199804209575,probability,two-sided = 2 x one-sided,2 x one-sided; revision_costs_h4.csv gives 0.096862,h4.csv
+post-registration,holdout_months_for_80pct_power,242.0,months,"one-sided 5%, 80% power, normal approximation","registered H5 test at the in-sample net mean, normal approximation",revision_costs_power.csv
+post-registration,holdout_simulated_power_at_that_length,0.7995,probability,one-sided 5%,registered bootstrap at that length,revision_costs_power.csv
+post-registration,holdout_mde_one_sided,208.4212678259938,bps a month,"one-sided 5%, 80% power (2.49 x SE)",computed here from sd 410.64 bps and 24 months (SE 83.82),revision_costs_power.csv
+post-registration,holdout_mde_two_sided,234.83444467985663,bps a month,"two-sided 5%, 80% power (2.80 x SE)",computed here from sd 410.64 bps and 24 months (SE 83.82),revision_costs_power.csv
+post-registration,ShortInterest_mde_one_sided,49.502156263118046,bps a month,"one-sided 5%, 80% power (2.49 x SE)",computed here from the registered NW SE 19.91 bps,revision_survivors_nw_lags.csv
+post-registration,ShortInterest_mde_two_sided,55.77555255162398,bps a month,"two-sided 5%, 80% power (2.80 x SE)",computed here from the registered NW SE 19.91 bps,revision_survivors_nw_lags.csv
